@@ -1,3 +1,1087 @@
-/* You can add global styles to this file, and also import other style files */
+/*  Hoja de estilos generales y de componentes reutilizables de ZereginApp. 
+
+    Según vaya haciendo commits es probable que tenga que ir metiendo más elementos a este css.
+*/
+
+/* ==========================================
+   1. TAILWIND CSS
+   ========================================== */
 
 @import 'tailwindcss';
+
+
+/* ==========================================
+   2. VARIABLES DE DISEÑO DE ZEREGINAPP
+   ========================================== */
+
+@theme inline {
+
+    /* TIPOGRAFÍA */
+
+    --font-sans: ui-sans-serif, system-ui, sans-serif;
+
+    /* PALETA DE COLORES */
+
+    --color-fondo-principal: var(--color-stone-100);
+    --color-fondo-secundario: var(--color-white);
+    --color-fondo-modal: var(--color-black);
+
+    /*Blancos y negros*/
+
+    --color-texto-principal: var(--color-black);
+    --color-texto-contraste: var(--color-white);
+
+    /* Gama de grises*/
+    --color-gris-claro: var(--color-stone-100);
+    --color-gris-suave: var(--color-stone-200);
+    --color-gris-suave-hover: var(--color-stone-200);
+    --color-gris-fuerte:var(--color-stone-600);
+    --color-gris-fuerte-hover:var(--color-stone-700);
+    --color-gris-fuerte-titulos:var(--color-stone-700);
+    --color-gris-oscuro:var(--color-stone-800);
+
+    /* Gama de azules (Mensajes normales)*/
+    --color-azul-claro: var(--color-indigo-50);
+    --color-azul-suave: var(--color-indigo-100);
+    --color-azul-suave-hover: var(--color-indigo-200);
+    --color-azul-fuerte:var(--color-blue-600);
+    --color-azul-fuerte-hover:var(--color-blue-700);
+
+    /* Gama de verdes (Mensajes positivos)*/
+    --color-verde-claro: var(--color-green-50);
+    --color-verde-suave: var(--color-green-100);
+    --color-verde-suave-hover: var(--color-green-200);
+    --color-verde-fuerte:var(--color-green-600);
+    --color-verde-fuerte-hover:var(--color-green-700);
+
+    /* Gama de rojos (Mensajes de alerta o negativos)*/
+    --color-rojo-claro: var(--color-red-100);
+    --color-rojo-suave: var(--color-red-200);
+    --color-rojo-suave-hover: var(--color-red-300);
+    --color-rojo-fuerte:var(--color-red-700);
+    --color-rojo-fuerte-hover:var(--color-red-800);
+    --color-rojo-oscuro:var(--color-red-800);
+
+    /* Gama de naranjas (Mensajes de aviso)*/
+    --color-naranja-claro: var(--color-orange-100);
+    --color-naranja-suave: var(--color-orange-200);
+    --color-naranja-suave-hover: var(--color-orange-300);
+    --color-naranja-fuerte:var(--color-orange-700);
+    --color-naranja-fuerte-hover:var(--color-orange-800);
+    --color-naranja-oscuro:var(--color-orange-800);
+
+    /* SOMBRAS */
+    --sombreado-tarjeta: var(--shadow-xl);
+
+    /* REDONDEOS */
+    --redondeo-esquina: var(--rounded-xl);
+    --redondeo-completo: var(--rounded-full);
+
+    /* BORDES */
+    --color-borde-gris: var(--color-stone-200);
+}
+
+/* ==========================================
+   2. ESTILOS GLOBALES
+   ========================================== */
+
+@layer base {
+
+    /* ------------------------------------------------------------------------------*/
+    /* 1. CONTENEDOR PRINCIPAL                                                        /
+    /* ------------------------------------------------------------------------------*/
+        body {
+            background-color: var(--color-fondo-principal);              
+        }    
+    
+        .contenedor-principal{    
+   
+            @apply  flex flex-col lg:flex-row 
+                    h-dvh min-h-0 overflow-hidden 
+                    text-base xl:text-lg 2xl:text-xl
+            ;
+        }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 2. HEADER, ASIDE, FOOTER                                                       /
+    /* ------------------------------------------------------------------------------*/
+
+        /* HEADER (SÓLO MÓVILES Y TABLETS) */
+        header{
+
+            @apply  flex flex-row lg:hidden justify-between items-center 
+                    gap-3 px-3 sm:px-5 py-2 shrink-0;
+        }
+
+        /* MAIN (CONTENIDO PRINCIPAL) */
+        main{
+
+            background-color: var(--color-fondo-principal);
+
+            @apply  flex flex-col flex-1 
+                    min-w-0 min-h-0 
+                    overflow-y-auto
+                    px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-12 py-3 lg:py-5 2xl:py-8;
+
+        }        
+
+        /* FOOTER (SÓLO MÓVILES Y TABLETS) */
+        footer{
+
+            @apply  lg:hidden
+                    shrink-0
+                    px-1 sm:px-3 py-2
+                    shadow-[0_-2px_10px_rgba(0,0,0,0.04)]
+            ;
+        }
+
+        /* MENÚ LATERAL (SÓLO PANTALLAS GRANDES) */
+        aside {
+
+            @apply  hidden lg:flex flex-col
+                    w-64 xl:w-72 2xl:w-96
+                    shrink-0 h-full
+                    p-4 xl:p-5 2xl:p-7
+            ;
+        }
+
+        /* EL COMPONENTE DE NAVEGACIÓN OCUPA EL ESPACIO SOBRANTE DEL ASIDE */
+        aside > app-main-navigation {
+
+            @apply  flex flex-col flex-1 min-h-0;
+        }
+
+        /* ESTILOS COMUNES Y NAVEGACIÓN EN LOS TRES */       
+        aside, footer, header{
+
+            background-color: var(--color-fondo-secundario);
+            border-color: var(--color-borde-gris);
+
+            .main-navigation{
+
+                @apply  grid grid-cols-4 lg:flex lg:flex-col lg:flex-1 
+                        gap-2 2xl:gap-3
+                ;
+
+                a {
+                    color: var(--color-gris-fuerte);
+                    @apply  flex flex-col lg:flex-row 
+                            justify-center lg:justify-start items-center
+                            gap-1 lg:gap-3 2xl:gap-4
+                            px-1 lg:px-3 2xl:px-4 
+                            py-1 lg:py-3 2xl:py-4
+                            rounded-xl 2xl:rounded-2xl
+                            transition-colors
+                    ;
+
+                    svg{
+
+                        @apply  w-6 2xl:w-8
+                                h-6 2xl:h-8 
+                                shrink-0
+                        ;
+
+                    }
+
+                    span {
+
+                        @apply text-xs sm:text-sm lg:text-base xl:text-lg 2xl:text-xl;
+
+                    }
+                        
+                    &:hover {
+                        background-color: var(--color-gris-suave-hover);
+                    }
+
+                    /* ESTADO ACTIVO DEL ENLACE */
+                    &.active {
+                        background-color: var(--color-azul-fuerte);
+                        color: var(--color-texto-contraste);
+
+                        /* HOVER DEL ENLACE ACTIVO */
+                        &:hover {
+                            background-color: var(--color-azul-fuerte-hover);
+                        }
+                    }
+                }
+                
+            }
+        }
+    /* ------------------------------------------------------------------------------*/
+
+}
+
+/* ==========================================
+   3. ESTILOS DE COMPONENTE
+   ========================================== */
+@layer components {
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 1. TAMAÑOS DE TEXTO RESPONSIVO                                                 /
+    /* ------------------------------------------------------------------------------*/
+    .texto-responsivo-pequeno{
+
+        @apply  text-sm xl:text-base 2xl:text-xl;
+    
+    }
+
+    .texto-responsivo-base{
+
+        @apply  text-base xl:text-lg 2xl:text-xl;
+    
+    }
+
+    .texto-responsivo-grande {
+
+        @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl;
+
+    }
+
+    .titulo-responsivo-pequeno{
+
+        @apply  text-sm xl:text-base 2xl:text-xl
+                font-bold
+        ;
+    
+    }
+
+    .titulo-responsivo-base{
+
+        @apply  text-base xl:text-lg 2xl:text-xl
+                font-bold
+        ;
+    
+    }
+
+    .titulo-responsivo-grande {
+
+        @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl
+                font-bold
+        ;
+
+    }
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 2. TAMAÑOS DE BOTÓN                                                            /
+    /* ------------------------------------------------------------------------------*/
+    
+        /* BOTÓN-BASE CON ICONO*/
+        .boton-base-icono {
+
+            @apply  flex items-center 
+                    gap-3 2xl:gap-4 
+                    p-3 2xl:p-4 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-sm xl:text-base 2xl:text-xl
+            ;
+
+            svg {
+
+                @apply w-6 h-6 2xl:w-8 2xl:h-8 shrink-0;
+            }
+        }
+
+        /* BOTÓN-BASE SIN ICONO*/
+        .boton-base-sin-icono {
+
+            @apply  text-center 
+                    p-3 2xl:p-4 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-sm xl:text-base 2xl:text-xl
+            ;
+
+        }
+
+        /* BOTÓN GRANDE SÓLO ICONO*/
+        .boton-grande-solo-icono {
+
+            @apply  
+                    flex items-center 
+                    justify-center 
+                    w-11 h-11 
+                    rounded-xl 
+                    text-2xl 
+                    transition-colors 
+                    shrink-0
+            ;
+
+
+        }        
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 3. COLORES DE BOTÓN                                                            /
+    /* ------------------------------------------------------------------------------*/
+
+        /* BOTÓN-GRIS SUAVE (BOTONES INACTIVOS)*/
+        .boton-gris-suave {
+
+            background-color: var(--color-gris-suave);
+            color: var(--color-gris-fuerte);
+
+        }
+
+        /* BOTÓN-GRIS INTENSO*/
+        .boton-gris-intenso {
+
+            background-color: var(--color-gris-fuerte);
+            color: var(--color-texto-contraste);
+
+            &:hover {
+                        background-color: var(--color-gris-fuerte-hover);
+                    }
+        }
+
+        /* BOTÓN-ROJO SUAVE*/
+        .boton-rojo-suave {
+
+            background-color: var(--color-rojo-suave);
+            color: var(--color-rojo-fuerte);
+
+            &:hover {
+                        background-color: var(--color-rojo-suave-hover);
+                    }
+        }
+
+        /* BOTÓN-ROJO*/
+        .boton-rojo-intenso {
+
+            background-color: var(--color-rojo-fuerte);
+            color: var(--color-texto-contraste);
+
+            &:hover {
+                        background-color: var(--color-rojo-fuerte-hover);
+                    }
+        }
+        
+        /* BOTÓN-AZUL SUAVE*/
+        .boton-azul-suave {
+
+            background-color: var(--color-azul-suave);
+            color: var(--color-azul-fuerte);
+
+            &:hover {
+                        background-color: var(--color-azul-suave-hover);
+                    }
+        }
+
+        /* BOTÓN-AZUL INTENSO*/
+        .boton-azul-intenso {
+
+            background-color: var(--color-azul-fuerte);
+            color: var(--color-texto-contraste);
+
+            &:hover {
+                        background-color: var(--color-azul-fuerte-hover);
+                    }
+        }
+
+        /* BOTÓN-BLANCO CON LETRA GRIS*/
+        .boton-blanco-gris {
+
+            background-color: var(--color-white);
+            color: var(--color-gris-fuerte);
+
+            &:hover {
+                        background-color: var(--color-gris-suave-hover);
+                    }
+        }
+
+        /* BOTÓN VERDE (CONFIRMACIÓN) */
+        .boton-verde {
+            background-color: var(--color-verde-suave);
+            color: var(--color-verde-fuerte); 
+        }
+
+        /* ENLACES */
+        .enlace {
+
+            color: var(--color-azul-fuerte);
+
+            @apply cursor-pointer;
+
+            &:hover{
+
+                text-decoration:underline;
+                color: var(--color-azul-fuerte-hover)
+
+            }
+        }
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 2. TAMAÑOS DE ICONO                                                            /
+    /* ------------------------------------------------------------------------------*/
+    
+        /* ICONO PEQUENO*/
+        .icono-pequeno {
+
+            @apply  w-5 2xl:w-7
+                    h-5 2xl:h-7
+                    shrink-0
+            ;
+
+        }
+
+        /* ICONO PEQUENO*/
+        .icono-mediano {
+
+            @apply  w-6 2xl:w-8
+                    h-6 2xl:h-8
+                    shrink-0
+            ;
+
+        }        
+
+        /* ICONO BASE*/
+        .icono-base {
+
+            @apply  w-8 2xl:w-10
+                    h-8 2xl:h-10
+                    shrink-0
+            ;
+
+        }
+
+        /* ICONO GRANDE*/
+        .icono-grande {
+
+            @apply  w-10 2xl:w-12
+                    h-10 2xl:h-12
+                    shrink-0
+            ;
+
+
+        }      
+        
+        /* ICONO EXTRAGRANDE*/
+        .icono-extragrande {
+
+            @apply  w-16 2xl:w-20
+                    h-16 2xl:h-20 
+                    shrink-0
+            ;
+
+
+        }    
+        
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 3. COLORES DE ICONO                                                           /
+    /* ------------------------------------------------------------------------------*/
+
+        /* ICONO GRIS SIN FONDO */
+        .icono-gris-sin-fondo {
+
+            color: var(--color-gris-fuerte);
+
+        }
+
+        /* ICONO GRIS CON FONDO */
+        .icono-gris-con-fondo {
+
+            background-color: var(--color-gris-suave);
+            color: var(--color-gris-fuerte);
+
+            @apply p-1 rounded-xl;
+
+        }
+
+        /* ICONO ROJO SIN FONDO*/
+        .icono-rojo-sin-fondo {
+
+            color: var(--color-rojo-fuerte);
+
+        }
+
+        /* ICONO ROJO CON FONDO*/
+        .icono-rojo-con-fondo {
+
+            background-color: var(--color-rojo-suave);
+            color: var(--color-rojo-fuerte);
+
+            @apply p-1 rounded-xl;
+
+        }
+
+        /* ICONO NARANJA SIN FONDO*/
+        .icono-naranja-sin-fondo {
+
+            color: var(--color-naranja-fuerte);
+
+        }
+
+        /* ICONO NARANJA CON FONDO*/
+        .icono-naranja-con-fondo {
+
+            background-color: var(--color-naranja-suave);
+            color: var(--color-naranja-fuerte);
+
+            @apply p-1 rounded-xl;
+
+        }
+
+        /* ICONO AZUL SIN FONDO*/
+        .icono-azul-sin-fondo {
+
+            color: var(--color-azul-fuerte);
+
+        }
+
+        /* ICONO AZUL CON FONDO*/
+        .icono-azul-con-fondo {
+
+            background-color: var(--color-azul-suave);
+            color: var(--color-azul-fuerte);
+
+            @apply p-1 rounded-xl;
+
+        }
+        
+        /* ICONO VERDE SIN FONDO*/
+        .icono-verde-sin-fondo {
+
+            color: var(--color-verde-fuerte);
+
+        }
+
+        /* ICONO VERDE CON FONDO*/
+        .icono-verde-con-fondo {
+
+            background-color: var(--color-verde-suave);
+            color: var(--color-verde-fuerte);
+
+            @apply p-1 rounded-xl;
+
+        }
+
+
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4. ETIQUETAS                                                                   /
+    /* ------------------------------------------------------------------------------*/
+
+        /* ETIQUETA GENERAL */
+        .etiqueta {
+
+            @apply inline-flex items-center 
+                    gap-2 
+                    px-3 py-1.5 
+                    rounded-full 
+                    text-xs sm:text-sm xl:text-base 
+            ;
+        }
+
+        /* ETIQUETA GRIS */
+        .etiqueta-gris {
+
+            background-color: var(--color-gris-suave);
+            color: var(--color-gris-fuerte);
+
+        }
+
+        /* ETIQUETA ROJA */
+        .etiqueta-roja {
+
+            background-color: var(--color-gris-suave);
+            color: var(--color-gris-fuerte);
+
+        }
+
+        /* ETIQUETA NARANJA */
+        .etiqueta-naranja {
+
+            background-color: var(--color-naranja-suave);
+            color: var(--color-naranja-fuerte);
+
+        }
+
+        /* ETIQUETA AZUL */
+        .etiqueta-azul {
+
+            background-color: var(--color-azul-suave);
+            color: var(--color-azul-fuerte);
+
+        }
+
+        /* ETIQUETA VERDE*/
+        .etiqueta-verde {
+
+            background-color: var(--color-verde-suave);
+            color: var(--color-verde-fuerte);
+
+        }
+
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 5. TABLAS                                                            */
+    /* ------------------------------------------------------------------------------*/
+
+        /* General de la tabla */
+        table{
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  w-full min-w-275 
+                    border-collapse 
+                    text-left;
+
+            /* Cabecera de la tabla */
+            thead {
+
+                @apply top-0 z-10;
+
+                tr {
+
+                    background-color: var(--color-azul-suave);
+                    color: var(--color-gris-fuerte);
+
+                    @apply text-xs xl:text-sm 2xl:text-lg
+
+                }
+
+            }
+
+            /* Cuerpo de la tabla */
+            tbody {
+
+                border-color: var(--color-gris-suave);
+
+                @apply  divide-y border-t 
+                        text-xs sm:text-sm 2xl:text-lg;
+
+
+                tr{
+                    
+                    &:hover {
+                        background-color: color-mix(
+                            in srgb,
+                            var(--color-azul-suave) 50%,
+                            transparent
+                        );
+                    }
+
+                }
+            }
+
+        }
+
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 6. FORMULARIOS                                                                */
+    /* ------------------------------------------------------------------------------*/
+        form {
+
+            @apply  flex flex-col 
+                    gap-4
+            ;
+
+            /* Label*/
+            label {
+
+                color: var(--color-gris-fuerte-titulos);
+                @apply  font-semibold
+                        2xl:text-lg;
+            }
+
+            /* Campos de inserción de información por teclado (Conjunto icono con input) */
+            .campo-escrito-label {
+
+                @apply flex flex-col gap-2 items-start;
+
+                .campo-escrito {
+
+                    background-color: var(--color-gris-claro);
+                    border-color: var(--color-gris-suave-hover);
+                    color: var(--color-gris-oscuro);
+
+                    &:focus-within {
+                        border-color: var(--color-azul-fuerte);
+                        box-shadow: 0 0 0 2px var(--color-azul-suave);       
+                    }
+                    @apply  flex items-center 
+                            gap-3 2xl:gap-4 
+                            rounded-xl 2xl:rounded-2xl 
+                            px-3 2xl:px-5 
+                            border  
+                            transition
+
+                    ;
+
+                    svg{
+                        @apply w-5 h-5 2xl:w-7 2xl:h-7;
+                    }
+
+                    /* Input*/
+                    input[type="text"],
+                    input[type="email"],
+                    input[type="password"],
+                    input[type="number"] {
+
+                        @apply w-full min-w-0 bg-transparent py-3 2xl:py-4 outline-none placeholder:text-stone-400 
+                                2xl:text-lg;
+
+                        &::placeholder {
+                            color: var(--color-gris-fuerte);
+
+                        }
+
+                    }
+
+                    button{
+                        color: var(--color-gris-fuerte);
+                        &:hover{
+                            color: var(--color-azul-fuerte-hover);                        
+                        }
+                        @apply shrink-0 text-stone-500 hover:text-blue-700 
+                                transition-colors 
+                                cursor-pointer
+                        ;
+                    }
+
+                }
+            }
+            /* Campos de inserción de información por check */     
+            .campo-check {
+
+                @apply flex flex-row items-center gap-2;
+
+                input[type="checkbox"] {
+
+                    accent-color: var(--color-azul-fuerte);
+                    
+                    @apply  w-4 2xl:w-5
+                            h-4  2xl:h-5 accent-blue-600 
+                            cursor-pointer
+
+                }
+
+            }
+        }
+     /* -----------------------------------------------------------------------------*/   
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 7. PANTALLAS DE AVISO                                                         */
+    /* ------------------------------------------------------------------------------*/
+        
+        .contenedor-mensajes-sin-borde {
+
+            @apply  flex flex-col 
+                    gap-3 xl:gap-4 
+                    p-3 xl:p-4 
+                    rounded-xl 
+                    text-xs sm:text-sm xl:text-base 2xl:text-lg 
+                    min-w-0
+
+        }
+    
+        .contenedor-mensajes-con-borde {
+
+            @apply  flex flex-col 
+                    gap-3 xl:gap-4 
+                    p-3 xl:p-4 
+                    rounded-xl 
+                    text-xs sm:text-sm xl:text-base 2xl:text-lg 
+                    min-w-0
+                    border
+            ;
+
+        }
+
+        .aviso-sin-borde {
+
+            color: var(--color-gris-fuerte);
+
+            @apply  flex flex-row 
+                    items-center justify-start 
+                    gap-3 2xl:gap-5 
+                    rounded-xl 2xl:rounded-2xl 
+                    p-2 2xl:p-4 
+        }
+
+        .aviso-con-borde {
+
+            color: var(--color-gris-fuerte);
+
+            @apply  flex flex-row 
+                    items-start justify-start 
+                    gap-3 2xl:gap-5 
+                    rounded-xl 2xl:rounded-2xl 
+                    p-2 2xl:p-4 
+                    border
+                ;
+        }
+
+        .aviso-gris-claro {
+
+            background-color: var(--color-gris-claro);
+            border-color: var(--color-gris-suave-hover);
+
+        }
+
+        .aviso-gris {
+
+            background-color: var(--color-gris-suave);
+            border-color: var(--color-gris-suave-hover);
+
+        }
+
+        .aviso-rojo {
+
+            background-color: var(--color-rojo-suave);
+            border-color: var(--color-gris-rojo-hover);
+            color: var(--color-rojo-fuerte);
+
+        }
+
+        .aviso-naranja {
+
+            background-color: var(--color-naranja-suave);
+            border-color: var(--color-naranja-suave-hover);
+            color: var(--color-naranja-fuerte);
+
+        }
+
+        .aviso-azul-claro {
+
+            background-color: var(--color-azul-claro);
+            border-color: var(--color-azul-suave-hover);
+        }
+
+        .aviso-azul {
+
+            background-color: var(--color-azul-suave);
+            border-color: var(--color-azul-suave-hover);
+        }
+
+        .aviso-verde {
+
+            background-color: var(--color-verde-suave);
+            border-color: var(--color-verde-suave-hover);
+            color: var(--color-verde-fuerte);
+
+        }
+
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 8. IMAGEN DE MARCA                                                            */
+    /* ------------------------------------------------------------------------------*/
+
+    /* CONTENEDOR DONDE SE VE EL LOGO, EL NOMBRE DE LA APP Y EL MODO */
+        .marca{
+
+            @apply  flex flex-row items-center 
+                    gap-2 lg:gap-3 2xl:gap-4 
+                    lg:mb-8 2xl:mb-10 
+                    lg:px-1 2xl:px-2
+                    min-w-0
+            ;
+
+            img{
+
+                @apply  w-11 sm:w-12 lg:w-16 xl:w-20 2xl:w-28
+                        h-11 sm:h-12 lg:h-16 xl:h-20 2xl:h-28 
+                        object-contain shrink-0
+                ;
+            }
+
+            div{ 
+                
+                @apply min-w-0;
+
+                h1 {
+
+                    color: var(--color-texto-principal);
+                    @apply  font-bold text-lg sm:text-xl xl:text-2xl 2xl:text-4xl 
+                            leading-tight tracking-tight whitespace-nowrap
+                    ;
+                }
+
+                h3 {
+
+                    color: var(--color-gris-fuerte);
+                    @apply  font-bold text-xs sm:text-sm xl:text-base 2xl:text-lg
+                            whitespace-nowrap
+                    ;
+                }
+            }
+
+        }
+
+        .marca-login{
+
+            @apply  flex flex-col items-center 
+                    mb-6 2xl:mb-10
+            ;
+
+            img{
+
+                @apply  w-28 sm:w-32 2xl:w-44 
+                        mb-3 2xl:mb-5
+                ;
+            }
+
+            h1{ 
+
+                color: var(--color-gris-oscuro);
+                @apply  font-bold
+                        text-3xl 2xl:text-5xl
+                ;
+            }
+
+            p {
+
+                color: var(--color-gris-fuerte);
+                @apply  text-center 
+                        mt-2 2xl:mt-3 text-sm sm:text-base 2xl:text-xl
+                ;
+            }
+        }
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 9. MENÚ ACCIONES DE USUARIO                                                   */
+    /* ------------------------------------------------------------------------------*/
+
+    /* CONTENEDOR CON LOS BOTONES DE CAMBIAR DE MODO Y CERRAR SESION */
+        .acciones-usuario{
+
+            border-color: var(--color-borde-gris);
+
+            @apply  flex flex-col 
+                    gap-2 2xl:gap-3 
+                    lg:mt-6 2xl:mt-8 
+                    pt-4 2xl:pt-6 
+                    lg:border-t
+            ;
+
+        }
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 10. AVATARES                                                                   */
+    /* ------------------------------------------------------------------------------*/
+
+    /* CONTENEDOR CON LOS BOTONES DE CAMBIAR DE MODO Y CERRAR SESION */
+        .avatar-pequeno{
+
+            color: var(--color-azul-fuerte);
+            box-shadow: var(--sombreado-tarjeta);
+            border-color: var(--color-fondo-secundario);
+
+            @apply  flex items-center justify-center 
+                    bg-cover bg-center 
+                    font-bold 
+                    xl:text-lg 
+                    w-10 xl:w-11 2xl:w-12
+                    h-10 xl:h-11 2xl:h-12  
+                    border-2
+                    shrink-0
+                    rounded-full
+            ;
+
+        }
+
+    /* -----------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 11. LOGIN Y MODALES                                                           */
+    /* ------------------------------------------------------------------------------*/
+        .fondo-login {
+
+            @apply  flex
+                    items-center justify-center
+                    min-h-screen   
+                    p-4 sm:p-6 2xl:p-10
+            ;
+        }
+
+        .fondo-modal{
+
+                background-color: color-mix(
+                            in srgb,
+                            var(--color-fondo-modal) 85%,
+                            transparent
+                        );
+
+                @apply  fixed inset-0 z-50 
+                        flex 
+                        items-center justify-center 
+                        p-3 sm:p-4 xl:p-6
+                ;
+
+        }
+
+        .tarjeta-login {
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col
+                    gap-4 xl:gap-5 2xl:gap-6 
+                    w-full max-w-md xl:max-w-lg 2xl:max-w-2xl 
+                    rounded-2xl 2xl:rounded-3xl 
+                    shadow-xl 
+                    p-6 sm:p-8 2xl:p-12
+        }
+
+        .tarjeta-modal {
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col 
+                    gap-4 xl:gap-5 2xl:gap-6 
+                    min-w-0 max-w-xl xl:max-w-2xl
+                    rounded-2xl
+                    shadow-xl 
+                    p-4 sm:p-6 xl:p-7 2xl:p-8
+            ;
+        }
+
+        .cabecera-modal {
+
+            @apply  flex flex-row 
+                    gap-3 
+                    items-center 
+                    min-w-0
+            ;
+
+            svg{
+
+                @apply  w-10 xl:w-12
+                        h-10 xl:h-12 
+                        shrink-0 
+                        p-1 xl:p-1.5 
+                        rounded-xl
+                ;
+
+            }
+        }
+
+    /* ------------------------------------------------------------------------------*/
+
+}
+
+

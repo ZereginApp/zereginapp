@@ -61,7 +61,7 @@
             <div class="campo-escrito-label">
 
                 <!-- Correo electrónico -->
-                <label for="email" >
+                <label for="email-recuperacion" >
                     Correo electrónico
                 </label>
 
@@ -80,8 +80,8 @@
                     </svg>
 
                     <input
-                        id="email"
-                        name="email"
+                        id="email-recuperacion"
+                        name="email-recuperacion"
                         type="email"
                         autocomplete="username"
                         required
@@ -130,7 +130,7 @@
                     <path d="M0 0h16v16H0z" fill="none" />
                     <path fill="currentColor" fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m3.707 3.293a1 1 0 0 0-1.414 0L8 6.586L5.707 4.293a1 1 0 1 0-1.414 1.414L6.586 8l-2.293 2.293a1 1 0 1 0 1.414 1.414L8 9.414l2.293 2.293a1 1 0 1 0 1.414-1.414L9.414 8l2.293-2.293a1 1 0 0 0 0-1.414" clip-rule="evenodd" />
                 </svg>
-                <span>La dirección de correo electrónico introducida no existe</span>
+                <span>No se ha podido procesar la solicitud. Revisa el formato del correo o inténtalo más tarde.</span>
             </div>
 
             <!-- LÓGICA ANGULAR: Mensaje de éxito. Muestra el mensaje si la dirección de correo existe y se ha cambiado el estado de la cuenta a "Restablecer contraseña" -->
@@ -150,7 +150,7 @@
                     <path fill="currentColor" d="M0 0h48v48H0z" mask="url(#SVGKkdZ2csA)" />
                 </svg>
 
-                <span>¡Solicitud de restablecimiento enviada con éxito!</span>
+                <span>Solicitud registrada. Si el correo pertenece a una persona censada, los administradores recibirán el aviso.</span>
             </div>
 
 
@@ -164,7 +164,7 @@
                 </svg>
 
                 <span class="leading-relaxed">
-                    Un administrador generará una contraseña temporal y te la hará llegar. <br>
+                    En caso de aceptarse la solicitud, un administrador generará una contraseña temporal y te la hará llegar. <br>
                     Si no te llega ninguna, ponte en contacto con alguno de los administradores.
                 </span>
 
