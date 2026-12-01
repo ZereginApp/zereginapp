@@ -1,1 +1,58 @@
-<p>mis-tareas works!</p>
+<!-- ================================== mis-tareas.component.html ================================== -->
+<!-- Pantalla de Mis Tareas del MODO USUARIO. 
+     Muestra las tareas en las que está anotada o en lista de espera la persona usuaria en todas las 
+     fiestas de La Blanca 2026. Permite aplicar filtros rápidos por botón para buscar mejor alguna
+     tarea concreta.                                          
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.
+    - Las tarjetas de tareas deben conservar siempre la misma estructura.
+    - Los elementos que no correspondan a una tarea se ocultan mediante lógica
+      condicional, pero no se elimina su estructura HTML.                                        -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-principal-componente
+        titulo = "Mis tareas"
+        [antiguedad] = 4
+        cuadrilla = "Basatiak"
+        descripcion = "Seguimiento de tus turnos asignados en Basatiak para todas las fiestas"
+    >
+    </app-cabecera-principal-componente>
+
+    <!-- ====================================================== -->
+    <!-- LISTA DE TAREAS DE LA PERSONA EN TODAS LAS FIESTAS     -->
+    <!-- ====================================================== -->
+
+    <app-lista-tareas
+        titulo = "TU COMPROMISO PERSONAL"
+        contador = "2 próximas" 
+        descripcion = "Consulta toda tu actividad en estas fiestas de La Blanca 2026"     
+        [filtrosBoton] = "[
+            { nombre: 'Todas', cantidad: 4, color: 'text-gris-fuerte', tamano: 'Grande' },
+            { nombre: 'Próximas', cantidad: 2, color: 'text-gris-fuerte', tamano: 'Grande' },
+            { nombre: 'En espera', cantidad: 1, color: 'text-gris-fuerte', tamano: 'Grande' },
+            { nombre: 'Finalizadas', cantidad: 1, color: 'text-gris-fuerte', tamano: 'Grande' }
+        ]"
+    >
+
+        @for (tarea of misTareas; track tarea.id) {
+
+            @if (tarea.estado !== "BORRADOR") {
+
+                <app-tarjeta-tarea
+                    [tarea]="tarea"
+                >
+                </app-tarjeta-tarea>
+            }
+            
+        }
+
+    </app-lista-tareas>
+
+</div>

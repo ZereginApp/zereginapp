@@ -28,10 +28,10 @@ const routes: Routes = [
   {path:'usuario', component:MainLayout,
     data:{modo:'usuario'},
     children:[
-      {path:'inicio', component:Inicio},
+      {path:'inicio/:id', component:Inicio},
       {path:'tareas', component:Tareas},
-      {path:'mis-tareas', component:MisTareas},
-      {path:'perfil', component:Perfil},
+      {path:'mis-tareas/:id', component:MisTareas},
+      {path:'perfil/:id', component:Perfil},
 
       //Ruta predeterminada del usuario
       {path:'', redirectTo: 'inicio' ,pathMatch: 'full'}

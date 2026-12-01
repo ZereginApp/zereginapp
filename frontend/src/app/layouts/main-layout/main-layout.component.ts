@@ -15,7 +15,7 @@ export class MainLayout implements OnInit {
        modo usuario o del modo admin, para mostrar en las barras de
        navegación del main layout un contenido u otro
     */
-    modo: 'admin' | 'usuario' = 'usuario';
+    modo: 'admin' | 'usuario'  = 'usuario';
 
     constructor(private route: ActivatedRoute) {}
 
