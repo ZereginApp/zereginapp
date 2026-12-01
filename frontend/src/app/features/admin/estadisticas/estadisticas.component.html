@@ -1,1 +1,119 @@
-<p>estadisticas works!</p>
+<!-- ================================= estadisticas.component.html ================================ -->
+<!-- Pantalla de Estadísticas del MODO ADMINISTRADOR.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.
+    - Adaptar tarjetas, gráficos y textos a todos los tamaños de pantalla.
+    - Mantener una distribución coherente con el resto del panel de administración.       -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-principal-componente
+        titulo = "Estadísticas"
+        descripcion = "Participación de Basatiak • La Blanca 2026"
+    >
+    </app-cabecera-principal-componente>
+
+    <!-- ====================================================== -->
+    <!-- RESUMEN DE PARTICIPANTES                               -->
+    <!-- ====================================================== -->
+    <app-seccion-resumen
+        titulo = "RESUMEN DE PARTICIPANTES"
+    >
+
+        <!-- TARJETA 1 -->
+        <app-tarjeta-resumen
+            titulo="CENSO TOTAL"
+            color="azul"
+            dato1 ="28"
+            coletilla1 = "personas censadas"
+            comentario = "Miembros de Basatiak"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path fill="currentColor" d="M9.715 12c1.151 0 2-.849 2-2s-.849-2-2-2s-2 .849-2 2s.848 2 2 2" />
+                    <path fill="currentColor" d="M20 4H4c-1.103 0-2 .841-2 1.875v12.25C2 19.159 2.897 20 4 20h16c1.103 0 2-.841 2-1.875V5.875C22 4.841 21.103 4 20 4m0 14l-16-.011V6l16 .011z" />
+                    <path fill="currentColor" d="M14 9h4v2h-4zm1 4h3v2h-3zm-1.57 2.536c0-1.374-1.676-2.786-3.715-2.786S6 14.162 6 15.536V16h7.43z" />
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 2 -->
+        <app-tarjeta-resumen
+            titulo="PLAZAS OCUPADAS"
+            color="verde"
+            dato1 ="14"
+            coletilla1 = "(50%)"
+            etiqueta1 = "Blusas"
+            dato2 ="14"
+            coletilla2 = "(50%)"
+            etiqueta2 = "Neskas"
+            comentario = "Representación paritaria"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path fill="currentColor" d="M6 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4M4 22h4v-7h2V8c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v7h2zM17 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4m2 5h-4c-.45 0-.84.3-.96.73l-2 7l1.59.45L13 18h2v4h4v-4h2l-.63-2.82l1.59-.45l-2-7C19.84 7.3 19.44 7 19 7" />
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 3 -->
+        <app-tarjeta-resumen
+            titulo="SIN ASIGNACIÓN"
+            color="naranja"
+            dato1 ="7"
+            coletilla1 = "(25% sin tareas)"
+            comentario = "A la espera de ser asignados"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c0-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+                    <path d="M16 12.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0m-3.5-2a.5.5 0 0 0-.5.5v1.5a.5.5 0 0 0 1 0V11a.5.5 0 0 0-.5-.5m0 4a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1"/>
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 4 -->
+        <app-tarjeta-resumen
+            titulo="EXCEDENTE"
+            color="rojo"
+            dato1 ="3"
+            coletilla1 = "personas"
+            comentario = "En lista de espera"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2 14.5a.5.5 0 0 0 .5.5h11a.5.5 0 1 0 0-1h-1v-1a4.5 4.5 0 0 0-2.557-4.06c-.29-.139-.443-.377-.443-.59v-.7c0-.213.154-.451.443-.59A4.5 4.5 0 0 0 12.5 3V2h1a.5.5 0 0 0 0-1h-11a.5.5 0 0 0 0 1h1v1a4.5 4.5 0 0 0 2.557 4.06c.29.139.443.377.443.59v.7c0 .213-.154.451-.443.59A4.5 4.5 0 0 0 3.5 13v1h-1a.5.5 0 0 0-.5.5"/>
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+    </app-seccion-resumen>
+
+    <!-- ====================================================== -->
+    <!-- GRÁFICOS DE PARTICIPACIÓN                              -->
+    <!-- ====================================================== -->
+    <app-seccion-participacion>
+
+    </app-seccion-participacion>
+
+</div>

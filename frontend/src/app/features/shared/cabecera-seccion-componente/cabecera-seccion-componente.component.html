@@ -1,0 +1,28 @@
+<!-- ======================== cabecera-seccion-componente.component.html ======================= -->
+<!-- Sub-componente compartido que muestra el título de las diferentes secciones de los componentes principales                                              
+
+    Por ejemplo: TAREAS DEL DÍA, DÍAS DE FIESTAS, TU COMPROMISO DE HOY, ETC.
+
+    También muestra un contador y una descripción en aquellos casos en los que sea necesario
+
+    CRITERIOS DE DISEÑO:         
+    - Adaptable a todos los tamaños de pantalla.                          
+-->
+<!-- =========================================================================================== -->
+
+<div class="titulo-contador-seccion-componente">
+
+    <!-- TÍTULO DE LA SECCIÓN -->
+    <strong class="titulo-seccion-componente">{{titulo}}</strong>
+
+    <!-- CONTADOR -->
+    <strong class="contador-seccion-componente">
+        {{ contador }}
+    </strong>
+
+</div>
+
+<!-- DESCRIPCIÓN -->
+<p class="descripcion-seccion-componente">
+        {{ descripcion }}
+</p>

@@ -34,7 +34,7 @@
     /* Gama de grises*/
     --color-gris-claro: var(--color-stone-100);
     --color-gris-suave: var(--color-stone-200);
-    --color-gris-suave-hover: var(--color-stone-200);
+    --color-gris-suave-hover: var(--color-stone-300);
     --color-gris-fuerte:var(--color-stone-600);
     --color-gris-fuerte-hover:var(--color-stone-700);
     --color-gris-fuerte-titulos:var(--color-stone-700);
@@ -46,6 +46,7 @@
     --color-azul-suave-hover: var(--color-indigo-200);
     --color-azul-fuerte:var(--color-blue-600);
     --color-azul-fuerte-hover:var(--color-blue-700);
+    --color-azul-oscuro:var(--color-blue-800);
 
     /* Gama de verdes (Mensajes positivos)*/
     --color-verde-claro: var(--color-green-50);
@@ -53,22 +54,32 @@
     --color-verde-suave-hover: var(--color-green-200);
     --color-verde-fuerte:var(--color-green-600);
     --color-verde-fuerte-hover:var(--color-green-700);
+    --color-verde-oscuro:var(--color-green-800);
 
     /* Gama de rojos (Mensajes de alerta o negativos)*/
     --color-rojo-claro: var(--color-red-100);
     --color-rojo-suave: var(--color-red-200);
     --color-rojo-suave-hover: var(--color-red-300);
     --color-rojo-fuerte:var(--color-red-700);
-    --color-rojo-fuerte-hover:var(--color-red-800);
+    --color-rojo-fuerte-hover:var(--color-red-700);
     --color-rojo-oscuro:var(--color-red-800);
 
     /* Gama de naranjas (Mensajes de aviso)*/
     --color-naranja-claro: var(--color-orange-100);
     --color-naranja-suave: var(--color-orange-200);
     --color-naranja-suave-hover: var(--color-orange-300);
-    --color-naranja-fuerte:var(--color-orange-700);
+    --color-naranja-fuerte:var(--color-orange-600);
     --color-naranja-fuerte-hover:var(--color-orange-800);
     --color-naranja-oscuro:var(--color-orange-800);
+
+    /* Gama de amarillos (Mensajes de aviso)*/
+    --color-amarillo-claro: var(--color-yellow-100);
+    --color-amarillo-suave: var(--color-yellow-200);
+    --color-amarillo-suave-hover: var(--color-yellow-300);
+    --color-amarillo-fuerte:var(--color-yellow-600);
+    --color-amarillo-fuerte-hover:var(--color-yellow-800);
+    --color-amarillo-oscuro:var(--color-yellow-800);
+
 
     /* SOMBRAS */
     --sombreado-tarjeta: var(--shadow-xl);
@@ -82,13 +93,13 @@
 }
 
 /* ==========================================
-   2. ESTILOS GLOBALES
+   3. ESTILOS GLOBALES
    ========================================== */
 
 @layer base {
 
     /* ------------------------------------------------------------------------------*/
-    /* 1. CONTENEDOR PRINCIPAL                                                        /
+    /* 3.1. CONTENEDOR PRINCIPAL                                                      /
     /* ------------------------------------------------------------------------------*/
         body {
             background-color: var(--color-fondo-principal);              
@@ -101,19 +112,6 @@
                     text-base xl:text-lg 2xl:text-xl
             ;
         }
-    /* ------------------------------------------------------------------------------*/
-
-
-    /* ------------------------------------------------------------------------------*/
-    /* 2. HEADER, ASIDE, FOOTER                                                       /
-    /* ------------------------------------------------------------------------------*/
-
-        /* HEADER (SÓLO MÓVILES Y TABLETS) */
-        header{
-
-            @apply  flex flex-row lg:hidden justify-between items-center 
-                    gap-3 px-3 sm:px-5 py-2 shrink-0;
-        }
 
         /* MAIN (CONTENIDO PRINCIPAL) */
         main{
@@ -123,9 +121,121 @@
             @apply  flex flex-col flex-1 
                     min-w-0 min-h-0 
                     overflow-y-auto
-                    px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-12 py-3 lg:py-5 2xl:py-8;
+                    justify-between
+                    px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-12 py-3 lg:py-5 2xl:py-8
+            ;
 
-        }        
+            .cabecera-pc{
+
+                color: var(--color-gris-fuerte);
+
+                @apply  hidden lg:flex lg:flex-row
+                        items-center justify-between 
+                        gap-4 2xl:gap-6 
+                        mb-5 2xl:mb-8
+                ;
+
+                .cuadrilla-fecha {
+                    @apply  flex flex-wrap 
+                            items-center 
+                            gap-2 2xl:gap-3 
+                            min-w-0
+                    ;
+
+                    strong {
+
+                        color: var(--color-gris-oscuro)
+                        ;
+                    }
+
+                    strong {
+
+                        color: var(--color-gris-fuerte)
+                        ;
+                    }
+
+                }
+
+            }
+
+            .contenedor-componentes {
+                @apply flex flex-col flex-1 
+                        min-h-max 
+                        min-w-0
+                ;
+            }
+              
+            .pie-pc{
+
+                color: var(--color-gris-fuerte);
+
+                @apply  flex flex-col sm:flex-row
+                        items-center justify-center
+                        gap-1 sm:gap-2 2xl:gap-3
+                        mt-8
+                        text-center
+                ;
+            }
+
+        } 
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 3.2. HEADER, ASIDE, FOOTER                                                     /
+    /* ------------------------------------------------------------------------------*/
+
+        /* HEADER (SÓLO MÓVILES Y TABLETS) */
+        header{
+
+            @apply  flex flex-row lg:hidden justify-between items-center 
+                    gap-3 px-3 sm:px-5 py-2 shrink-0;
+        }       
+
+        /* MENÚ HAMBURGUESA*/
+
+        .fondo-menu-hamburguesa {
+
+            background-color: color-mix(
+                in srgb,
+                var(--color-fondo-modal) 40%,
+                transparent
+            );
+
+            @apply  fixed 
+                    inset-0 
+                    z-50
+            ;
+
+        }
+
+        .menu-hamburguesa {
+
+            background-color: var(--color-gris-claro);
+
+            @apply  absolute 
+                    right-0 top-0 
+                    flex flex-col 
+                    gap-4 
+                    w-80 md:w-85 
+                    h-full 
+                    p-5
+                    shadow-2xl
+            ;
+
+            .cabecera-hamburguesa {
+
+                border-color: var(--color-claro);
+
+                @apply  flex 
+                        items-center justify-between 
+                        pb-4 
+                        border-b
+                ;
+
+            }
+
+        }
 
         /* FOOTER (SÓLO MÓVILES Y TABLETS) */
         footer{
@@ -210,66 +320,147 @@
             }
         }
     /* ------------------------------------------------------------------------------*/
-
 }
 
 /* ==========================================
-   3. ESTILOS DE COMPONENTE
+   4. ESTILOS DE COMPONENTE
    ========================================== */
 @layer components {
 
-
     /* ------------------------------------------------------------------------------*/
-    /* 1. TAMAÑOS DE TEXTO RESPONSIVO                                                 /
+    /* 4.1. TAMAÑOS DE TEXTO RESPONSIVO                                               /
     /* ------------------------------------------------------------------------------*/
-    .texto-responsivo-pequeno{
 
-        @apply  text-sm xl:text-base 2xl:text-xl;
-    
-    }
+        .texto-responsivo-muy-pequeno{
 
-    .texto-responsivo-base{
+            @apply  text-xs xl:text-sm 2xl:text-base;
+        
+        }
 
-        @apply  text-base xl:text-lg 2xl:text-xl;
-    
-    }
+        .texto-responsivo-pequeno{
 
-    .texto-responsivo-grande {
+            @apply  text-sm xl:text-base 2xl:text-lg;
+        
+        }
 
-        @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl;
+        .texto-responsivo-base{
 
-    }
+            @apply  text-base xl:text-lg 2xl:text-xl;
+        
+        }
 
-    .titulo-responsivo-pequeno{
+        .texto-responsivo-grande {
 
-        @apply  text-sm xl:text-base 2xl:text-xl
-                font-bold
-        ;
-    
-    }
+            @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl;
 
-    .titulo-responsivo-base{
+        }
 
-        @apply  text-base xl:text-lg 2xl:text-xl
-                font-bold
-        ;
-    
-    }
+        .texto-responsivo-muy-grande {
 
-    .titulo-responsivo-grande {
+            @apply  text-xl sm:text-2xl xl:text-3xl 2xl:text-4xl;
 
-        @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl
-                font-bold
-        ;
+        }
 
-    }
+        .texto-responsivo-gigante {
+
+            @apply  text-xl sm:text-2xl md:text-3xl xl:text-4xl 2xl:text-5xl; 
+
+        }
+
+        .titulo-responsivo-muy-pequeno{
+
+            @apply  text-xs xl:text-sm 2xl:text-base
+                    font-bold
+            ;
+        
+        }
+
+        .titulo-responsivo-pequeno{
+
+            @apply  text-sm xl:text-base 2xl:text-lg
+                    font-bold
+            ;
+        
+        }
+
+        .titulo-responsivo-base{
+
+            @apply  text-base xl:text-lg 2xl:text-xl
+                    font-bold
+            ;
+        
+        }
+
+        .titulo-responsivo-grande {
+
+            @apply  text-lg sm:text-xl xl:text-2xl 2xl:text-3xl
+                    font-bold
+            ;
+
+        }
+
+        .titulo-responsivo-muy-grande {
+
+            @apply  text-xl sm:text-2xl xl:text-3xl 2xl:text-4xl
+                    font-bold;
+
+        }
+
+        .titulo-responsivo-gigante {
+
+            @apply  text-xl sm:text-2xl md:text-3xl xl:text-4xl 2xl:text-5xl
+                    font-bold
+            ; 
+
+        }
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 2. TAMAÑOS DE BOTÓN                                                            /
+    /* 4.2. TAMAÑOS DE BOTÓN                                                          /
     /* ------------------------------------------------------------------------------*/
     
+        /* BOTÓN-PEQUEÑO CON ICONO*/
+
+        .boton-pequeno-icono {
+
+            @apply  flex items-center 
+                    gap-3 2xl:gap-4 
+                    px-2 2xl:px-3 
+                    py-1 2xl:py-2 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-sm xl:text-base 2xl:text-lg
+                    whitespace-nowrap
+                    w-fit
+            ;
+
+            svg {
+
+                @apply w-4 h-4 2xl:w-6 2xl:h-6 shrink-0;
+            }
+        }
+
+        /* BOTÓN-PEQUEÑO SIN ICONO*/
+
+        .boton-pequeno-sin-icono {
+
+            @apply  flex items-center 
+                    gap-3 2xl:gap-4 
+                    px-2
+                    py-1 2xl:py-2 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-sm xl:text-base 
+                    whitespace-nowrap
+            ;
+
+            svg {
+
+                @apply w-4 h-4 2xl:w-6 2xl:h-6 shrink-0;
+            }
+        }
+
         /* BOTÓN-BASE CON ICONO*/
         .boton-base-icono {
 
@@ -278,7 +469,8 @@
                     p-3 2xl:p-4 
                     rounded-xl 2xl:rounded-2xl 
                     transition-colors cursor-pointer
-                    text-sm xl:text-base 2xl:text-xl
+                    text-base 2xl:text-xl
+                    whitespace-nowrap
             ;
 
             svg {
@@ -294,13 +486,45 @@
                     p-3 2xl:p-4 
                     rounded-xl 2xl:rounded-2xl 
                     transition-colors cursor-pointer
-                    text-sm xl:text-base 2xl:text-xl
+                    text-base 2xl:text-xl
+                    whitespace-nowrap
             ;
 
         }
 
-        /* BOTÓN GRANDE SÓLO ICONO*/
-        .boton-grande-solo-icono {
+        /* BOTÓN-GRANDE CON ICONO*/
+        .boton-grande-icono {
+
+            @apply  flex items-center 
+                    gap-3 2xl:gap-4 
+                    p-3 2xl:p-4 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-base xl:text-lg 2xl:text-xl
+                    whitespace-nowrap
+            ;
+
+            svg {
+
+                @apply w-6 h-6 2xl:w-8 2xl:h-8 shrink-0;
+            }
+        }
+
+        /* BOTÓN-GRANDE SIN ICONO*/
+        .boton-grande-sin-icono {
+
+            @apply  text-center 
+                    p-3 2xl:p-4 
+                    rounded-xl 2xl:rounded-2xl 
+                    transition-colors cursor-pointer
+                    text-base xl:text-lg 2xl:text-xl
+                    whitespace-nowrap
+            ;
+
+        }
+
+        /* BOTÓN GRANDE CON ICONO*/
+        .boton-grande-icono {
 
             @apply  
                     flex items-center 
@@ -310,6 +534,7 @@
                     text-2xl 
                     transition-colors 
                     shrink-0
+                    whitespace-nowrap
             ;
 
 
@@ -318,14 +543,26 @@
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 3. COLORES DE BOTÓN                                                            /
+    /* 4.3. COLORES DE BOTÓN                                                          /
     /* ------------------------------------------------------------------------------*/
+
+        /* BOTÓN-GRIS SUAVE (BOTONES INACTIVOS)*/
+        .boton-gris-suave-inactivo {
+
+            background-color: var(--color-gris-suave);
+            color: var(--color-gris-fuerte);
+
+        }
 
         /* BOTÓN-GRIS SUAVE (BOTONES INACTIVOS)*/
         .boton-gris-suave {
 
             background-color: var(--color-gris-suave);
             color: var(--color-gris-fuerte);
+
+            &:hover {
+                        background-color: var(--color-gris-suave-hover);
+                    }
 
         }
 
@@ -394,6 +631,16 @@
                         background-color: var(--color-gris-suave-hover);
                     }
         }
+        
+        /* BOTÓN-BLANCO CON LETRA GRIS*/
+        .enlace-sin-fondo {
+
+            color: var(--color-azul-fuerte);
+
+            &:hover {
+                        color: var(--color-azul-fuerte-hover);
+                    }
+        }
 
         /* BOTÓN VERDE (CONFIRMACIÓN) */
         .boton-verde {
@@ -419,9 +666,19 @@
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 2. TAMAÑOS DE ICONO                                                            /
+    /* 4.4. TAMAÑOS DE ICONO                                                          /
     /* ------------------------------------------------------------------------------*/
     
+        /* ICONO MUY PEQUEÑO*/
+        .icono-muy-pequeno {
+
+            @apply  w-4 2xl:w-5
+                    h-4 2xl:h-5
+                    shrink-0
+            ;
+
+        }
+
         /* ICONO PEQUENO*/
         .icono-pequeno {
 
@@ -472,13 +729,12 @@
             ;
 
 
-        }    
-        
+        }   
     /* ------------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 3. COLORES DE ICONO                                                           /
+    /* 4.5. COLORES DE ICONO                                                          /
     /* ------------------------------------------------------------------------------*/
 
         /* ICONO GRIS SIN FONDO */
@@ -565,23 +821,23 @@
             @apply p-1 rounded-xl;
 
         }
-
-
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 4. ETIQUETAS                                                                   /
+    /* 4.6. ETIQUETAS                                                                 /
     /* ------------------------------------------------------------------------------*/
 
         /* ETIQUETA GENERAL */
         .etiqueta {
 
-            @apply inline-flex items-center 
+            @apply  flex flex-row items-center 
                     gap-2 
                     px-3 py-1.5 
                     rounded-full 
-                    text-xs sm:text-sm xl:text-base 
+                    w-fit 
+                    font-bold
+                    whitespace-nowrap
             ;
         }
 
@@ -596,8 +852,8 @@
         /* ETIQUETA ROJA */
         .etiqueta-roja {
 
-            background-color: var(--color-gris-suave);
-            color: var(--color-gris-fuerte);
+            background-color: var(--color-rojo-suave);
+            color: var(--color-rojo-fuerte);
 
         }
 
@@ -624,16 +880,24 @@
             color: var(--color-verde-fuerte);
 
         }
-
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 5. TABLAS                                                            */
+    /* 4.7. TABLAS                                                                   */
     /* ------------------------------------------------------------------------------*/
 
-        /* General de la tabla */
-        table{
+        /* General de la tabla que se usa en Dashboard, Tareas y Participantes*/
+
+        .contenedor-tabla{
+
+            @apply  w-full 
+                    overflow-x-auto xl:overflow-x-visible
+            ;
+
+        }
+
+        .tabla-informacion{
 
             background-color: var(--color-fondo-secundario);
 
@@ -644,14 +908,21 @@
             /* Cabecera de la tabla */
             thead {
 
-                @apply top-0 z-10;
+                @applytop-0 z-10;
 
                 tr {
 
                     background-color: var(--color-azul-suave);
                     color: var(--color-gris-fuerte);
 
-                    @apply text-xs xl:text-sm 2xl:text-lg
+                    @apply text-xs xl:text-sm 2xl:text-lg;
+
+                    th {
+
+                        @apply  py-3 px-2 
+                                text-center;
+
+                    }
 
                 }
 
@@ -662,11 +933,14 @@
 
                 border-color: var(--color-gris-suave);
 
-                @apply  divide-y border-t 
-                        text-xs sm:text-sm 2xl:text-lg;
-
+                @apply  divide-y 
+                        border-t 
+                        text-xs sm:text-sm xl:text-sm 2xl:text-base;
 
                 tr{
+
+                    border-color: var(--color-gris-suave);
+                    color: var(--color-gris-fuerte);
                     
                     &:hover {
                         background-color: color-mix(
@@ -674,18 +948,169 @@
                             var(--color-azul-suave) 50%,
                             transparent
                         );
+
+                    }
+
+                    td{
+
+                        @apply py-2 px-2 xl:px-1 2xl:px-2;
+
                     }
 
                 }
+
             }
 
         }
 
+        .pie-tabla {
+
+            color: var(--color-gris-fuerte);
+
+            @apply  flex flex-col
+                    w-full min-w-0
+            ;
+
+            .pie-tabla-primera-fila {
+
+                background-color: var(--color-fondo-secundario);
+                border-color: var(--color-gris-suave-hover);
+
+                @apply  flex flex-col md:flex-row 
+                        md:justify-between items-center 
+                        gap-3
+                        w-full min-w-0
+                        border-t
+                ;
+
+                .pie-tabla-paginacion {
+                    
+                    @apply  flex flex-row flex-wrap 
+                            gap-1 sm:gap-2 
+                            px-3 py-2 sm:py-3 xl:p-4 
+                            justify-center md:justify-end items-center 
+                    ;
+
+                    button {
+
+                        border-color:var(--color-gris);
+
+                        @apply  font-bold 
+                                px-2.5 py-1.5 
+                                rounded-lg 
+                                border border-stone-300
+                                transition-colors 
+                                focus-visible:outline-none 
+                                focus-visible:ring-2
+                        ;
+
+                        &:focus-visible {
+                            --tw-ring-color: var(--color-azul-fuerte);
+                        }
+
+                    }
+
+                }
+                
+            }
+
+            .pie-tabla-segunda-fila {
+
+                @apply  flex flex-col md:flex-row 
+                        md:justify-between items-center 
+                        gap-3
+                        w-full min-w-0
+
+                ;
+
+                .pie-tabla-botones {
+                    
+                    @apply  flex flex-col md:flex-row
+                            justify-end  
+                            gap-2
+                    ;
+
+                    button {
+
+                        border-color:var(--color-gris);
+
+                        @apply  font-bold 
+                                px-2.5 py-1.5 
+                                rounded-lg 
+                                border border-stone-300
+                                transition-colors 
+                                focus-visible:outline-none 
+                                focus-visible:ring-2
+                        ;
+
+                        &:focus-visible {
+                            --tw-ring-color: var(--color-azul-fuerte);
+                        }
+
+                    }
+
+                }
+
+            }
+
+            .pie-tabla-info {
+
+                @apply  flex flex-row flex-wrap 
+                        items-center 
+                        gap-1 px-3 
+                        py-2 sm:py-3 xl:p-4 
+                ;
+
+            }
+
+        }
+
+        /* General de la tabla que se usa en Perfil */
+        .ficha-cuadrilla {
+
+            @apply w-full max-w-2xl 
+                    mx-auto 
+                    border-separate border-spacing-y-2
+            ;
+
+            tr {
+                background-color: var(--color-azul-suave);
+            }
+
+            /* PRIMERA CELDA: redondear esquina superior e inferior izquierda */
+            td:first-child {
+                @apply rounded-l-xl;
+            }
+
+            /* ÚLTIMA CELDA: redondear esquina superior e inferior derecha */
+            td:last-child {
+                @apply rounded-r-xl;
+            }
+
+            .icono-ficha-perfil {
+
+                @apply py-3 px-3 w-12;
+            }
+
+            .titulo-ficha-perfil {
+
+                color: var(--color-gris-fuerte);
+
+                @apply py-3 px-3 w-full;
+            }
+
+            .dato-ficha-perfil {
+
+                color: var(--color-azul-fuerte);
+
+                @apply py-3 px-8 text-right font-bold whitespace-nowrap;
+            }
+        }
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 6. FORMULARIOS                                                                */
+    /* 4.8. FORMULARIOS                                                              */
     /* ------------------------------------------------------------------------------*/
         form {
 
@@ -735,7 +1160,7 @@
                     input[type="password"],
                     input[type="number"] {
 
-                        @apply w-full min-w-0 bg-transparent py-3 2xl:py-4 outline-none placeholder:text-stone-400 
+                        @apply w-full min-w-0 bg-transparent py-3 2xl:py-4 outline-none placeholder:text-gris-fuerte 
                                 2xl:text-lg;
 
                         &::placeholder {
@@ -775,18 +1200,42 @@
 
             }
         }
+
+        textarea { 
+
+            background-color: var(--color-gris-claro);
+            color: var(--color-gris-oscuro);
+            border-color: var(--color-gris-suave-hover);
+
+            &::placeholder {
+
+                color: var(--color-gris-fuerte);                
+
+            }
+
+            &:focus {
+
+                border-color: var(--color-blue-500);
+                box-shadow: 0 0 0 2px var(--color-blue-100);
+
+            }
+
+            @apply  w-full min-w-0 
+                    px-3 py-2 rounded-xl text-sm border outline-none resize-y transition-colors
+            ;
+
+        }
      /* -----------------------------------------------------------------------------*/   
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 7. PANTALLAS DE AVISO                                                         */
+    /* 4.9. PANTALLAS DE AVISO                                                       */
     /* ------------------------------------------------------------------------------*/
         
         .contenedor-mensajes-sin-borde {
 
             @apply  flex flex-col 
-                    gap-3 xl:gap-4 
-                    p-3 xl:p-4 
+                    gap-1
                     rounded-xl 
                     text-xs sm:text-sm xl:text-base 2xl:text-lg 
                     min-w-0
@@ -796,8 +1245,7 @@
         .contenedor-mensajes-con-borde {
 
             @apply  flex flex-col 
-                    gap-3 xl:gap-4 
-                    p-3 xl:p-4 
+                    gap-1
                     rounded-xl 
                     text-xs sm:text-sm xl:text-base 2xl:text-lg 
                     min-w-0
@@ -884,7 +1332,7 @@
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 8. IMAGEN DE MARCA                                                            */
+    /* 4.10. IMAGEN DE MARCA                                                         */
     /* ------------------------------------------------------------------------------*/
 
     /* CONTENEDOR DONDE SE VE EL LOGO, EL NOMBRE DE LA APP Y EL MODO */
@@ -955,13 +1403,15 @@
                 @apply  text-center 
                         mt-2 2xl:mt-3 text-sm sm:text-base 2xl:text-xl
                 ;
+
             }
+
         }
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 9. MENÚ ACCIONES DE USUARIO                                                   */
+    /* 4.11. MENÚ ACCIONES DE USUARIO                                                */
     /* ------------------------------------------------------------------------------*/
 
     /* CONTENEDOR CON LOS BOTONES DE CAMBIAR DE MODO Y CERRAR SESION */
@@ -981,7 +1431,7 @@
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 10. AVATARES                                                                   */
+    /* 4.12. AVATARES                                                                */
     /* ------------------------------------------------------------------------------*/
 
     /* CONTENEDOR CON LOS BOTONES DE CAMBIAR DE MODO Y CERRAR SESION */
@@ -1004,11 +1454,30 @@
 
         }
 
+        .avatar-grande{
+
+            color: var(--color-azul-fuerte);
+            box-shadow: var(--sombreado-tarjeta);
+            border-color: var(--color-fondo-secundario);
+
+            @apply  flex items-center justify-center 
+                    bg-cover bg-center 
+                    font-bold 
+                    text-5xl xl:text-6xl 
+                    w-28 sm:w-32 xl:w-36 2xl:w-40
+                    h-28  sm:h-32 xl:h-36  2xl:h-40
+                    border-4
+                    shrink-0
+                    rounded-full
+                    shadow-md
+            ;
+
+        }
     /* -----------------------------------------------------------------------------*/
 
 
     /* ------------------------------------------------------------------------------*/
-    /* 11. LOGIN Y MODALES                                                           */
+    /* 4.13. LOGIN Y MODALES                                                         */
     /* ------------------------------------------------------------------------------*/
         .fondo-login {
 
@@ -1079,9 +1548,880 @@
 
             }
         }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.14. COMPONENTES PRINCIPALES                                                 */
+    /* ------------------------------------------------------------------------------*/
+        .componente-principal{
+
+            @apply  flex flex-col 
+                    gap-6 xl:gap-8 2xl:gap-10 
+                    min-w-0
+            ;
+
+            .titulo-componente {
+
+                @apply  flex flex-col 
+                        gap-1
+                ;
+
+                h1 {
+
+                    color: var(--color-gris-oscuro);
+
+                    @apply  font-bold 
+                            text-xl sm:text-2xl xl:text-3xl 2xl:text-4xl 
+                            py-2 
+                    ;
+
+                }
+
+                p {
+
+                    color: var(--color-gris-fuerte);
+
+                    @apply  text-sm sm:text-base xl:text-lg 2xl:text-xl 
+                            leading-relaxed
+
+                }
+
+            }
+            
+            .seccion-componente{
+
+                @apply  flex flex-col 
+                ;
+
+                .titulo-contador-seccion-componente {
+
+                    @apply  flex flex-col min-[375px]:flex-row 
+                            min-[375px]:items-center min-[375px]:justify-between 
+                            text-sm sm:text-base xl:text-lg 2xl:text-xl
+                            gap-2
+                    ;
+
+                    .titulo-seccion-componente{
+
+                        color: var(--color-gris-fuerte-hover);
+
+                    }
+
+                    .contador-seccion-componente {
+
+                        color: var(--color-azul-fuerte);
+                        
+                    }
+
+                }
+
+                .descripcion-seccion-componente{
+
+                    color: var(--color-gris-fuerte);
+
+                    @apply  text-sm sm:text-base xl:text-lg 2xl:text-xl 
+                            leading-relaxed 
+                            mt-3 mb-6
+                    ;
+
+                }
+
+                .botones-perfil {
+
+                    @apply  flex flex-col sm:flex-row 
+                            justify-center 
+                            gap-3 xl:gap-4
+
+                }
+
+            }
+      
+        }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.15. COMPONENTE HIJO CALENDARIO                                              */
+    /* ------------------------------------------------------------------------------*/
+        .calendario {
+
+            @apply  flex flex-row 
+                    justify-start md:justify-center 
+                    overflow-x-auto 
+                    gap-2 md:gap-3 xl:gap-4 
+                    pb-2
+            ;
+
+            .contenedor-dia {
+
+                @apply  flex flex-col 
+                        shrink-0 
+                        items-center justify-center 
+                        gap-1 
+                        min-w-16 xl:min-w-20 
+                        px-4 py-3 
+                        rounded-xl 
+                        cursor-pointer 
+                        transition-colors
+                ;
+            }
+
+        }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.16. INFORMACIÓN DE TAREAS                                                   */
+    /* ------------------------------------------------------------------------------*/
+
+        .lista-tareas {
+
+            @apply  grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 
+                    gap-4 xl:gap-5 2xl:gap-6
+
+        }
+
+        .seccion-filtros {
+
+            @apply  flex flex-col xl:flex-row 
+                    xl:justify-between xl:items-center 
+                    gap-3
+                    mb-4 
+            ;
+            
+        }
+
+        .filtros-campo-texto {
+
+            background-color: var(--color-fondo-secundario);
+            border-color: var(--color-gris-suave-hover);
+            color: var(--color-gris-oscuro);
+
+            &:focus-within {
+                border-color: var(--color-azul-fuerte);
+                box-shadow: 0 0 0 2px var(--color-azul-suave);       
+            }
+                
+            @apply  flex flex-row items-center 
+                    gap-3 2xl:gap-4 
+                    rounded-xl 2xl:rounded-2xl 
+                    px-3 2xl:px-5 
+                    border 
+                    transition
+            ;
+
+            svg{
+                @apply w-5 h-5 2xl:w-7 2xl:h-7;
+            }
+
+            /* Input*/
+            input {
+
+                @apply  w-full min-w-0 xl:min-w-85
+                        bg-transparent 
+                        py-2 
+                        outline-none 
+                        placeholder:text-gris-fuerte 
+                        text-sm md:text-base 2xl:text-lg
+
+                ;
+                        
+
+                &::placeholder {
+                    color: var(--color-gris-fuerte);
+
+               }
+
+            }
+
+        }
+
+        .filtros-boton {
+
+            @apply  inline-flex flex-wrap 
+                    gap-1
+                    p-1 
+                    rounded-xl 
+                    w-fit 
+                    xl:justify-end 
+            ;
+
+            button {
+
+                border-color: var(--color-gris-suave-hover);
+
+                @apply  border
+                        py-2 px-4
+
+            }
+
+        }
+
+        .tarjeta-tarea {
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col 
+                    min-w-0 
+                    h-full
+                    overflow-hidden 
+                    rounded-2xl 
+                    shadow-md hover:shadow-xl transition-shadow 
+                    bg-cover bg-center 
+            ;
+
+            .capa-fondo-tarjeta{
+            /* Es una capa que se pone encima de la imagen de fondo y le da un aspecto de transparencia */
+
+                background-color: color-mix(
+                    in srgb,
+                    var(--color-fondo-secundario) 50%,
+                    transparent
+                );                
+
+                @apply  relative 
+                        flex flex-col flex-1 
+                        justify-between
+                        gap-3 
+                        p-3 xl:p-4 2xl:p-5 
+                        backdrop-blur-[2px]
+                ;
+            }
+
+        }
+        
+        .ocupacion {
+
+            @apply  flex flex-col 
+                    gap-2 
+                    px-2 xl:px-4 2xl:px-5
+                    pt-2
+            ;
+
+            .informacion-ocupacion{
+
+                @apply  flex 
+                        justify-between 
+                        gap-2
+                ;
+
+                strong{
+
+                    background-color: var(--color-azul-claro);
+
+                    @apply  px-2 py-1 
+                            rounded-lg
+                    ;
+
+                }
+
+            }
+
+            .barra-fondo-ocupacion {
+
+                background-color: var(--color-gris-suave-hover);
+
+                @apply  w-full 
+                        h-2.5
+                        rounded-full 
+                        overflow-hidden
+                ;
+
+            }
+
+            .barra-ocupacion {
+
+                background-color: --var(color-azul-fuerte);
+
+                @apply  h-full 
+                        w-2/3 
+                        rounded-full
+
+            }
+
+        }
+
+        .seccion-botones-tarjeta{
+
+            @apply  flex flex-row 
+                    gap-2 
+                    w-full 
+                    p-2 xl:p-2 2xl:p-4
+            ;
+                    
+        }
+
+        /* Sección de cualquier tarea donde se muestran el icono, el nombre y la categoría*/
+        .cabecera-tarea {
+
+            @apply  flex flex-1
+                    items-center
+                    gap-3
+                    min-w-0
+            ;
+
+            /* ICONO */
+            .contenedor-icono {
+
+                background-color: var(--color-azul-suave);
+
+                @apply  flex items-center justify-center
+                        shrink-0
+                        rounded-xl p-2
+                ;
+
+                img {
+                    @apply w-full h-full object-contain;
+                }
+            }
+
+            /* CONTENEDOR DEL TEXTO */
+            .contenedor-texto {
+
+                @apply  flex flex-col flex-1
+                        justify-center
+                        min-w-0
+                        p-3
+                        rounded-xl
+                ;
+
+                /* NOMBRE DE LA TAREA */
+                .nombre-tarea {
+
+                    color: var(--color-gris-oscuro);
+
+                    @apply  font-bold 
+                            leading-tight 
+                            wrap-break-word
+                    ;
+                }
+
+                /* CATEGORÍA */
+
+                .categoria-tarea {
+
+                    color: var(--color-gris-fuerte);
+
+                    @apply mt-1;
+                }
+
+            }
+
+            /* ================================================== */
+            /* VARIANTES SEGÚN EL DESTINO                         */
+            /* ================================================== */
+
+            /* TABLA */
+            &.destino-tabla {
+
+                .contenedor-icono {
+                    @apply  w-10 xl:w-12
+                            h-10 xl:h-12
+                    ;
+                }
+
+                .nombre-tarea {
+                    @apply 2xl:text-xl;
+                }
+
+                .contenedor-texto {
+                    @apply p-1;
+                }
+
+            }
+
+            /* TARJETA */
+            &.destino-tarjeta {
+
+                .contenedor-icono {
+                    @apply  w-12 xl:w-14 2xl:w-16
+                            h-12 xl:h-14 2xl:h-16
+                    ;
+                }
+
+                .contenedor-texto {
+
+                background-color: color-mix(
+                            in srgb,
+                            var(--color-azul-claro) 80%,
+                            transparent
+                        );
+
+                    @apply p-3 sm:p-4 xl:p-5;
+                }
+
+                .nombre-tarea {
+                    @apply text-base sm:text-lg md:text-xl xl:text-2xl;
+                }
+
+                .categoria-tarea {
+                    @apply text-xs sm:text-sm xl:text-base 2xl:text-lg;
+                }
+            }
+
+            /* DETALLE */
+            &.destino-detalle {
+
+                .contenedor-icono {
+
+                    @apply  w-12 xl:w-14 2xl:w-16
+                            h-12 xl:h-14 2xl:h-16
+                    ;
+                }
+
+                .contenedor-texto {
+                    @apply p-3 sm:p-4 xl:p-5;
+                }
+
+                .nombre-tarea {
+                    @apply text-2xl 2xl:text-3xl;
+                }
+
+                .categoria-tarea {
+                    @apply leading-relaxed;
+                }
+            }
+
+        }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.17. INFORMACIÓN DE PARTICIPANTES                                            */
+    /* ------------------------------------------------------------------------------*/
+        .cabecera-participante {
+
+            @apply  flex flex-col md:flex-row 
+                    justify-center items-center 
+                    mt-4 2xl:mt-6 
+                    gap-4 2xl:gap-6 min-w-0
+            ;
+
+            .imagen-perfil {
+
+                @apply  w-full h-full 
+                        object-cover 
+                        rounded-full
+                ;
+
+            }
+
+            .texto-alternativo-perfil {
+
+                @apply  flex 
+                        justify-center items-center 
+                        rounded-full 
+                        w-full h-full
+                ;
+
+            }
+
+            .datos-generales-participante {
+
+                @apply  flex flex-col 
+                        items-center 
+                        md:items-start 
+                        gap-2 2xl:gap-3 
+                        min-w-0
+                ;
+
+                .nombre-id-participante{
+
+                    @apply  flex flex-col md:flex-row 
+                            gap-2 2xl:gap-3 
+                            items-center 
+                            min-w-0
+                    ;
+
+                }
+
+                .categoria-antiguedad-estado-participande {
+                   
+                    @apply  flex flex-row flex-wrap 
+                            gap-2 2xl:gap-3 
+                            justify-center md:justify-start
+                    ;
+
+                }
+
+                .email-telefono  {
+
+                    color: var(--color-gris-fuerte);
+                    
+                    @apply  flex flex-col md:flex-row 
+                            gap-2 2xl:gap-3 
+                            items-center 
+                    ;
+
+                    div {
+
+                        @apply  flex flex-row 
+                                items-center 
+                                gap-2  
+                                whitespace-nowrap
+                        ;
+
+                    }
+
+                }
+
+            }
+
+        }
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.18. TARJETAS DE RESUMEN                                                     */
+    /* ------------------------------------------------------------------------------*/
+        .seccion-resumen {
+
+            @apply  flex flex-row overflow-x-auto
+                    md:grid md:grid-cols-4 md:overflow-x-visible
+                    gap-2 md:gap-4 2xl:gap-6
+                    pb-4 2xl:pb-6
+                    md:w-full
+            ;
+
+            .tarjeta-resumen {
+
+                @apply  flex flex-col 
+                        rounded-2xl 
+                        shadow-md hover:shadow-lg 
+                        transition-shadow 
+                        min-w-0
+                        h-full
+                ;
+
+                .reborde {
+
+                    @apply  h-2.5
+                            rounded-t-2xl
+                    ;
+
+                }
+
+                .datos {
+
+                    background-color: var(--color-fondo-secundario);
+
+                    @apply  flex flex-col 
+                            w-full
+                            py-2 px-5 
+                            gap-2
+                            h-11/12
+                            rounded-b-2xl 
+                    ;
+
+                    .titulo-tarjeta-resumen {
+
+                        @apply  flex flex-row 
+                                justify-between items-center 
+                                gap-2
+                        ;
+
+                        .icono-tarjeta-resumen {
+
+                            svg {
+
+                                @apply  w-8 2xl:w-10
+                                        h-8 2xl:h-10
+                                        shrink-0
+                                ;
+
+                            }
+
+                        }
+
+                    }
+
+                    .datos-tarjeta-resumen {
+
+                        @apply  flex flex-col justify-between
+                                gap-3 
+                                min-w-0
+                                h-full
+                        ;
+
+                        .fila-datos-tarjeta-resumen {
+
+                            @apply  flex flex-row 
+                                    justify-between 
+                                    items-center
+                                    h-full
+                            ;
+
+                            div {
+
+                                @apply  flex flex-row flex-wrap
+                                        gap-2 
+                                        items-end
+                                        w-full
+                                ;
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.19. GRÁFICOS                                                                */
+    /* ------------------------------------------------------------------------------*/
+
+        .lista-graficos {
+
+            @apply  grid grid-cols-1 xl:grid-cols-2
+                    gap-4 xl:gap-5 2xl:gap-6
+                    min-w-0
+            ;
+
+        }
+
+        .tarjeta-grafico {
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col 
+                    gap-4 xl:gap-5 
+                    rounded-2xl 
+                    shadow-md hover:shadow-lg 
+                    transition-shadow 
+                    p-3 xl:p-4 2xl:p-5 
+                    min-w-0
+            ;
+
+            .cabecera-tarjeta {
+
+                color: var(--color-gris-fuerte);
+
+                @apply  grid grid-cols-1 md:grid-cols-[1fr_auto]
+                        gap-y-3
+                        justify-between items-center
+                        w-full
+                ;
+
+
+            }
+
+            .categorias-tarjeta-grafico {
+                
+                background-color: var(--color-azul-suave);
+
+                @apply  flex flex-row flex-wrap 
+                        items-center 
+                        gap-3
+                        px-2 sm:px-3 py-2 
+                        rounded-xl 
+                        w-fit
+                ;          
+
+            }
+
+            .pie-tarjeta {
+
+                color: var(--color-gris-fuerte);
+
+                @apply  flex flex-col sm:flex-row 
+                        sm:justify-between sm:items-center 
+                        gap-2
+                ;
+
+                div {
+
+                    @apply  flex flex-row flex-wrap 
+                            gap-1
+                    ;
+
+                }
+
+            }
+
+        }
+
+        .conjunto-barra-grafico {
+
+            @apply  flex flex-col 
+                    gap-2
+            ;
+
+            .cabecera-barra-grafico {
+
+                @apply  flex flex-col sm:flex-row 
+                        sm:justify-between sm:items-center 
+                        gap-2
+                ;
+
+                .titulo-barra-grafico {
+
+                    @apply  flex flex-row 
+                            gap-2 
+                            items-center 
+                            min-w-0
+                    ;
+
+                    strong {
+
+                        color: var(--color-gris-oscuro)
+
+                    }
+
+                    span{
+
+                        color: var(--color-gris-fuerte)                       
+
+                    }
+
+                }
+            }
+
+            .barra-grafico-fondo {
+
+                background-color: var(--color-gris-suave-hover);
+
+                @apply  flex flex-row 
+                        w-full 
+                        rounded-md 
+                        h-6 
+                        overflow-hidden
+                ;
+
+                .segmento-barra-grafico {
+
+                    color: white;
+
+                    @apply  flex 
+                            items-center justify-center 
+                            h-6 
+                            font-bold 
+                            px-1 
+                            min-w-0 
+                            overflow-hidden
+                    ;
+
+                }
+
+            }
+
+        }
+
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.20. SECCIÓN MIEMBROS SIN TAREA                                              */
+    /* ------------------------------------------------------------------------------*/
+        .seccion-miembros-sin-tarea{
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col 
+                    shadow-md hover:shadow-lg 
+                    transition-shadow 
+                    p-3 xl:p-4 2xl:p-5 
+                    rounded-2xl 
+                    min-w-0
+                    xl:col-span-3
+                    shrink-0
+            ;
+        }
+
+        .cabecera-miembros-sin-tarea {
+
+            @apply  flex flex-col sm:flex-row 
+                    sm:justify-between sm:items-center 
+                    gap-3
+                    py-3
+            ;
+ 
+        }
+ 
+        .titulo-icono-cabecera {
+
+            @apply  flex flex-row 
+                    items-center 
+                    gap-3 
+                    min-w-0
+            ;
+
+            .titulo-cabecera {
+
+                @apply  flex flex-col 
+                        items-start 
+                        min-w-0
+                ;
+
+                h2 {
+
+                    color: var(--color-gris-oscuro);
+            
+                }
+
+                p {
+
+                    color: var(--color-gris-fuerte);
+
+                }
+
+            }
+
+        }
+
+
+        .pie-miembros-sin-tarea {
+
+            @apply  flex flex-col sm:flex-row 
+                    sm:justify-between sm:items-center 
+                    gap-2 
+                    mt-4
+            ;
+
+            span {
+
+                color: var(--color-gris-fuerte);
+
+
+            }
+
+        }
+
+    /* ------------------------------------------------------------------------------*/
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.21. SECCIÓN NOTIFICACION PUSH                                               */
+    /* ------------------------------------------------------------------------------*/
+    .seccion-notificacion-push {
+
+        background-color: var(--color-fondo-secundario);
+
+        @apply  flex flex-col 
+                shadow-md hover:shadow-lg 
+                transition-shadow 
+                p-3 xl:p-4 2xl:p-5 
+                rounded-2xl 
+        ;
+
+    }
+    
+    .envio-notificacion-push {
+
+        @apply  flex flex-col 
+                items-center 
+                gap-4 mt-4
+
+    }
 
     /* ------------------------------------------------------------------------------*/
 
 }
-
-

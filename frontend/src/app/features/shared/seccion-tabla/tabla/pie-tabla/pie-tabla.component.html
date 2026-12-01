@@ -1,0 +1,196 @@
+<!-- ================================= pie-tabla.component.html ================================ -->
+<!-- Sub-componente que genera el pie de la tabla automáticamente, con botones para navegar entre
+     las páginas, en función de cuantos elementos hay en total y cual es el máximo de elementos 
+     que queremos mostrar por página. 
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+-->
+<!-- =========================================================================================== -->
+
+<!-- ====================================================== -->
+<!-- PIE DE TABLA: INFORMACIÓN, PAGINACIÓN Y ACCIONES       -->
+<!-- ====================================================== -->
+
+<div class="pie-tabla">
+
+    <!-- ================================================== -->
+    <!-- INFORMACIÓN Y SELECTOR DE PÁGINAS                   -->
+    <!-- ================================================== -->
+
+    <div class="pie-tabla-primera-fila texto-responsivo-pequeno">
+
+        <!-- INFORMACIÓN DE PARTICIPANTES -->
+
+        <!--
+            LÓGICA ANGULAR:
+            - Mostrar el número de participantes de la página actual.
+            - Mostrar el número total de participantes censados.
+            - Mantener 7 participantes por página.
+            - Actualizar estos valores según los resultados obtenidos de la BBDD.
+            - La persona encargada de la lógica de paginación deberá actualizar
+            el contenido de la tabla al cambiar de página.
+        -->
+
+        <div class="pie-tabla-info">
+
+            <span>Mostrando</span>
+
+            @if (numeroElementos < maxElementosPagina) {
+
+                <strong>{{numeroElementos}}</strong>
+
+            } @else {
+
+                <strong>{{maxElementosPagina}}</strong>
+
+            }
+
+            <span>de</span>
+
+            <strong>{{numeroElementos}}</strong>
+
+            <span>{{tipoElemento}}</span>
+
+        </div>
+
+
+        <!-- SELECTOR DE PÁGINAS -->
+
+        <!--
+            LÓGICA ANGULAR:
+            - Recibir el número total de participantes y los participantes por página.
+            - Calcular automáticamente el número de páginas.
+            - Generar los botones mediante @for.
+            - Cambiar la página seleccionada al pulsar un botón.
+            - Comunicar al componente padre la página seleccionada.
+            - Deshabilitar los botones anterior y siguiente cuando corresponda.
+        -->
+
+        @if (numeroElementos > maxElementosPagina) {
+
+            <div class="pie-tabla-paginacion">
+
+                <!-- PÁGINA ANTERIOR -->
+
+                <button
+                    type="button"
+                    aria-label="Página anterior"
+                    (click)="paginaAnterior()"
+                    [disabled]="paginaActual === 1 || totalPaginas === 0"
+                    [ngClass]="paginaActual === 1 || totalPaginas === 0
+                        ? 'opacity-40 cursor-not-allowed'
+                        : 'hover:bg-azul-suave active:bg-azul-claro cursor-pointer'"
+                >
+                    &lt;
+                </button>
+
+
+                <!-- BOTONES DE PÁGINAS -->
+
+                <!--
+                    LÓGICA ANGULAR:
+                    - Recorrer el array paginas mediante @for.
+                    - Generar un botón por cada página calculada.
+                    - Aplicar el fondo azul a la página seleccionada.
+                    - Utilizar el número de página como identificador único.
+                -->
+
+                @for (pagina of paginas; track pagina) {
+
+                    <button
+                        type="button"
+                        (click)="cambiarPagina(pagina)"
+                        [attr.aria-current]="paginaActual === pagina ? 'page' : null"
+                        [ngClass]="paginaActual === pagina
+                            ? 'bg-azul-fuerte text-fondo-secundario border-azul-fuerte'
+                            : 'bg-fondo-secundario hover:bg-azul-suave active:bg-azul-claro'"
+                        class="cursor-pointer"
+                    >
+                        {{ pagina }}
+                    </button>
+
+                }
+
+
+                <!-- PÁGINA SIGUIENTE -->
+
+                <button
+                    type="button"
+                    aria-label="Página siguiente"
+                    (click)="paginaSiguiente()"
+                    [disabled]="paginaActual >= totalPaginas || totalPaginas === 0"
+                    [ngClass]="paginaActual >= totalPaginas || totalPaginas === 0
+                        ? 'opacity-40 cursor-not-allowed'
+                        : 'hover:bg-azul-suave active:bg-azul-claro cursor-pointer'"
+                >
+                    &gt;
+                </button>
+
+            </div>
+
+        }
+
+    </div>
+
+    <!-- ================================================== -->
+    <!-- INFORMACIÓN Y ACCIONES DE LA TABLA                  -->
+    <!-- ================================================== -->
+
+    <div class="pie-tabla-segunda-fila texto-responsivo-pequeno">
+
+        <!-- INFORMACIÓN DE ESTADO -->
+
+        <div class="pie-tabla-info">
+
+            <span class="text-verde-fuerte">●</span>
+
+            <p class="leading-relaxed">
+                {{ informacionEstado }}
+            </p>
+
+        </div>
+
+
+        <!-- BOTONES DE ACCIÓN -->
+
+        <div class="pie-tabla-botones">
+
+            <!-- BOTÓN EXPORTAR -->
+
+            <button
+                type="button"
+                (click)="exportar.emit()"
+                class="boton-pequeno-icono boton-gris-suave"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 3v12m-5-5l5 5l5-5"/>
+                    <path d="M5 17v4h14v-4"/>
+                </svg>
+
+                <span>{{ textoBotonExportar }}</span>
+
+            </button>
+
+
+            <!-- BOTÓN PRINCIPAL -->
+
+            <button
+                type="button"
+                (click)="accionPrincipal.emit()"
+                class="boton-pequeno-icono boton-azul-intenso"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14m-7-7h14"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+
+                <span>{{ textoBotonPrincipal }}</span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

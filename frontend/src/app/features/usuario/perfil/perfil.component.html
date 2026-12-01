@@ -1,1 +1,43 @@
-<p>perfil works!</p>
+<!-- ================================== perfil.component.html ================================== -->
+<!-- Pantalla de Perfil del MODO USUARIO.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-principal-componente
+        titulo = "Perfil"
+        descripcion = "Consulta y edita tus datos y tu avatar"
+    >
+    </app-cabecera-principal-componente>
+
+    <!-- ====================================================== -->
+    <!-- AVATAR Y DATOS PRINCIPALES                             -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-participante
+        [participante]="participante"
+        destino="Perfil"
+    >
+    </app-cabecera-participante>
+
+    <!-- ====================================================== -->
+    <!-- FICHA DE CUADRILLA                                     -->
+    <!-- ====================================================== -->
+
+    <app-ficha-cuadrilla
+        [participante]="participante"
+    ></app-ficha-cuadrilla>
+
+    <!-- ====================================================== -->
+    <!-- AJUSTES DE PERFIL                                      -->
+    <!-- ====================================================== -->
+     
+    <app-ajustes-perfil></app-ajustes-perfil>
+</div>

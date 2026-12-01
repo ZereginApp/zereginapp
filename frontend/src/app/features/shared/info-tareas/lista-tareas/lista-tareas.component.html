@@ -1,0 +1,42 @@
+<!-- ================================= calendario.component.html ================================ -->
+<!-- Sub-componente compartido que muestra 6 botones con los días de fiesta, del 4 al 9 de agosto.
+     Permite al usuario o administrador interactuar con los botones, de cara a filtrar las tareas
+     que se muestran en función del día seleccionado.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Diseño de los botones accesible           
+    - Adaptar los botones a todos los tamaños de pantalla.    
+    - El botón activo con colores diferenciados
+    - Si alguno de los días de fiestas coincide con el actual, mostrará un mensaje que diga HOY
+        (en el service llamado calendario.service se puede falsear la fecha actual para probar
+        esta funcionalidad)                               
+-->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <app-cabecera-seccion-componente
+        [titulo] = "titulo"
+        [contador] = "contador" 
+        [descripcion] = "descripcion" 
+    >
+    </app-cabecera-seccion-componente>
+
+    @if (filtroTexto != "" || filtrosBoton.length > 0){
+        
+        <app-filtros
+            [filtroTexto] = "filtroTexto"
+            [filtrosBoton] = "filtrosBoton"
+        >
+        </app-filtros>
+    }
+    
+    <!-- TARJETAS DE TAREAS -->
+    <div class="lista-tareas">
+
+        <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán las tarjetas que envíe el componente padre. Podrá recibir tantas tarjetas como se necesiten. -->
+        <ng-content></ng-content>
+
+    </div>
+
+</section>

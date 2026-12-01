@@ -1,0 +1,99 @@
+<!-- =============================== barra-grafico.component.html ============================== -->
+<!-- Sub-componente reutilizable que crea una barra con varios segmentos. Es muy personalizable
+     para poder reutilizarla en distintos lugares
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.
+-->
+<!-- =========================================================================================== -->
+
+<div class="conjunto-barra-grafico">
+
+    <div class="cabecera-barra-grafico">
+
+        <div class="titulo-barra-grafico texto-responsivo-pequeno">
+
+            <strong>
+                {{tituloBarra}}
+            </strong>
+
+            <span>{{comentarioBarra}}</span>
+
+        </div>
+
+        <span 
+            class="etiqueta py-1 texto-responsivo-muy-pequeno"
+            [ngClass]="{
+                'etiqueta-roja': colorEtiquetaBarra == 'Rojo',
+                'etiqueta-naranja': colorEtiquetaBarra == 'Naranja',
+                'etiqueta-azul': colorEtiquetaBarra == 'Azul',
+                'etiqueta-verde': colorEtiquetaBarra == 'Verde',
+                'etiqueta-gris': colorEtiquetaBarra == 'Gris',
+            }"
+        >
+            {{etiquetaBarra}}
+        </span>
+
+    </div>
+
+    @if (configuracionValida) {
+
+        <div class="barra-grafico-fondo">
+
+            <!--
+                BUCLE ANGULAR:
+                - Recorre el array de segmentos.
+                - Cada elemento contiene valor, etiqueta y color.
+                - Calcula la anchura proporcional respecto al máximo.
+                - Se pueden introducir hasta 12 segmentos.
+            -->
+
+            @for (segmento of segmentos; track $index) {
+
+                @if (segmento[0] > 0) {
+
+                    <div
+                        class="segmento-barra-grafico texto-responsivo-muy-pequeno"
+                        [style.width.%]="(segmento[0] / valorMaximoBarra) * 100"
+                        [ngClass]="{
+                            'bg-azul-oscuro': segmento[2] == 'Azul oscuro',
+                            'bg-azul-fuerte': segmento[2] == 'Azul intenso',
+                            'bg-azul-suave-hover': segmento[2] == 'Azul suave',
+                            'bg-verde-oscuro': segmento[2] == 'Verde oscuro',
+                            'bg-verde-fuerte': segmento[2] == 'Verde intenso',
+                            'bg-verde-suave-hover': segmento[2] == 'Verde suave',
+                            'bg-rojo-oscuro': segmento[2] == 'Rojo oscuro',
+                            'bg-rojo-fuerte': segmento[2] == 'Rojo intenso',
+                            'bg-rojo-suave-hover': segmento[2] == 'Rojo suave',
+                            'bg-naranja-oscuro': segmento[2] == 'Naranja oscuro',
+                            'bg-naranja-fuerte': segmento[2] == 'Naranja intenso',
+                            'bg-naranja-suave-hover': segmento[2] == 'Naranja suave'
+                        }"
+                    >
+                        {{ segmento[1] }}
+
+                    </div>
+
+                }
+
+            }
+
+            <!-- SEGMENTO GRIS: PLAZAS LIBRES -->
+            @if (plazasLibres > 0) {
+
+                <div
+                    class="segmento-barra-grafico text-gris-fuerte"
+                    [style.width.%]="(plazasLibres / valorMaximoBarra) * 100"
+                >
+                    {{ plazasLibres }} vacantes
+
+                </div>
+
+            }
+
+        </div>
+
+    }
+
+</div>

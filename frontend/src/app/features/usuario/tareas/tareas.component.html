@@ -1,1 +1,61 @@
-<p>tareas works!</p>
+<!-- ================================== tareas.component.html ================================== -->
+<!-- Pantalla de Tareas del MODO USUARIO.
+     Muestra todas las tareas de la cuadrilla en el día seleccionado, independientemente de que 
+     la persona usuaria pueda o no anotarse, o que la tarea esté CANCELADA o FINALIZADA. 
+     Permite aplicar filtros rápidos por botón para buscar mejor alguna tarea concreta.                                                                 
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.
+    - Las tarjetas de tareas deben conservar siempre la misma estructura.
+    - Los elementos que no correspondan a una tarea se ocultan mediante lógica
+      condicional, pero no se elimina su estructura HTML.                                        -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-principal-componente
+        titulo = "Tareas"
+        cuadrilla = "Basatiak"
+    >
+    </app-cabecera-principal-componente>
+
+    <!-- ====================================================== -->
+    <!-- CALENDARIO DE FIESTAS                                  -->
+    <!-- ====================================================== -->
+
+    <app-calendario></app-calendario>
+        
+    <!-- ====================================================== -->
+    <!-- SECCIÓN TU COMPROMISO PERSONAL                         -->
+    <!-- ====================================================== -->
+
+    <app-lista-tareas
+        titulo = "TAREAS DE LA CUADRILLA"
+        descripcion = "Estas son todas las tareas planificadas por la cuadrilla para el día seleccionado"
+        [filtrosBoton] = "[
+            { nombre: 'Todas', cantidad: 6, color: 'text-gris-fuerte', tamano: 'Grande' },
+            { nombre: 'Disponibles', cantidad: 2, color: 'text-gris-fuerte', tamano: 'Grande' }
+        ]"
+    >
+
+        @for (tarea of tareas; track tarea.id) {
+
+            @if (tarea.estado !== "BORRADOR") {
+
+                <app-tarjeta-tarea
+                    [tarea] = "tarea"
+                >
+                </app-tarjeta-tarea>
+
+            }   
+
+        }
+
+
+    </app-lista-tareas>
+
+</div>

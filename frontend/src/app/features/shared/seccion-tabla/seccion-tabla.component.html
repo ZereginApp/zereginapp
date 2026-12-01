@@ -1,0 +1,32 @@
+<!-- =============================== seccion-tabla.component.html ============================== -->
+<!-- Sub-componente que organiza una sección donde se muestra una tabla con información. Se usará
+     para las tablas de los componentes principales Dashboard, Tareas (Admin) y Participantes
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.
+    - Contienen botones de acción que llamarán a distintos modales                               -->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <app-cabecera-seccion-componente
+        [titulo] = "titulo"
+        [contador] = "contador" 
+        [descripcion] = "descripcion" 
+    >
+    </app-cabecera-seccion-componente>
+
+    @if (filtroTexto != "" || filtrosBoton.length > 0){
+        
+        <app-filtros
+            [filtroTexto] = "filtroTexto"
+            [filtrosBoton] = "filtrosBoton"
+        >
+        </app-filtros>
+    }
+
+    <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán las tarjetas que envíe el componente padre. Podrá recibir tantas tarjetas como se necesiten. -->
+    <ng-content></ng-content>
+
+</section>

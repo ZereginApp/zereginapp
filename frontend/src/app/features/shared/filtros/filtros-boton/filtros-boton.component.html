@@ -1,0 +1,51 @@
+<!-- =============================== filtros-boton.component.html ============================== -->
+<!--
+    Sub-componente compartido que genera de forma rápida botones para filtrar información.
+
+    LÓGICA ANGULAR:
+    - Recibir un array de filtros mediante @Input().
+    - Generar un botón por cada elemento del array mediante @for.
+    - Cada filtro contiene nombre, cantidad y color.
+    - El botón activo tendrá fondo azul y texto blanco.
+    - Los botones inactivos utilizarán el color de texto definido para cada filtro.
+    - El filtro "Todas" estará seleccionado por defecto.
+-->
+<!-- =========================================================================================== -->
+
+<div class="filtros-boton">
+
+    @for (filtro of filtrosBoton; track filtro.nombre) {
+
+        <button
+            type="button"
+            (click)="seleccionarFiltro(filtro.nombre)"
+            class="boton-base-icono "
+            [ngClass]="filtroActivo === filtro.nombre
+                ? 'boton-azul-intenso'
+                : [filtro.color, 'hover:bg-azul-suave']"
+        >
+
+            <!-- NOMBRE DEL FILTRO -->
+            <span   
+                [ngClass]="{
+                    'titulo-responsivo-pequeno': filtro.tamano === 'Pequeño',
+                    'titulo-responsivo-base': filtro.tamano === 'Grande'
+            }">
+                {{ filtro.nombre }}
+            </span>
+
+            <!-- CANTIDAD DE ELEMENTOS -->
+            <span
+                class="px-2 rounded-full"
+                [ngClass]="filtroActivo === filtro.nombre
+                    ? 'bg-blue-500'
+                    : 'bg-azul-suave-hover'"
+            >
+                {{ filtro.cantidad }}
+            </span>
+
+        </button>
+
+    }
+
+</div>

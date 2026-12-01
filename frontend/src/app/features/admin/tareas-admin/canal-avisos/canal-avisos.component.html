@@ -1,0 +1,52 @@
+<!-- ================================ canal-avisos.component.html =============================== -->
+<!-- Sub-componente que muestra el último aviso push enviado por un administrador a todas las personas
+     participantes de la cuadrilla.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            
+    - Adaptar tarjetas, gráficos y textos a todos los tamaños de pantalla.
+    - Mantener una distribución coherente con el resto del panel de administración.              -->
+<!-- =========================================================================================== -->
+
+<div class="cabecera-miembros-sin-tarea">
+
+    <div class="titulo-icono-cabecera items-start">
+
+        <div class="icono-grande icono-azul-con-fondo">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 10v4h3l5 4V6l-5 4z"/>
+                <path d="M14 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>
+            </svg>
+
+        </div>
+
+        <div class="titulo-cabecera">
+            
+            <h2 class="titulo-responsivo-base">
+                Canal de avisos Junta
+            </h2>
+        
+        </div>
+
+    </div>
+
+</div>
+<!--
+    LÓGICA ANGULAR:
+    - Vincular el textarea con una propiedad mediante [(ngModel)] o formularios reactivos.
+    - Validar que el mensaje no esté vacío.
+    - Enviar la notificación a los miembros asignados.
+    - Mostrar confirmación o error después del envío.
+-->
+
+<p class="text-gris-fuerte">Los miembros inscritos en los turnos de montaje deben acudir con calzado cerrado y el pañuelo oficial. Se suministrarán guantes en la carpa de la Plaza del Machete.</p>
+
+<div class="flex flex-col xl:flex-row flex-wrap justify-between gap-3 mt-4">
+    <strong class="text-gris-fuerte">Responsable: Maite O</strong>
+    <!-- LÓGICA ANGULAR: Abrir el protocolo asociado al aviso seleccionado. -->
+    <a href="#"
+        class="font-bold enlace w-fit">
+        Ver protocolo →
+    </a>
+</div>

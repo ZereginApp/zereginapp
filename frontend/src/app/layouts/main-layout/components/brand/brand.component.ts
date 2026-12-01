@@ -6,6 +6,7 @@ import { Component, Input} from '@angular/core';
   templateUrl: './brand.component.html',
   styleUrl: './brand.component.css',
 })
+
 export class Brand {
 
   /*----------------- LÓGICA PARA RECIBIR EL MODO ----------------- */
@@ -14,6 +15,7 @@ export class Brand {
        un contenido u otro en función de si es modo usuario o admin.
     */
     @Input() modo: 'admin' | 'usuario' = 'usuario';
-    /*----------------------------------------------------------------*/
+
+  /*----------------------------------------------------------------*/
 
 }

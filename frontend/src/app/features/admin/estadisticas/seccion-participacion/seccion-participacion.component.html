@@ -1,0 +1,176 @@
+<!-- =========================== seccion-participacion.component.html ========================== -->
+<!-- Sub-componente que organiza una sección donde se muestran dos gráficos de participación en
+     las fiestas de La Blanca 2026, uno por franjas horarias y otro por tareas.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.
+-->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA DE LA SECCIÓN                                 -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-seccion-componente
+        titulo="ESTADÍSTICAS DE PARTICIPACIÓN"
+    >
+    </app-cabecera-seccion-componente>
+
+    <!-- ====================================================== -->
+    <!-- GRÁFICOS DE PARTICIPACIÓN                              -->
+    <!-- ====================================================== -->
+
+    <div class="lista-graficos">
+
+        <!-- ====================================================== -->
+        <!-- TARJETA 1: PARTICIPACIÓN POR HORARIO                   -->
+        <!-- ====================================================== -->
+
+        <app-tarjeta-grafico
+            tituloTarjeta="Horarios con mayor demanda"
+            etiquetaTarjeta="24 horas"
+            descripcionTarjeta="Inscripciones por franja horaria"
+            resumenTarjeta="Total en franjas registradas"
+            comentarioFinalTarjeta="17 participaciones activas"
+            porcentajeFinalTarjeta="100% verificadas"
+            colorPorcentajeFinal="Azul"
+        >
+            <!-- ICONO -->
+            <div tarjeta-icono>
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+                    <path d="M0 0h24v24H0z" fill="none" />
+
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                    </g>
+
+                </svg>
+
+            </div>
+
+            <!-- BARRAS DEL GRÁFICO -->
+
+            <app-barra-grafico
+                tituloBarra="Mañana"
+                comentarioBarra="(08:00 - 12:00)"
+                etiquetaBarra="Buena participación"
+                colorEtiquetaBarra="Azul"
+                [segmentos]="[
+                    [5, '5', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="8">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="Tarde"
+                comentarioBarra="(12:00 - 18:00)"
+                etiquetaBarra="Participación media"
+                colorEtiquetaBarra="Naranja"
+                [segmentos]="[
+                    [4, '4', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="8">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="Noche"
+                comentarioBarra="(18:00 - 00:00)"
+                etiquetaBarra="Pico más alto"
+                colorEtiquetaBarra="Verde"
+                [segmentos]="[
+                    [6, '6 máx', 'Azul oscuro']
+                ]"
+                [valorMaximoBarra]="6">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="Madrugada"
+                comentarioBarra="(00:00 - 08:00)"
+                etiquetaBarra="Baja participación"
+                colorEtiquetaBarra="Rojo"
+                [segmentos]="[
+                    [2, '2', 'Azul suave']
+                ]"
+                [valorMaximoBarra]="10">
+            </app-barra-grafico>
+
+        </app-tarjeta-grafico>
+
+        <!-- ====================================================== -->
+        <!-- TARJETA 2: PARTICIPACIÓN POR TAREA                     -->
+        <!-- ====================================================== -->
+
+        <app-tarjeta-grafico
+            tituloTarjeta="Participación por tarea"
+            [categoriasTarjeta]="[
+                    ['Blusa', 'Azul oscuro'],
+                    ['Neska', 'Azul intenso']
+                ]"
+            descripcionTarjeta="Distribución de blusas y neskas"
+            resumenTarjeta="Cupos cubiertos"
+            comentarioFinalTarjeta="12 de 21 puestos totales"
+            porcentajeFinalTarjeta="71,4% de aforo"
+            colorPorcentajeFinal="Verde"
+        >
+
+            <!-- BARRAS DEL GRÁFICO -->
+
+            <app-barra-grafico
+                tituloBarra="1. Montaje de escenario"
+                comentarioBarra="(2/4 plazas)"
+                etiquetaBarra="50% libre"
+                colorEtiquetaBarra="Verde"
+                [segmentos]="[
+                    [1, '1B', 'Azul oscuro'],
+                    [1, '1N', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="4">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="2. Coordinación txaranga kalejira"
+                comentarioBarra="(3/5 plazas)"
+                etiquetaBarra="2 libres"
+                colorEtiquetaBarra="Azul"
+                [segmentos]="[
+                    [1, '1B', 'Azul oscuro'],
+                    [2, '2N', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="5">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="3. Reparto de bebida en txosna"
+                comentarioBarra="(4/6 plazas)"
+                etiquetaBarra="Últimas plazas"
+                colorEtiquetaBarra="Naranja"
+                [segmentos]="[
+                    [2, '2B', 'Azul oscuro'],
+                    [2, '2N', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="6">
+            </app-barra-grafico>
+
+            <app-barra-grafico
+                tituloBarra="4. Turno nocturno en txosna"
+                comentarioBarra="(6/6 plazas)"
+                etiquetaBarra="Completo (+3 en espera)"
+                colorEtiquetaBarra="Rojo"
+                [segmentos]="[
+                    [2, '2B', 'Azul oscuro'],
+                    [2, '2N', 'Azul intenso']
+                ]"
+                [valorMaximoBarra]="4">
+            </app-barra-grafico>
+
+        </app-tarjeta-grafico>
+
+    </div>
+
+</section>

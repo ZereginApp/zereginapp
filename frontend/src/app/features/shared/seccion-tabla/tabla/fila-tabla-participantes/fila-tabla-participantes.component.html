@@ -1,0 +1,240 @@
+<!-- ========================= fila-tabla-participantes.component.html ========================= -->
+<!-- Sub-componente que genera la fila con la información de la tabla de participantes que se 
+     visualiza en el componente Participantes.
+
+     Recibe unos parámetros y con eso genera la fila.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+-->
+<!-- =========================================================================================== -->
+
+<!-- Nombre, iniciales y e-mail -->
+<td>
+
+    <app-cabecera-participante
+        [participante]="participante"
+        destino = "Tabla"
+    >
+    </app-cabecera-participante>
+
+</td>
+
+<!-- Categoría (Blusa o Neska) -->
+<td>
+
+    <div class="flex justify-center">  
+
+        <div 
+            class="etiqueta font-bold"
+            [ngClass]="{
+                'etiqueta-verde': participante.categoria === 'Neska',
+                'etiqueta-azul': participante.categoria === 'Blusa'
+            }"
+        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+                            
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="currentColor" d="M12 2C8.691 2 6 4.691 6 8c0 2.967 2.167 5.432 5 5.91V17H8v2h3v2.988h2V19h3v-2h-3v-3.09c2.833-.479 5-2.943 5-5.91c0-3.309-2.691-6-6-6m0 10c-2.206 0-4-1.794-4-4s1.794-4 4-4s4 1.794 4 4s-1.794 4-4 4" />
+                        
+            </svg>
+
+            <p class="text-center">{{participante.categoria}}</p>
+    
+        </div>
+    
+    </div>  
+
+</td>
+
+<!-- Antigüedad -->
+<td>
+
+    <div class="flex justify-center">                
+        
+        <div class="etiqueta">
+                        
+            <strong>{{calcularAntiguedad()}}</strong>
+                        
+            <p> años</p>
+                    
+        </div>
+    
+    </div>
+                        
+</td>
+
+<!-- Número de tareas en las que está inscrita -->
+<td>
+
+    <div class="flex justify-center">
+
+        @if (tareas < 1){
+
+            <div class="etiqueta etiqueta-naranja">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 1024 1024">
+                    
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
+                
+                </svg>
+
+                <span>Sin tareas</span>
+
+            </div>
+
+        } @else if(tareas > 1){    
+
+            <div class="etiqueta etiqueta-azul">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                        <circle cx="12" cy="12" r="10" />
+                    </g>
+
+                </svg>
+
+                <span>{{tareas}} tareas</span>
+
+            </div>
+
+        } @else{    
+
+            <div class="etiqueta etiqueta-azul">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                        <circle cx="12" cy="12" r="10" />
+                    </g>
+
+                </svg>
+
+                <span>{{tareas}} tarea</span>
+
+            </div>
+
+        }
+
+    </div>
+
+</td>
+
+<!-- Estado de cuenta -->
+<td>
+
+    <div class="flex justify-center">                
+        
+        @switch (participante.estadoCuenta) {
+
+            @case ('Cuenta activa') {
+
+                <div class="etiqueta etiqueta-verde">
+                        
+                    <p>● {{participante.estadoCuenta}}</p>
+                    
+                </div>
+                
+            }
+
+            @case ('Restablecer contraseña') {
+                    
+                <div class="etiqueta etiqueta-roja">
+                    
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 16 16">
+                    
+                        <path d="M0 0h16v16H0z" fill="none" />
+                        <g fill="currentColor">
+                            <path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8m4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647l.646-.647a.5.5 0 0 1 .708 0l.646.647l.646-.647a.5.5 0 0 1 .708 0l.646.647l.793-.793l-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5" />
+                            <path d="M4 8a1 1 0 1 1-2 0a1 1 0 0 1 2 0" />
+                        </g>
+                    
+                    </svg>
+                    
+                    <span>{{participante.estadoCuenta}}</span>
+                
+                </div>
+                
+            }
+
+            @case ('Invitación pendiente') {
+                    
+                <div class="etiqueta etiqueta-gris">
+                        
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M20 4H6c-1.103 0-2 .897-2 2v5h2V8l6.4 4.8a1 1 0 0 0 1.2 0L20 8v9h-8v2h8c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2m-7 6.75L6.666 6h12.668z" />
+                        <path fill="currentColor" d="M2 12h7v2H2zm2 3h6v2H4zm3 3h4v2H7z" />
+                        
+                    </svg>    
+                        
+                    <span>{{participante.estadoCuenta}}</span>
+                    
+                </div>
+            }
+
+            @default {
+
+                <p>{{participante.estadoCuenta}}</p>
+
+            }
+
+        }
+
+    </div>
+            
+</td>
+
+<!-- Acciones -->
+<td>
+                            
+    <div class="flex flex-row flex-wrap justify-center gap-2">
+    
+        <button 
+            routerLink="/admin/participantes/3" 
+            class="boton-pequeno-sin-icono boton-azul-intenso font-bold text-sm"
+        >
+            Ver ficha 
+        </button>
+    
+        <button
+            type="button"
+            (click)="cambiarAdmin()"
+            [ngClass]="esAdministrador
+                ? 'boton-gris-intenso'
+                : 'boton-azul-intenso'"
+            class="boton-pequeno-sin-icono font-bold text-sm"
+        >
+            {{ esAdministrador ? 'Quitar admin. >' : 'Hacer admin. >' }}
+        </button>
+        
+        <button 
+            (click)="mostrarEliminarModal = true" 
+            class="boton-pequeno-sin-icono boton-rojo-intenso font-bold text-sm "
+        >
+        
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 16 16">
+        
+                <path d="M0 0h16v16H0z" fill="none" />
+                <g fill="currentColor">
+                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />                        
+                </g>
+                                    
+            </svg>
+            
+            Eliminar
+
+        </button>
+        
+    </div>
+    
+</td>

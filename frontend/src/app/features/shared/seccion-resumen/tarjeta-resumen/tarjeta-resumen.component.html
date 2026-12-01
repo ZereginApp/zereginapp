@@ -1,0 +1,169 @@
+<!-- ============================== tarjeta-resumen.component.html ============================= -->
+<!--
+    Sub-componente compartido que genera de forma rápida tarjetas para mostrar información básica
+
+    LÓGICA ANGULAR:
+    - Recibir el título, el icono y los datos a mostrar mediante @Input().
+    - También se le indica un color entre rojo, naranja, azul, verde o gris
+    - Generará una tarjeta blanca con los datos a mostrar y algunos detalles en el color seleccionado
+-->
+<!-- =========================================================================================== -->
+
+<article class="tarjeta-resumen">
+
+    <div 
+        class="reborde"
+        [ngClass]="{
+            'bg-rojo-fuerte': color == 'rojo',
+            'bg-naranja-fuerte': color == 'naranja',
+            'bg-azul-fuerte': color == 'azul',
+            'bg-verde-fuerte': color == 'verde',
+            'bg-gris-fuerte': color == 'gris',
+        }"
+    >
+    </div>
+
+    <!-- CABECERA DE LA TARJETA -->
+    <div class="datos">
+        <div class="titulo-tarjeta-resumen">
+
+            <!-- LÓGICA ANGULAR:
+                Mostrar el título recibido desde el componente padre.
+                Aplicar dinámicamente el color mediante ngClass.
+            -->
+            <span
+                class="titulo-responsivo-base"
+                    [ngClass]="{
+                        'text-rojo-fuerte': color == 'rojo',
+                        'text-naranja-fuerte': color == 'naranja',
+                        'text-azul-fuerte': color == 'azul',
+                        'text-verde-fuerte': color == 'verde',
+                        'text-gris-fuerte': color == 'gris',
+                    }"
+            >
+                {{ titulo }}
+            </span>
+
+            <!-- LÓGICA ANGULAR:
+                Proyectar el SVG específico de cada tarjeta mediante ng-content.
+            -->
+            <div 
+                class="icono-tarjeta-resumen"
+                [ngClass]="{
+                    'icono-rojo-con-fondo': color == 'rojo',
+                    'icono-naranja-con-fondo': color == 'naranja',
+                    'icono-azul-con-fondo': color == 'azul',
+                    'icono-verde-con-fondo': color == 'verde',
+                    'icono-gris-con-fondo': color == 'gris',
+                }"
+            >
+                <ng-content select="[tarjeta-icono]"></ng-content>
+            </div>
+        </div>
+
+        <!-- CONTENIDO ESPECÍFICO DE LA TARJETA -->
+        <div class="datos-tarjeta-resumen">
+
+            <div class="fila-datos-tarjeta-resumen">
+
+                <div
+                    [ngClass]="{
+                        'flex-col items-center': dato2 != ''
+                    }"                                    
+                >
+                    <span class="titulo-responsivo-gigante">{{dato1}}</span>
+
+                    @if (fraccion1 > 0) {
+
+                        <span class="texto-responsivo-base">/ {{fraccion1}}</span>
+
+                    }
+
+                    @if (coletilla1 != "") {
+
+                        <span class="titulo-responsivo-base"
+                            [ngClass]="{
+                                'text-rojo-fuerte': color == 'rojo',
+                                'text-naranja-fuerte': color == 'naranja',
+                                'text-azul-fuerte': color == 'azul',
+                                'text-verde-fuerte': color == 'verde',
+                                'text-gris-fuerte': color == 'gris',
+                            }"
+                        >
+                            {{coletilla1}}
+                        </span>
+
+                    }
+
+                    @if (etiqueta1 != "") {
+
+                        <span class="etiqueta texto-responsivo-pequeno py-1"
+                            [ngClass]="{
+                                'etiqueta-roja': color == 'rojo',
+                                'etiqueta-naranja': color == 'naranja',
+                                'etiqueta-azul': color == 'azul',
+                                'etiqueta-verde': color == 'verde',
+                                'etiqueta-gris': color == 'gris',
+                            }"
+                        >
+                            {{etiqueta1}}
+                        </span>
+
+                    }
+
+                </div>
+
+                @if (dato2 != ""){
+
+                    <div class=" flex-col items-center border-s">
+
+                        <span class="titulo-responsivo-gigante">{{dato2}}</span>
+
+                        @if (fraccion2 > 0) {
+
+                            <span class="texto-responsivo-base">/ {{fraccion2}}</span>
+
+                        }
+
+                        @if (coletilla2 != "") {
+
+                            <span class="titulo-responsivo-base"
+                                [ngClass]="{
+                                    'text-rojo-fuerte': color == 'rojo',
+                                    'text-naranja-fuerte': color == 'naranja',
+                                    'text-azul-fuerte': color == 'azul',
+                                    'text-verde-fuerte': color == 'verde',
+                                    'text-gris-fuerte': color == 'gris',
+                                }"
+                            >
+                                {{coletilla2}}
+                            </span>
+
+                        }
+
+                        @if (etiqueta2 != "") {
+
+                            <span class="etiqueta texto-responsivo-pequeno py-1"
+                                [ngClass]="{
+                                    'etiqueta-roja': color == 'rojo',
+                                    'etiqueta-naranja': color == 'naranja',
+                                    'etiqueta-azul': color == 'azul',
+                                    'etiqueta-verde': color == 'verde',
+                                    'etiqueta-gris': color == 'gris',
+                                }"
+                            >
+                                {{etiqueta2}}
+                            </span>
+
+                        }
+                    </div>
+                }
+            </div>
+
+            <span class="text-gris-fuerte texto-responsivo-pequeno">{{comentario}}</span>
+
+        </div>
+
+    </div>
+
+</article>
