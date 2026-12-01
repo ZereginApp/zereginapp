@@ -1,0 +1,38 @@
+<!-- =============================== filtro-texto.component.html =============================== -->
+<!--
+    Sub-componente compartido que filtra dinámicamente en una lista o varias columnas de una tabla 
+    al mismo tiempo y en función de varios conceptos al insertar texto.
+
+    LÓGICA ANGULAR:
+    - Recibir un placeholder mediante @Input(), que informe de qué conceptos se tienen en cuenta 
+      al filtrar
+-->
+<!-- =========================================================================================== -->
+
+<div class="filtros-campo-texto">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+    >
+
+        <path d="M0 0h24v24H0z" fill="none" />
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20l-4-4" />
+        </g>
+
+    </svg>
+
+    <!--
+        LÓGICA ANGULAR:
+        - Vincular el campo de texto con una variable de búsqueda.
+        - Buscar coincidencias en el nombre, apellidos o e-mail de las personas.
+        - Actualizar las filas de la tabla conforme se escribe.
+        - Combinar este filtro con el filtro de estado seleccionado.
+    -->
+    <input
+        type="text"
+        placeholder="{{filtroTexto}}"   
+    >
+
+</div>

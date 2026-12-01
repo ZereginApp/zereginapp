@@ -1,0 +1,40 @@
+
+<!-- =================================== tabla.component.html ================================== -->
+<!-- Sub-componente que la tabla con información. Se usará para las tablas de los componentes
+     principales Dashboard, Tareas (Admin) y Participantes
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.
+    - Contienen botones de acción que llamarán a distintos modales                               -->
+<!-- =========================================================================================== -->
+
+<div class="contenedor-tabla w-full min-w-0">
+
+    <!-- ================================================== -->
+    <!-- ZONA DESPLAZABLE: CABECERA Y CONTENIDO              -->
+    <!-- ================================================== -->
+
+    <div class="w-full min-w-0 overflow-x-auto">
+
+        <table class="tabla-informacion">
+
+            <!-- PROYECCIÓN DE CONTENIDO:
+                 Se reciben por separado la cabecera y el cuerpo de la tabla. -->
+
+            <ng-content select="thead"></ng-content>
+
+            <ng-content select="tbody"></ng-content>
+
+        </table>
+
+    </div>
+
+    <!-- ================================================== -->
+    <!-- ZONA FIJA: PIE DE TABLA                             -->
+    <!-- ================================================== -->
+
+    <!-- PROYECCIÓN DEL COMPONENTE DE PAGINACIÓN -->
+    <ng-content select="[appPieTabla]"></ng-content>
+
+</div>

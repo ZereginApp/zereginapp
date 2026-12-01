@@ -1,0 +1,234 @@
+<!-- ============================ fila-tabla-tareas.component.html ============================= -->
+<!-- Sub-componente que genera la fila con la información de la tabla de tareas que se visualiza
+     en el componente TareasAdmin.
+
+     Recibe unos parámetros y con eso genera la fila.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+-->
+<!-- =========================================================================================== -->
+
+<!-- Nombre y descripcion corta -->
+<td 
+    [ngClass]="{
+        'line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+    }"
+
+>
+        
+    <app-cabecera-tarea
+        [nombre]="tarea.nombre"
+        [descripcionCorta]="tarea.descripcionCorta"
+        destino="tabla"
+    >
+    </app-cabecera-tarea>
+</td>
+
+<!-- Categoría -->
+<td 
+    [ngClass]="{
+        'line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+    }"
+>
+    {{tarea.categoria}}
+</td>
+
+<!-- Horario -->
+<td 
+    [ngClass]="{
+        'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+    }"
+    class="whitespace-nowrap text-center">{{tarea.horaInicio}} - {{tarea.horaFin}}</td>
+
+<!-- Ubicación -->
+<td 
+    [ngClass]="{
+        'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+    }"
+    class="text-center">
+    {{tarea.ubicacion}}
+</td>
+
+<!-- Ocupación -->
+<td class="min-w-20">
+            
+    <div class="ocupacion">
+
+        <div             
+            class="informacion-ocupacion"
+            [ngClass]="{
+                'text-rojo-oscuro': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                'text-amarillo-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                'text-azul-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                'text-verde-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                'text-gris-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+            }"
+        >
+
+            <!--LÓGICA ANGULAR: Extrae de la base de datos la cantidad de personas anotadas y el máximo de personas-->
+            <strong>{{tarea.plazasOcupadas}}/{{tarea.plazasMaximas}}</strong>
+
+            <!--LÓGICA ANGULAR: Calcula las plazas libres haciendo una resta entre el máximo y las personas anotadas
+                Si la tarea está completa, en lugar del mensaje con las plazas libres mostrará un mensaje que diga "Lista de espera"
+                Propuesta: Cambiará el color del texto:
+                    * Menos de 1/4 personas anotadas: text-red-600
+                    * Entre 1/4 y 1/2 personas anotadas: text-yellow-800
+                    * Entre 1/2 y 3/4 personas anotadas: text-blue-600
+                    * Entre 3/4 y <100% personas anotadas: text-green-600
+                    * 100% personas anotadas (Lista de espera: text-stone-600)
+            -->
+            <strong 
+                [ngClass]="{
+                    'bg-rojo-claro': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                    'bg-amarillo-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                    'bg-azul-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                    'bg-verde-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                    'bg-gris-claro': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+                }" 
+            >
+                {{ (tarea.plazasOcupadas / tarea.plazasMaximas * 100) | number:'1.0-0' }}%
+            </strong>
+
+        </div>
+
+        <!-- Barra de ocupación -->
+        <div class="barra-fondo-ocupacion">
+            <!--LÓGICA ANGULAR: Calcula y muestra el porcentaje de ocupación dividiendo el número de personas anotadas con el número total de plazas
+                El w de este div no será fijo, sino que se adaptará en función del porcentaje de ocupación    
+                Propuesta: Cambiará el color del background:
+                        * Menos de 1/4 personas anotadas: text-red-600
+                        * Entre 1/4 y 1/2 personas anotadas: text-yellow-800
+                        * Entre 1/2 y 3/4 personas anotadas: text-blue-600
+                        * Entre 3/4 y <100% personas anotadas: text-green-600
+                        * 100% personas anotadas (Lista de espera: text-stone-600)
+            -->
+            <div 
+                class="barra-ocupacion" 
+                [ngClass]="{
+                    'bg-rojo-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                    'bg-amarillo-suave-hover': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                    'bg-azul-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                    'bg-verde-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                    'bg-gris-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+                }"
+                [style.width.%]="tarea.plazasMaximas > 0 ? tarea.plazasOcupadas / tarea.plazasMaximas * 100 : 0"
+            >
+            </div>
+
+        </div>
+
+    </div>
+
+</td>
+
+<!-- Estado -->
+<td>
+
+    <!-- ESTADO DE LA TAREA -->
+    <div class="flex justify-center">
+
+        <span
+            class="etiqueta"
+            [ngClass]="{
+                'etiqueta-verde': tarea.estado === 'DISPONIBLE' || tarea.estado === 'CONFIRMADA',
+                'etiqueta-gris': tarea.estado === 'COMPLETA' || tarea.estado === 'ESPERA' || tarea.estado === 'FINALIZADA',
+                'etiqueta-roja': tarea.estado === 'INCOMPATIBLE' || tarea.estado === 'CONFLICTO' || tarea.estado === 'CANCELADA'
+            }"
+        >
+            <span>●</span>
+            
+            {{ tarea.estado }}
+            
+        </span>
+        
+    </div>
+
+</td>
+
+<!-- Antigüedad -->
+<td>
+
+    <div class="flex justify-center">
+
+        <span
+            [ngClass]="{
+                'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+            }" 
+            class="inline-flex flex-col bg-indigo-100 px-3 py-2 rounded-xl text-stone-600 whitespace-nowrap">
+
+            <strong>Antigüedad</strong>
+
+            <span>(Min. {{tarea.antiguedad_min}} años)</span>
+
+        </span>
+
+    </div>
+    
+</td>
+
+<!-- Espera -->
+<td>
+
+    <!-- ESPERA DE LA TAREA -->
+    <div class="flex justify-center">
+
+        <span
+            class="etiqueta"
+            [ngClass]="{
+                'etiqueta-gris': tarea.listaEspera < 1,
+                'etiqueta-roja': tarea.listaEspera > 1,
+            }"
+        >
+            <span>●</span>
+            
+            @if (tarea.listaEspera <1){
+
+                Sin espera
+
+            } @else {
+
+            {{ tarea.listaEspera }} en espera
+
+            }
+        </span>
+        
+    </div>
+
+</td>
+
+<!-- Acciones -->
+<td>
+
+    <div class="flex flex-row flex-wrap justify-center items-center gap-2">
+
+        <a 
+            [routerLink]="tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA' ? null : ['/admin/tareas-admin', tarea.id]"
+            [ngClass]="{
+                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA',
+                'boton-azul-intenso': tarea.estado !== 'FINALIZADA' && tarea.estado !== 'CANCELADA'
+            }"
+            class="boton-pequeno-sin-icono font-bold text-sm"
+        >
+            Gestionar →
+        </a>
+
+        <button type="button" aria-label="Editar tarea"
+            [ngClass]="{
+                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA',
+                'boton-azul-intenso': tarea.estado !== 'FINALIZADA' && tarea.estado !== 'CANCELADA'
+            }"
+            class="boton-pequeno-sin-icono font-bold text-sm"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            
+            </svg>
+            Editar
+        </button>
+
+    </div>
+
+</td>

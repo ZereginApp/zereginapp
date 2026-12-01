@@ -1,0 +1,35 @@
+<!-- ================================== filtros.component.html ================================= -->
+<!-- Sub-componente compartido que aglutina los filtros que se necesiten para poder crearlos de
+     forma rápida.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Diseño de los campos de texto y botones accesible           
+    - Adaptar los campos de texto y botones a todos los tamaños de pantalla.    
+    - El botón activo con colores diferenciados
+                           
+-->
+<!-- =========================================================================================== -->
+
+<article class="seccion-filtros">
+
+    <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán los filtros que envíe el componente padre. Podrá recibir tantos filtros como se necesiten. -->
+    
+    @if (filtroTexto != "") {
+        
+        <app-filtro-texto
+            [filtroTexto] = "filtroTexto"
+        >
+        </app-filtro-texto>
+    
+    }
+
+    @if (filtrosBoton.length > 0) {
+        
+        <app-filtros-boton
+            [filtrosBoton] = filtrosBoton
+        >
+        </app-filtros-boton>
+    
+    }
+
+</article>

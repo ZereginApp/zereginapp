@@ -1,0 +1,55 @@
+<!-- ============================== ajustes-perfil.component.html ============================== -->
+<!-- Sub-componente específico de la página perfil que muestra los botones con las acciones que
+     la persona participante puede llevar a cabo en relación a sus datos:
+     
+     - Botón para cambiar la contraseña
+     - Botón para modificar el perfil
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            -->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <app-cabecera-seccion-componente
+        titulo = "AJUSTES DE PERFIL"
+    >
+    </app-cabecera-seccion-componente>
+
+    <div class="botones-perfil">
+
+        <!-- EDITAR PERFIL -->
+        <button
+            type="button"
+            class="boton-base-icono boton-azul-intenso font-bold"        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <g fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.333 16.048L16.57 3.81a2.56 2.56 0 0 1 3.62 3.619L7.951 19.667a2 2 0 0 1-1.022.547L3 21l.786-3.93a2 2 0 0 1 .547-1.022" />
+                    <path d="m14.5 6.5l3 3" />
+                </g>
+            </svg>
+
+            <span>Editar perfil</span>
+
+        </button>
+
+        <!-- CAMBIAR CONTRASEÑA -->
+        <button
+            type="button"
+            class="boton-base-icono boton-azul-intenso font-bold"
+        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4l4-4H6c0-3.86 3.14-7 7-7s7 3.14 7 7s-3.14 7-7 7c-1.9 0-3.62-.76-4.88-1.99L6.7 18.42A8.98 8.98 0 0 0 13 21a9 9 0 0 0 0-18m2 8v-1c0-1.1-.9-2-2-2s-2 .9-2 2v1h-1v5h6v-5zm-1 0h-2v-1c0-.55.45-1 1-1s1 .45 1 1z" />
+            </svg>
+
+            <span>Cambiar contraseña</span>
+
+        </button>
+
+    </div>
+
+</section>

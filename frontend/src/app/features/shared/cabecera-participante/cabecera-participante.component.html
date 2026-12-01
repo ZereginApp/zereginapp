@@ -1,0 +1,266 @@
+<!-- =========================== cabecera-participante.component.html ========================== -->
+<!-- Sub-componente compartido que muestra datos generales del participante. En función de los 
+     datos que se introduzcan, mostrará más o menos cosas. Se utilizará en las páginas de Perfil
+     y Ficha de participante, así como en distintas tablas. y contenedores.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Diseño accesible           
+    - Adaptable a todos los tamaños de pantalla.   
+    - Adaptable a todos los tamaños requeridos en aquellos lugares donde se utilice.   
+    - Etiquetas con colores diferenciados                             
+-->
+<!-- =========================================================================================== -->
+
+<div 
+    class="cabecera-participante flex-row"
+        [ngClass]="{
+            'my-0 justify-start': destino === 'Tabla' || destino === 'Asignar'
+        }"
+>
+
+    <!--
+        LÓGICA ANGULAR:
+        - Cargar el avatar del usuario.
+        - Obtener el nombre completo y el correo electrónico desde la base de datos.
+        - Mostrar la condición de miembro censado según los datos del usuario.
+    -->
+
+    <!-- Avatar -->
+    <div>
+
+        <div 
+            [ngClass]="{
+                'avatar-pequeno': destino === 'Tabla' || destino === 'Asignar',
+                'avatar-grande': destino === 'Perfil' || destino === 'Ficha'
+            }"
+        >
+
+            <!--
+                LÓGICA ANGULAR:
+                - Si existe un número de avatar (0 o mayor), intentar cargar la imagen.
+                - Si la imagen se carga correctamente, mostrarla.
+                - Si no existe el archivo o falla la carga, mostrar las iniciales.
+            -->
+            @if (participante.avatar !== undefined && participante.avatar >= 0 && imagenCargada && destino != 'Tabla' && destino != 'Asignar') {
+                
+                <img 
+                    [src]="'/avatars/' + participante.avatar + '.JPG'"
+                    alt="Avatar del usuario"
+                    class="imagen-perfil"
+                    (error)="imagenCargada = false"
+                >
+            
+            } @else {
+                
+                <p 
+                    class="texto-alternativo-perfil"
+                    [ngClass]="{
+                        'etiqueta-verde': participante.categoria === 'Neska',
+                        'etiqueta-azul': participante.categoria === 'Blusa'
+                    }"
+                    
+                >
+                    {{participante.nombre.charAt(0)}}{{participante.apellidos.charAt(0)}}
+                </p>
+            
+            }
+
+        </div>
+
+    </div>
+
+    
+    <div 
+        class="datos-generales-participante"
+        [ngClass]="{
+            'gap-0 items-start': destino === 'Tabla' || destino === 'Asignar'
+        }"
+    >
+
+        <!-- Nombre, apellidos e ID -->
+        <div class="nombre-id-participante">
+
+            <!-- Nombre y apellidos -->
+            <h1 
+                [ngClass]="{
+                    'titulo-responsivo-muy-grande': destino === 'Perfil' || destino === 'Ficha',
+                    'titulo-responsivo-pequeno': destino === 'Tabla' || destino === 'Asignar'
+                }"
+            >
+                {{participante.nombre}} {{participante.apellidos}}
+            </h1>
+
+            <!-- ID (Solo se muestra en el perfil y la ficha) -->
+            @if (destino == 'Perfil' || destino == 'Ficha'){
+                
+                <span class="etiqueta etiqueta-gris">ID: #{{participante.id}}</span>
+            
+            }
+        
+        </div>
+
+        <!-- Categoría, antigüedad y estado de la cuenta -->
+        <div class="categoria-antiguedad-estado-participante">
+            
+            <!-- Categoría (Sólo se muestra en la ficha) -->
+            @if (participante.categoria != "" && destino == 'Ficha' ){
+                
+                <div 
+                    class="etiqueta font-bold"
+                    [ngClass]="{
+                        'etiqueta-verde': participante.categoria === 'Neska',
+                        'etiqueta-azul': participante.categoria === 'Blusa'
+                    }"
+                >
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M12 2C8.691 2 6 4.691 6 8c0 2.967 2.167 5.432 5 5.91V17H8v2h3v2.988h2V19h3v-2h-3v-3.09c2.833-.479 5-2.943 5-5.91c0-3.309-2.691-6-6-6m0 10c-2.206 0-4-1.794-4-4s1.794-4 4-4s4 1.794 4 4s-1.794 4-4 4" />
+                    
+                    </svg>
+
+                    <p class="text-center">{{participante.categoria}}</p>
+
+                
+                </div>
+            }
+
+            <!-- Antigüedad (Sólo se muestra en la ficha y en Asignar) -->
+            @if (calcularAntiguedad() >0 && (destino == 'Ficha' || destino == 'Asignar')) {
+                
+                <div class="etiqueta etiqueta-gris">
+                    
+                    <p>Antigüedad </p>
+                    
+                    <strong>{{calcularAntiguedad()}}</strong>
+                    
+                    <p> años</p>
+                
+                </div>
+            
+            }
+
+            @if(participante.estadoCuenta != "" && (destino == 'Ficha' || destino == 'Perfil')) {
+
+                <!-- Estado de la cuenta (Sólo se muestra en la ficha y en Perfil) -->
+                @switch (participante.estadoCuenta) {
+
+                    @case ('Cuenta activa') {
+
+                        <div class="etiqueta etiqueta-verde">
+                            
+                            <p>● {{participante.estadoCuenta}}</p>
+                        
+                        </div>
+                    
+                    }
+
+                    @case ('Restablecer contraseña') {
+                        
+                        <div class="etiqueta etiqueta-roja">
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 16 16">
+                        
+                                <path d="M0 0h16v16H0z" fill="none" />
+                                <g fill="currentColor">
+                                    <path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8m4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647l.646-.647a.5.5 0 0 1 .708 0l.646.647l.646-.647a.5.5 0 0 1 .708 0l.646.647l.793-.793l-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5" />
+                                    <path d="M4 8a1 1 0 1 1-2 0a1 1 0 0 1 2 0" />
+                                </g>
+                        
+                            </svg>
+                        
+                            <span>{{participante.estadoCuenta}}</span>
+                        
+                        </div>
+                    
+                    }
+
+                    @case ('Invitación pendiente') {
+                        
+                        <div class="etiqueta etiqueta-gris">
+                            
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <path fill="currentColor" d="M20 4H6c-1.103 0-2 .897-2 2v5h2V8l6.4 4.8a1 1 0 0 0 1.2 0L20 8v9h-8v2h8c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2m-7 6.75L6.666 6h12.668z" />
+                                <path fill="currentColor" d="M2 12h7v2H2zm2 3h6v2H4zm3 3h4v2H7z" />
+                            
+                            </svg>
+                            
+                            
+                            <span>{{participante.estadoCuenta}}</span>
+                        
+                        </div>
+                    }
+
+                    @default {
+
+                        <p>{{participante.estadoCuenta}}</p>
+
+                    }
+
+                }
+
+            }
+
+        </div>
+
+        @if (destino != "Asignar"){
+
+            <!-- Correo electrónico y/o teléfono -->        
+            @if (participante.email != "" || participante.telefono != "") {  
+
+                <div class="email-telefono texto-responsivo-pequeno">
+
+                    @if (participante.email != "") {
+
+                        <div>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 1024 1024">
+
+                                <path d="M0 0h1024v1024H0z" fill="none" />
+                                <path fill="currentColor" d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32m-40 110.8V792H136V270.8l-27.6-21.5l39.3-50.5l42.8 33.3h643.1l42.8-33.3l39.3 50.5zM833.6 232L512 482L190.4 232l-42.8-33.3l-39.3 50.5l27.6 21.5l341.6 265.6a55.99 55.99 0 0 0 68.7 0L888 270.8l27.6-21.5l-39.3-50.5z" />
+                            
+                            </svg>
+
+                            <span>{{participante.email}}</span>
+
+                        </div>
+
+                    }
+
+                    @if (destino != "Tabla"){
+
+                        @if (participante.email != "" && participante.telefono != "") {     
+
+                            <span class="hidden md:flex">●</span>
+
+                        }
+                        
+                        @if(participante.telefono != ""){
+
+                            <div>
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                                    <path d="M0 0h24v24H0z" fill="none" />
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.554 6.24L7.171 2.335c-.39-.45-1.105-.448-1.558.006L2.831 5.128c-.828.829-1.065 2.06-.586 3.047a29.2 29.2 0 0 0 13.561 13.58c.986.479 2.216.242 3.044-.587l2.808-2.813c.455-.455.456-1.174.002-1.564l-3.92-3.365c-.41-.352-1.047-.306-1.458.106l-1.364 1.366a.46.46 0 0 1-.553.088a14.56 14.56 0 0 1-5.36-5.367a.46.46 0 0 1 .088-.554l1.36-1.361c.412-.414.457-1.054.101-1.465" />
+                                
+                                </svg>
+
+                                <span>{{ participante.telefono }}</span>
+
+                            </div>
+
+                        }
+                    }
+
+                </div>
+
+            }
+        
+        }
+
+    </div>
+
+</div>

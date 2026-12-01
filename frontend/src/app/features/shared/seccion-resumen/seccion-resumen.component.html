@@ -1,0 +1,28 @@
+<!-- ============================== seccion-resumen.component.html ============================= -->
+<!-- Sub-componente que organiza una sección donde se muestran las tarjetas con información básica
+     al inicio de una página
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.                           
+-->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <app-cabecera-seccion-componente
+        [titulo] = "titulo"
+        [contador] = "contador" 
+        [descripcion] = "descripcion" 
+    >
+    </app-cabecera-seccion-componente>
+
+    <!-- TARJETAS DE TAREAS -->
+    <div class="seccion-resumen">
+
+        <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán las tarjetas que envíe el componente padre. Podrá recibir tantas tarjetas como se necesiten. -->
+        <ng-content></ng-content>
+
+    </div>
+
+</section>

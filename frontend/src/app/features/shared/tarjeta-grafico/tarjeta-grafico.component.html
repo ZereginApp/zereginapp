@@ -1,0 +1,139 @@
+<!-- ============================== tarjeta-grafico.component.html ============================= -->
+<!-- Sub-componente que organiza una tarjeta para mostrar gráficos de distribución de barra 
+     horizontal. Puede personalizarse para diferentes gráficos.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+    - La cabecera y las filas deben mantener estilos similares, aunque el contenido sea distinto.
+-->
+<!-- =========================================================================================== -->
+
+<article class="tarjeta-grafico texto-responsivo-pequeno">
+
+    <div class="cabecera-tarjeta">
+
+        <p class="titulo-responsivo-base text-gris-oscuro">{{tituloTarjeta}}</p>
+
+        @if (etiquetaTarjeta != "") {
+
+            <div class="etiqueta etiqueta-azul">
+
+                @if (iconoTarjeta) {
+
+                    <div class="icono-muy-pequeno">
+
+                        <ng-content select="[tarjeta-icono]"></ng-content>
+
+                    </div>
+
+                }
+
+                <span>{{etiquetaTarjeta}}</span>
+
+            </div>
+
+        }
+
+        <!-- LEYENDA DE CATEGORÍAS -->
+
+        @if (categoriasTarjeta.length > 0) {
+
+            <div class="categorias-tarjeta-grafico texto-responsivo-muy-pequeno">
+
+                <!--
+                    BUCLE ANGULAR:
+                    - Recorre las categorías recibidas mediante el Input.
+                    - Cada categoría contiene dos posiciones:
+                        [0] = nombre de la categoría.
+                        [1] = color asociado a la categoría.
+                -->
+
+                @for (categoria of categoriasTarjeta; track $index) {
+
+                    <div class="etiqueta p-0">
+
+                        <!-- COLOR ASOCIADO A LA CATEGORÍA -->
+                        <div
+                            class="icono-pequeno rounded-sm border border-gris-fuerte"
+                            [ngClass]="{
+                                'bg-azul-oscuro': categoria[1] == 'Azul oscuro',
+                                'bg-azul-fuerte': categoria[1] == 'Azul intenso',
+                                'bg-azul-suave-hover': categoria[1] == 'Azul suave',
+                                'bg-verde-oscuro': categoria[1] == 'Verde oscuro',
+                                'bg-verde-fuerte': categoria[1] == 'Verde intenso',
+                                'bg-verde-suave-hover': categoria[1] == 'Verde suave',
+                                'bg-rojo-oscuro': categoria[1] == 'Rojo oscuro',
+                                'bg-rojo-fuerte': categoria[1] == 'Rojo intenso',
+                                'bg-rojo-suave-hover': categoria[1] == 'Rojo suave',
+                                'bg-naranja-oscuro': categoria[1] == 'Naranja oscuro',
+                                'bg-naranja-fuerte': categoria[1] == 'Naranja intenso',
+                                'bg-naranja-suave-hover': categoria[1] == 'Naranja suave'
+                            }"
+                        ></div>
+
+                        <!-- NOMBRE DE LA CATEGORÍA -->
+                        <strong>{{categoria[0]}}</strong>
+
+                    </div>
+
+                }
+
+                <!-- CATEGORÍA LIBRE: SIEMPRE SE GENERA AUTOMÁTICAMENTE -->
+
+                <div class="etiqueta p-0">
+
+                    <div class="icono-pequeno rounded-sm border border-gris-fuerte bg-gris-suave-hover"></div>
+
+                    <strong>Libre</strong>
+
+                </div>
+
+            </div>
+
+        }
+
+        <span colspan="2">{{descripcionTarjeta}}</span>
+
+    </div>
+
+    <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán las tarjetas que envíe el componente padre. Podrá recibir tantas tarjetas como se necesiten. -->
+    <ng-content></ng-content>
+
+                    <!-- RESUMEN DE OCUPACIÓN -->
+
+                <!--
+                    LÓGICA ANGULAR:
+                    - Sumar las plazas ocupadas de todas las tareas mostradas.
+                    - Obtener el número total de plazas ofertadas.
+                    - Calcular el porcentaje global de ocupación.
+                    - Actualizar los resultados cuando cambien las inscripciones o las plazas disponibles.
+                -->
+
+    <div class="pie-tarjeta texto-responsivo-muy-pequeno">
+
+        <div>
+
+            <span>
+                {{resumenTarjeta}}
+            </span>
+
+            <strong>
+                {{comentarioFinalTarjeta}}
+            </strong>
+
+        </div>
+
+        <strong                      
+            [ngClass]="{
+                'text-azul-fuerte': colorPorcentajeFinal == 'Azul',
+                'text-verde-fuerte': colorPorcentajeFinal == 'Verde',
+                'text-rojo-fuerte': colorPorcentajeFinal == 'Rojo',
+                'text-naranja-fuerte': colorPorcentajeFinal == 'Naranja',
+                'text-gris-fuerte': colorPorcentajeFinal == 'Gris',
+                            }">
+            {{porcentajeFinalTarjeta}}
+        </strong>
+
+    </div>
+
+</article>

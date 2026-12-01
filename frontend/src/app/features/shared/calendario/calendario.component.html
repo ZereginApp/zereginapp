@@ -1,0 +1,71 @@
+<!-- ================================= calendario.component.html ================================ -->
+<!-- Sub-componente compartido que muestra 6 botones con los días de fiesta, del 4 al 9 de agosto.
+     Permite al usuario o administrador interactuar con los botones, de cara a filtrar las tareas
+     que se muestran en función del día seleccionado.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Diseño de los botones accesible           
+    - Adaptar los botones a todos los tamaños de pantalla.    
+    - El botón activo con colores diferenciados
+    - Si alguno de los días de fiestas coincide con el actual, mostrará un mensaje que diga HOY
+        (en el service llamado calendario.service se puede falsear la fecha actual para probar
+        esta funcionalidad)                               
+-->
+<!-- =========================================================================================== -->
+
+<section class="seccion-componente">
+
+    <app-cabecera-seccion-componente
+        titulo="DIAS DE FIESTAS"
+    ></app-cabecera-seccion-componente>
+
+    <!--
+        LÓGICA ANGULAR:
+        - Los días de fiestas de Gasteiz son fijos del 4 al 9, pero la lógica tiene que identificar el día de la semana
+        - Marcar el día seleccionado con un estilo diferente.
+        - Mostrar la etiqueta HOY únicamente si uno de los días coincide con el día en el que se hace login.
+        - Al pulsar un día, actualizar los datos para mostrar actividades de la fecha seleccionada.
+    -->
+    <div class="calendario">
+
+        @for (fecha of calendario.fechasCalendario; track fecha.getTime()) {
+
+            <button
+                (click)="calendario.seleccionarFecha(fecha)"
+                class="contenedor-dia"
+
+                [class.bg-azul-fuerte]="calendario.esFechaSeleccionada(fecha)"
+                [class.text-texto-contraste]="calendario.esFechaSeleccionada(fecha)"
+                [class.shadow-md]="calendario.esFechaSeleccionada(fecha)"
+
+                [class.bg-azul-suave]="!calendario.esFechaSeleccionada(fecha)"
+                [class.text-gris-fuerte]="!calendario.esFechaSeleccionada(fecha)"
+                [class.hover:bg-azul-suave-hover]="!calendario.esFechaSeleccionada(fecha)"
+            >
+
+                <!-- Etiqueta HOY, que se muestra si el día actual coincide con el día de fiestas. En el service calendario puede falsearse
+                     la fecha del día actual para comprobar esta funcionalidad
+                -->
+                @if (calendario.esHoy(fecha)) {
+
+                    <strong class="text-xs sm:text-sm xl:text-base 2xl:text-lg bg-green-600 px-2 rounded-full">HOY</strong>
+
+                } @else {
+
+                    <strong class="texto-responsivo-pequeno">{{ fecha | date:'EEE':'':'es' | uppercase }}</strong>
+
+                }
+
+                <!-- Número del día -->
+                <strong class="texto-responsivo-muy-grande">{{ fecha | date:'d' }}</strong>
+
+                <!-- Mes -->
+                <span class="texto-responsivo-pequeno">{{ fecha | date:'MMM':'':'es' | uppercase }}</span>
+
+            </button>
+
+        }
+
+    </div>
+
+</section>

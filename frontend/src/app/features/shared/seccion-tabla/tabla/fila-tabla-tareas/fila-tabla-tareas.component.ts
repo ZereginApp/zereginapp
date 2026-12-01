@@ -1,0 +1,15 @@
+import { Component, Input } from '@angular/core';
+import { Tarea } from '../../../../../models/tarea.model';
+
+@Component({
+  selector: 'tr[appFilaTablaTareas]',
+  standalone: false,
+  templateUrl: './fila-tabla-tareas.component.html',
+  styleUrl: './fila-tabla-tareas.component.css',
+})
+export class FilaTablaTareas {
+
+    // Recibir todos los datos de la tarea mediante el modelo.
+    @Input() tarea!: Tarea;
+
+}

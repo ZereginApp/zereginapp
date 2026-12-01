@@ -1,0 +1,18 @@
+<!-- =================================== tabla.component.html ================================== -->
+<!-- Sub-componente que genera la cabecera con títulos de cada columna en una tabla de información
+     Recibe un array de textos y genera las diferentes columnas a partir de él
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+-->
+<!-- =========================================================================================== -->
+
+<tr class="fila-cabecera-tabla">
+
+    @for (titulo of titulosColumnas; track titulo) {    
+
+        <th class="celda-cabecera-tabla">{{ titulo }}</th>
+
+    }
+
+</tr>

@@ -1,0 +1,56 @@
+<!-- =============================== cabecera-tarea.component.html ============================= -->
+<!-- Sub-componente compartido que muestra el nombre de la tarea y su categoría, así como un icono.
+     El icono lo cargará automáticamente en función de la categoría. En el .ts hay una lista de 
+     categorías posibles y el icono correspondiente, por si quieren añadirse nuevas categorías e
+     iconos.                                              
+
+    CRITERIOS DE DISEÑO:    
+    - Adaptable a todos los tamaños de pantalla.                                  
+-->
+<!-- =========================================================================================== -->
+
+    <!-- LÓGICA ANGULAR: Recibe el nombre y la categoría. El icono lo selecciona automáticamente
+         de un banco de iconos creado en la carpeta public, en función de la categoría de la tarea
+                 
+            - Servicio de bebidas       ->  /icons/bebida.svg
+            - Servicio de comida        ->  /icons/comida.svg
+            - Compras                   ->  /icons/compras.svg
+            - Juegos y deportes         ->  /icons/juego.svg
+            - Orden y limpieza          ->  /icons/limpieza.svg
+            - Música y espectáculos     ->  /icons/musica.svg
+            - Infraestructuras y sonido ->  /icons/montaje.svg
+            - Seguridad                 ->  /icons/seguridad.svg
+            - Visitas institucionales   ->  /icons/visita.svg
+            - Asamblea                  ->  /icons/asamblea.svg
+    -->  
+
+<!-- Nombre, icono y categoría -->
+<div class="cabecera-tarea" [ngClass]="'destino-' + destino">
+
+    @if (categoria != ""){
+        <div class="contenedor-icono">
+            <!-- LÓGICA ANGULAR: El icono lo selecciona en función de la categoría de la tarea -->
+            <img [src]="obtenerIcono(categoria)" alt="Icono de la tarea">
+        </div>
+    }
+    <div class="contenedor-texto">
+
+        <!-- LÓGICA ANGULAR: El nombre lo extrae de la BBDD -->
+        <h3 class="nombre-tarea">{{ nombre }}</h3>
+
+    @if (categoria != ""){
+
+        <!-- LÓGICA ANGULAR: La categoría la extrae de la BBDD -->
+        <span class="categoria-tarea">{{ categoria }}</span>
+
+    }
+
+    @if (descripcionCorta != ""){
+
+        <!-- LÓGICA ANGULAR: La descripción corta la extrae de la BBDD -->
+        <span class="categoria-tarea">{{ descripcionCorta }}</span>
+
+    }
+    </div>
+
+</div>

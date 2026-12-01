@@ -1,0 +1,26 @@
+<!-- ========================== tarjeta-asignar-miembro.component.html ========================= -->
+<!-- Sub-componente que muestra datos de un participante sin tarea asignada e incluye un botón 
+     rápido para asignarle una tarea.                                              
+
+    CRITERIOS DE DISEÑO:
+    - Diseño accesible           
+    - Adaptable a todos los tamaños de pantalla.   
+    - Adaptable a todos los tamaños requeridos en aquellos lugares donde se utilice.   
+    - Botón accesible                          
+-->
+<!-- =========================================================================================== -->
+
+<div class="aviso-sin-borde aviso-azul-claro flex-col md:flex-row">
+
+    <app-cabecera-participante class="texto-responsivo-muy-pequeno"
+        [participante] = "participante"
+        destino = "Asignar"
+    ></app-cabecera-participante>
+
+    <button 
+        type="button"
+        class="boton-pequeno-icono titulo-responsivo-muy-pequeno boton-azul-suave">
+        + Asignar
+    </button>
+
+</div>

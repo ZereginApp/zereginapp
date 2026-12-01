@@ -1,0 +1,74 @@
+<!-- ============================= notificacion-push.component.html ============================ -->
+<!-- Subcomponente que muestra una pantalla para enviar una notificación push a todas las personas
+     participantes de la cuadrilla                                            
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            
+    - Adaptar tarjetas, gráficos y textos a todos los tamaños de pantalla.
+    - Mantener una distribución coherente con el resto del panel de administración.              -->
+<!-- =========================================================================================== -->
+
+<div class="cabecera-miembros-sin-tarea">
+
+    <div class="titulo-icono-cabecera items-start">
+
+        <div class="icono-grande icono-azul-con-fondo">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 10v4h3l5 4V6l-5 4z"/>
+                <path d="M14 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>
+            </svg>
+
+        </div>
+
+        <div class="titulo-cabecera">
+            
+            <h2 class="titulo-responsivo-base">
+                Canal de avisos Junta
+            </h2>
+
+            <p class="texto-responsivo-pequeno">
+                Mensaje instantáneo a los 26 voluntarios asignados a los turnos de hoy
+            </p>
+        
+        </div>
+
+    </div>
+
+</div>
+<!--
+    LÓGICA ANGULAR:
+    - Vincular el textarea con una propiedad mediante [(ngModel)] o formularios reactivos.
+    - Validar que el mensaje no esté vacío.
+    - Enviar la notificación a los miembros asignados.
+    - Mostrar confirmación o error después del envío.
+-->
+
+<div class="aviso-sin-borde aviso-azul-claro items-start gap-2">
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno md:icono-mediano icono-rojo-sin-fondo " viewBox="0 0 1024 1024">
+        <path d="M0 0h1024v1024H0z" fill="none" />
+        <path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448s448-200.6 448-448S759.4 64 512 64m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372s372 166.6 372 372s-166.6 372-372 372" />
+        <path fill="currentColor" d="M464 688a48 48 0 1 0 96 0a48 48 0 1 0-96 0m24-112h48c4.4 0 8-3.6 8-8V296c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8" />
+    </svg>
+
+    <textarea
+        rows="4"
+        placeholder="Insertar notificación push"
+        class=""
+    ></textarea>
+
+</div>
+
+<div class="envio-notificacion-push">
+    <button
+        type="button"
+        class="boton-pequeno-sin-icono boton-azul-intenso font-bold rounded-xl px-5 self-center"
+    >
+        Enviar notificación push
+    </button>
+
+    <strong class="text-stone-600 text-xs sm:text-sm text-center">
+        LLEGA AL 100% DE LA CUADRILLA
+    </strong>
+</div>
