@@ -29,6 +29,7 @@ return new class extends Migration
             $table->boolean('admite_lista_espera')->default(false);
             $table->dateTime('created_at')->nullable();
             $table->dateTime('updated_at')->nullable();
+            $table->dateTime('deleted_at')->nullable();
             $table->index(['estado', 'inicio'], 'idx_tareas_estado_inicio');
             // Índices propios de las fechas: búsquedas por rango y detección de solapamientos.
             $table->index(['inicio', 'fin'], 'idx_tareas_inicio_fin');

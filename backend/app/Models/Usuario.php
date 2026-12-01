@@ -65,8 +65,8 @@ class Usuario extends Authenticatable
         return $this->hasMany(HistorialAccion::class, 'admin_id');
     }
 
-    public function accionesQueLeAfectan(): HasMany
+    public function accionesQueLeAfectan(): BelongsToMany
     {
-        return $this->hasMany(HistorialAccion::class, 'usuario_afectado_id');
+        return $this->belongsToMany(HistorialAccion::class, 'historial_accion_usuario', 'usuario_id', 'historial_accion_id');
     }
 }

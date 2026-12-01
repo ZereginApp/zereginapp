@@ -27,6 +27,7 @@ return new class extends Migration
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_estado CHECK (estado IN ('confirmada', 'en_espera', 'cancelada'))");
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_origen CHECK (origen IN ('usuario', 'admin'))");
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_espera CHECK ((estado = 'en_espera' AND en_espera_desde IS NOT NULL) OR (estado <> 'en_espera' AND en_espera_desde IS NULL))");
+            DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_cancelada CHECK (estado = 'cancelada' OR cancelada_at IS NULL)");
         }
     }
 
