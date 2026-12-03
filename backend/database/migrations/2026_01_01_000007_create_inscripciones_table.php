@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('usuario_id')->constrained('usuarios')->cascadeOnUpdate()->restrictOnDelete();
             $table->string('estado', 20);
             $table->string('origen', 10)->default('usuario');
-            $table->foreignId('creada_por_id')->nullable()->constrained('usuarios')->cascadeOnUpdate()->nullOnDelete();
+            $table->foreignId('creada_por_id')->nullable()->constrained('usuarios')->cascadeOnUpdate()->restrictOnDelete();
             $table->dateTime('en_espera_desde')->nullable();
             $table->dateTime('cancelada_at')->nullable();
             $table->dateTime('created_at')->nullable();
@@ -27,7 +27,7 @@ return new class extends Migration
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_estado CHECK (estado IN ('confirmada', 'en_espera', 'cancelada'))");
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_origen CHECK (origen IN ('usuario', 'admin'))");
             DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_espera CHECK ((estado = 'en_espera' AND en_espera_desde IS NOT NULL) OR (estado <> 'en_espera' AND en_espera_desde IS NULL))");
-            DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_cancelada CHECK (estado = 'cancelada' OR cancelada_at IS NULL)");
+            DB::statement("ALTER TABLE inscripciones ADD CONSTRAINT chk_inscripciones_cancelada CHECK ((estado = 'cancelada' AND cancelada_at IS NOT NULL) OR (estado <> 'cancelada' AND cancelada_at IS NULL))");
         }
     }
 

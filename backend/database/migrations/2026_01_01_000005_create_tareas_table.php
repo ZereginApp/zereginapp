@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tipo_tarea_id')->constrained('tipos_tarea')->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('creador_id')->constrained('usuarios')->cascadeOnUpdate()->restrictOnDelete();
-            $table->foreignId('responsable_id')->nullable()->constrained('usuarios')->cascadeOnUpdate()->nullOnDelete();
+            $table->foreignId('responsable_id')->nullable()->constrained('usuarios')->cascadeOnUpdate()->restrictOnDelete();
             $table->string('titulo', 180);
             $table->text('descripcion');
             $table->dateTime('inicio');

@@ -11,11 +11,11 @@ class HistorialAccion extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
+    const UPDATED_AT = null;
 
     protected $table = 'historial_acciones';
 
-    protected $fillable = ['admin_id', 'tarea_id', 'tarea_destino_id', 'tipo_accion', 'motivo', 'created_at'];
+    protected $fillable = ['admin_id', 'tarea_id', 'tarea_destino_id', 'tipo_accion', 'motivo'];
 
     protected function casts(): array
     {

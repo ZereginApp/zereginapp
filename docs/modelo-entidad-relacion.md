@@ -74,7 +74,7 @@ erDiagram
         string origen "usuario | admin"
         bigint creada_por_id FK "NULL"
         datetime en_espera_desde "NULL; posicion calculada"
-        datetime cancelada_at "NULL; solo si estado = cancelada"
+        datetime cancelada_at "obligatoria si estado = cancelada; NULL en otro caso"
         datetime created_at
         datetime updated_at
     }
@@ -83,7 +83,7 @@ erDiagram
         bigint admin_id FK
         bigint tarea_id FK "NULL; RESTRICT al borrar"
         bigint tarea_destino_id FK "NULL, solo mover; RESTRICT al borrar"
-        string tipo_accion "anadir | mover | baja | ..."
+        string tipo_accion "anadir | mover | baja | cancelar_tarea | baja_miembro"
         text motivo "NOT NULL"
         datetime created_at "sin updated_at: inmutable"
     }
