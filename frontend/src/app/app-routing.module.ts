@@ -17,7 +17,11 @@ import { Perfil } from './features/usuario/perfil/perfil.component';
 import { Dashboard } from './features/admin/dashboard/dashboard.component';
 import { TareasAdmin } from './features/admin/tareas-admin/tareas-admin.component';
 import { Participantes } from './features/admin/participantes/participantes.component';
+import { FichaParticipante } from './features/admin/participantes/ficha-participante/ficha-participante.component';
 import { Estadisticas } from './features/admin/estadisticas/estadisticas.component';
+
+//Importar los componentes compartidos
+import { DetalleTarea } from './features/shared/info-tareas/detalle-tarea/detalle-tarea.component';
 
 const routes: Routes = [
 
@@ -32,6 +36,7 @@ const routes: Routes = [
       {path:'tareas', component:Tareas},
       {path:'mis-tareas/:id', component:MisTareas},
       {path:'perfil/:id', component:Perfil},
+      {path:'tareas/:id', component: DetalleTarea, data:{modo:'usuario'} },
 
       //Ruta predeterminada del usuario
       {path:'', redirectTo: 'inicio' ,pathMatch: 'full'}
@@ -45,7 +50,9 @@ const routes: Routes = [
       {path:'dashboard', component:Dashboard},
       {path:'tareas-admin', component:TareasAdmin},
       {path:'participantes', component:Participantes},
+      {path:'participantes/:id', component:FichaParticipante},
       {path:'estadisticas', component:Estadisticas},
+      {path:'tareas-admin/:id', component:DetalleTarea, data:{modo:'admin'}},
 
       //Ruta predeterminada del usuario
       {path:'', redirectTo: 'dashboard' ,pathMatch: 'full'}

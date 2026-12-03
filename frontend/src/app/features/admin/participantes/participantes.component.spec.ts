@@ -14,6 +14,7 @@ import { Filtros } from '../../../features/shared/filtros/filtros.component';
 import { FiltroTexto } from '../../../features/shared/filtros/filtro-texto/filtro-texto.component';
 import { FiltrosBoton } from '../../../features/shared/filtros/filtros-boton/filtros-boton.component';
 import { CabeceraParticipante } from '../../../features/shared/cabecera-participante/cabecera-participante.component';
+import { CompromisoMinimo } from './compromiso-minimo/compromiso-minimo.component';
 
 describe('Participantes', () => {
   let component: Participantes;
@@ -35,7 +36,8 @@ describe('Participantes', () => {
         CabeceraParticipante,
         CabeceraTabla,
         FilaTablaParticipantes,
-        PieTabla
+        PieTabla,
+        CompromisoMinimo
       ]
     })
     .compileComponents();

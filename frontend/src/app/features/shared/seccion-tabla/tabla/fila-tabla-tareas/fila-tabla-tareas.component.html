@@ -18,11 +18,11 @@
 >
         
     <app-cabecera-tarea
-        [nombre]="tarea.nombre"
-        [descripcionCorta]="tarea.descripcionCorta"
-        destino="tabla"
+        [tarea] = "tarea"
+        destino="tabla-tareas"
     >
     </app-cabecera-tarea>
+
 </td>
 
 <!-- Categoría -->
@@ -118,6 +118,7 @@
 
         </div>
 
+
     </div>
 
 </td>
@@ -125,23 +126,45 @@
 <!-- Estado -->
 <td>
 
-    <!-- ESTADO DE LA TAREA -->
-    <div class="flex justify-center">
+    <div class ="flex flex-col gap-2 justify-center items-center">
 
-        <span
-            class="etiqueta"
-            [ngClass]="{
-                'etiqueta-verde': tarea.estado === 'DISPONIBLE' || tarea.estado === 'CONFIRMADA',
-                'etiqueta-gris': tarea.estado === 'COMPLETA' || tarea.estado === 'ESPERA' || tarea.estado === 'FINALIZADA',
-                'etiqueta-roja': tarea.estado === 'INCOMPATIBLE' || tarea.estado === 'CONFLICTO' || tarea.estado === 'CANCELADA'
-            }"
-        >
-            <span>●</span>
+        <!-- ESTADO DE LA TAREA -->
+        <div class="flex justify-center">
+
+            <span
+                class="etiqueta"
+                [ngClass]="{
+                    'etiqueta-verde': tarea.estado === 'DISPONIBLE' || tarea.estado === 'CONFIRMADA',
+                    'etiqueta-gris': tarea.estado === 'COMPLETA' || tarea.estado === 'ESPERA' || tarea.estado === 'FINALIZADA',
+                    'etiqueta-roja': tarea.estado === 'INCOMPATIBLE' || tarea.estado === 'CONFLICTO' || tarea.estado === 'CANCELADA'
+                }"
+            >
+                <span>●</span>
+                
+                {{ tarea.estado }}
+                
+            </span>
             
-            {{ tarea.estado }}
-            
-        </span>
-        
+        </div>
+
+        @if (tarea.responsable == "") {
+
+            <div class="flex justify-center">
+
+                <span
+                    [ngClass]="{
+                        'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+                    }" 
+                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo px-2 py-1 rounded-xl whitespace-nowrap">
+
+                    <strong>Sin responsable</strong>
+
+                </span>
+
+            </div>
+
+        }
+
     </div>
 
 </td>
@@ -200,33 +223,18 @@
 <!-- Acciones -->
 <td>
 
-    <div class="flex flex-row flex-wrap justify-center items-center gap-2">
+    <div class="flex flex-col justify-center items-center gap-2">
 
-        <a 
-            [routerLink]="tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA' ? null : ['/admin/tareas-admin', tarea.id]"
+        <button
+            (click)="gestionarTarea()"
+            [disabled]="tarea.estado === 'FINALIZADA'"
             [ngClass]="{
-                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA',
-                'boton-azul-intenso': tarea.estado !== 'FINALIZADA' && tarea.estado !== 'CANCELADA'
+                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA',
+                'boton-azul-intenso': tarea.estado !== 'FINALIZADA'
             }"
-            class="boton-pequeno-sin-icono font-bold text-sm"
+            class="boton-pequeno-sin-icono font-bold text-sm w-fit"
         >
             Gestionar →
-        </a>
-
-        <button type="button" aria-label="Editar tarea"
-            [ngClass]="{
-                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA',
-                'boton-azul-intenso': tarea.estado !== 'FINALIZADA' && tarea.estado !== 'CANCELADA'
-            }"
-            class="boton-pequeno-sin-icono font-bold text-sm"
-        >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-            
-            </svg>
-            Editar
         </button>
 
     </div>

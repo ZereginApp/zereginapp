@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Tarea } from '../../../../models/tarea.model';
 
 @Component({
   selector: 'app-cabecera-tarea',
@@ -13,17 +14,16 @@ export class CabeceraTarea {
       lugar de con parámetros sueltos.
       Lo introduzco así para una maquetación más dinámica.
   */
-  @Input() nombre!: string;
-  @Input() categoria: "" | "Servicio de bebidas" | "Servicio de comida" | "Compras" | "Juegos y deportes" | "Orden y limpieza" | "Música y espectáculos" | "Infraestructuras y sonido" | "Seguridad" | "Visitas institucionales" | "Asamblea" = "";
-  @Input() destino!: "" | "tabla" | "tarjeta" | "detalle";
-  @Input() descripcionCorta: string=""; 
+  @Input() tarea!: Tarea;  
+  @Input() destino!: "" | "tabla-dashboard" | "tabla-tareas" | "tarjeta" | "detalle";
+
 
   /*----------- LÓGICA PARA OBTENER EL ICONO DE LA TAREA ---------- */
 
   // Obtener el icono correspondiente a cada categoría
-  obtenerIcono(categoria: string): string {
+  obtenerIcono(): string {
 
-    switch (categoria) {
+    switch (this.tarea.categoria) {
 
       case 'Servicio de bebidas':
         return '/icons/bebida.svg';

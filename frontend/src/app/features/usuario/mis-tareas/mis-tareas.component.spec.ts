@@ -18,6 +18,9 @@ import { ListaTareas } from '../../../features/shared/info-tareas/lista-tareas/l
 import { TarjetaTarea } from '../../../features/shared/info-tareas/lista-tareas//tarjeta-tarea/tarjeta-tarea.component';
 import { CabeceraTarea } from '../../../features/shared/info-tareas/cabecera-tarea/cabecera-tarea.component';
 
+import { SeccionResumen } from '../../../features/shared/seccion-resumen/seccion-resumen.component';
+import { TarjetaResumen } from '../../../features/shared/seccion-resumen/tarjeta-resumen/tarjeta-resumen.component';
+
 describe('MisTareas', () => {
   let component: MisTareas;
   let fixture: ComponentFixture<MisTareas>;
@@ -33,7 +36,9 @@ describe('MisTareas', () => {
         CabeceraTarea,
         Filtros,
         FiltroTexto,
-        FiltrosBoton
+        FiltrosBoton,
+        SeccionResumen,
+        TarjetaResumen
       ],
       providers: [
         // Establecer español como idioma predeterminado del test

@@ -20,11 +20,15 @@ describe('FilaTablaParticipantes', () => {
     email: 'naroa.etxebarria@basatiak.eus',
     telefono: '',
     fechaAlta: new Date(2024, 0, 1),
-    avatar: 2,
+
+    // No incluimos avatar para comprobar que es realmente opcional.
+
     cuadrilla: 'Basatiak',
     rolInterno: 'Usuario/a',
     estadoCuenta: 'Invitación pendiente',
-    cuota: 'Al corriente'
+    cuota: 'Al corriente',
+    tareas: 1,
+    numHorasCompromiso: 2
   };
 
   beforeEach(async () => {
@@ -45,7 +49,6 @@ describe('FilaTablaParticipantes', () => {
 
     // Proporcionar los datos que normalmente recibiría del componente padre.
     component.participante = participantePrueba;
-    component.tareas = 1;
     component.destino = 'Tabla';
 
     // Actualizar la vista después de inicializar los @Input().

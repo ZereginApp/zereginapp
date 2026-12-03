@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Participante, calcularAntiguedad } from '../../../../../models/participante.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'tr[appFilaTablaParticipantes]',
@@ -11,7 +12,8 @@ export class FilaTablaParticipantes implements OnInit  {
 
   // DATOS QUE RECIBE DEL COMPONENTE PADRE
   @Input() participante!: Participante;
-  @Input() tareas: number = 0;
+  @Input() compromisoMin!: number;
+  @Input() tipoCompromisoMin!: "horas" | "tareas";
 
   @Input() destino!: "Perfil" | "Ficha" | "Tabla" | "Asignar";
 
@@ -30,6 +32,7 @@ export class FilaTablaParticipantes implements OnInit  {
   mostrarInvitacionModal: boolean = false;
   mostrarEliminarModal: boolean = false;
   /*----------------------------------------------------------------*/
+
 
   /*--------- LÓGICA DEL BOTÓN HACER/QUITAR ADMINISTRADOR --------- */
 
@@ -55,6 +58,21 @@ export class FilaTablaParticipantes implements OnInit  {
     cambiarAdmin(): void {
         this.esAdministrador = !this.esAdministrador;
         this.participante.rolInterno = this.esAdministrador ? "Administrador/a" : "Usuario/a";
+    }
+  /*----------------------------------------------------------------*/
+
+
+  /*----------------- LÓGICA DEL BOTÓN VER FICHA ------------------ */
+
+    constructor(private router: Router) {}
+
+    verFichaParticipante(): void {
+        this.router.navigate(
+            ['/admin/participantes', this.participante.id],
+            {
+                state: { participante: this.participante, compromisoMin: this.compromisoMin, tipoCompromisoMin: this.tipoCompromisoMin }
+            }
+        );
     }
   /*----------------------------------------------------------------*/
 

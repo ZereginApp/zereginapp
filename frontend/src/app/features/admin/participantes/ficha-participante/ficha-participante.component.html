@@ -1,0 +1,294 @@
+<!-- ================================== ficha.component.html =================================== -->
+<!--
+    Este componente muestra los datos de la ficha de un participante. Se accede a él desde la
+    lista de participantes del componente participantes.component.
+    Permite no sólo consultar datos, sino hacer varias gestiones.
+
+    CRITERIOS RESPONSIVE:
+    - Se mantiene la estructura y distribución original en móvil, tablet y escritorio.
+    - Se amplían progresivamente los tamaños de texto, iconos, espacios y elementos en pantallas 2xl.
+    - Se conserva la organización de las tarjetas y de las tareas asignadas.
+    - Se mantienen las rutas, los SVG, los colores y las funcionalidades existentes.             -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ================================================
+         CABECERA Y DATOS PRINCIPALES DEL PARTICIPANTE
+    ================================================ -->
+
+    <div class="flex-1 md:flex flex-row justify-between items-center gap-4 2xl:gap-8">
+
+        <app-cabecera-principal-componente
+            titulo = "Gestión de participantes > Ficha de participante"
+            descripcion = "Consulta los datos de una persona participante"
+        >
+        </app-cabecera-principal-componente>
+
+        <button
+            routerLink="/admin/participantes"
+            class="boton-pequeno-icono boton-azul-suave"
+        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 2xl:w-6 2xl:h-6" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m11 5l-7 7l7 7m-7-7h16" />
+            </svg>
+
+            <strong>Volver a Participantes</strong>
+
+        </button>
+
+    </div>
+
+    <!-- Datos personales y acciones del administrador -->
+    <section class="seccion-componente">
+
+        <app-cabecera-seccion-componente
+            titulo = "DATOS PERSONALES"
+        >
+        </app-cabecera-seccion-componente>
+
+        <!-- Información del participante -->
+
+        <!-- ====================================================== -->
+        <!-- AVATAR Y DATOS PRINCIPALES                             -->
+        <!-- ====================================================== -->
+
+        <app-cabecera-participante
+            [participante]="participante"
+            destino="Ficha"
+        >
+        </app-cabecera-participante>
+
+    </section>
+
+        <!-- Botones de gestión del participante -->
+        <div class="botones-perfil">
+
+            <!-- Abrir modal para restablecer contraseña -->
+            <button
+
+                class="boton-pequeno-icono boton-azul-suave gap-1 px-2"
+            >
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
+                    <path d="M0 0h56v56H0z" fill="none" />
+                    <path fill="currentColor" d="M1.598 28c0 13.055 10.828 23.906 23.906 23.906c7.875 0 14.953-3.984 19.336-10.008c.797-1.03.539-2.32-.422-2.906c-.984-.586-2.086-.281-2.79.656a19.86 19.86 0 0 1-16.124 8.274C14.44 47.945 5.582 39.039 5.582 28c0-11.062 8.86-19.898 19.922-19.898c9.492 0 17.39 6.515 19.406 15.375h-3.375c-1.664 0-2.11 1.148-1.195 2.414l5.25 7.476c.75 1.078 1.875 1.102 2.625 0l5.25-7.453c.937-1.289.492-2.437-1.195-2.437h-3.305c-2.133-10.97-11.93-19.383-23.461-19.383C12.426 4.094 1.598 14.922 1.598 28M19.41 39.297h12.188c1.617 0 2.39-.797 2.39-2.555v-9.375c0-1.547-.586-2.344-1.828-2.531v-2.79c0-4.57-2.765-7.522-6.656-7.522s-6.656 2.953-6.656 7.523v2.812c-1.243.188-1.852.985-1.852 2.508v9.375c0 1.758.774 2.555 2.414 2.555m1.875-17.508c0-2.953 1.688-4.898 4.219-4.898s4.219 1.945 4.219 4.898v3.023h-8.438Z" />
+                </svg>
+
+                <strong>Restablecer contraseña</strong>
+
+            </button>
+
+            <!-- Abrir modal para asignar tarea -->
+            <button
+                type="button"
+
+                class="boton-pequeno-icono boton-azul-intenso gap-1 px-2"
+            >
+
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                
+                </svg>
+
+                <strong>Editar datos</strong>
+
+            </button>
+
+            <!-- Abrir modal para asignar tarea -->
+            <button
+                type="button"
+
+                class="boton-pequeno-icono boton-azul-intenso gap-1 px-2"
+            >
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" d="M12 8v4m0 0v4m0-4h4m-4 0H8" />
+                        <circle cx="12" cy="12" r="10" />
+                    </g>
+                </svg>
+
+                <strong>Asignar tarea</strong>
+
+            </button>
+
+            <!-- Abrir modal para asignar tarea -->
+            <button
+                type="button"
+
+                class="boton-pequeno-icono boton-rojo-intenso gap-1 px-2"
+            >
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+
+                    <path d="M0 0h16v16H0z" fill="none" />
+                    <g fill="currentColor">
+                        <path d="M11 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0m-9 8c0 1 1 1 1 1h5.256A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1 1.544-3.393Q8.844 9.002 8 9c-5 0-6 3-6 4" />
+                        <path d="M12.5 16a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7m-.646-4.854l.646.647l.646-.647a.5.5 0 0 1 .708.708l-.647.646l.647.646a.5.5 0 0 1-.708.708l-.646-.647l-.646.647a.5.5 0 0 1-.708-.708l.647-.646l-.647-.646a.5.5 0 0 1 .708-.708" />
+                    </g>
+                
+                </svg>
+
+                <strong>Dar de baja</strong>
+
+            </button>
+
+        </div>
+    <!-- ====================================================== -->
+    <!-- RESUMEN DEL COMPROMISO                                 -->
+    <!-- ====================================================== -->
+    <app-seccion-resumen
+        titulo = "RESUMEN DEL COMPROMISO"
+    >
+
+        <!-- TARJETA 1 -->
+        <app-tarjeta-resumen
+            titulo="TAREAS"
+            color="azul"
+            [dato1] ="participante.tareas.toString()"
+            coletilla1 = "Confirmadas"
+            dato2 = "1"
+            coletilla2 = "En espera"
+
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                        <circle cx="12" cy="12" r="10" />
+                    </g>
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 2 -->
+        <app-tarjeta-resumen
+            titulo="HORAS DE VOLUNTARIADO"
+            color="naranja"
+            [dato1]="participante.numHorasCompromiso + 'h'"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                    </g>
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 3 -->
+        <app-tarjeta-resumen
+            titulo="CUMPLIMIENTO COMPROMISO"
+            [dato1]="cumplimiento.toString()"
+            coletilla1 = "%"
+            [comentario] = "comentario"
+            [color] = "color"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none">
+                        <path fill="currentColor" d="m12.32 17.17l3.36-.16l1.41-2.85l3.33 5.77l-3.16.04l-1.6 2.7zm-.82 0l-3.35-.16l-1.41-2.85l-3.33 5.77l3.16.04l1.6 2.7zm-.4-9.8c.4-.76.6-1.14.9-1.14s.5.38.9 1.14l.13.27q.14.31.26.4c.1.07.22.1.47.13l.3.05c.84.13 1.26.2 1.36.5c.1.28-.2.59-.81 1.2l-.22.2c-.17.18-.26.27-.3.38c-.03.12-.01.24.02.49l.05.3c.13.84.2 1.26-.05 1.44c-.24.18-.63-.01-1.4-.4l-.26-.14c-.22-.11-.33-.17-.45-.17s-.23.06-.45.17l-.27.14c-.76.39-1.15.58-1.4.4c-.24-.18-.17-.6-.04-1.45l.05-.3c.03-.24.05-.36.02-.48s-.13-.2-.3-.38l-.22-.2c-.6-.61-.9-.92-.8-1.2c.09-.3.5-.37 1.36-.5l.29-.05c.25-.04.37-.06.47-.13s.15-.18.26-.4z" opacity=".2" />
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.94 3.02c.5-.59.74-.88 1-1.04a2 2 0 0 1 2.11 0c.27.16.52.45 1.01 1.04c.2.23.3.35.42.45q.41.35.95.45c.14.03.3.03.6.04a5 5 0 0 1 1.45.15a2 2 0 0 1 1.3 1.65c.05.3-.03.68-.17 1.43c-.06.3-.09.46-.1.6a2 2 0 0 0 .24 1.03c.07.13.16.26.35.5c.45.62.68.93.78 1.22a2 2 0 0 1-.47 2.05c-.22.23-.55.4-1.23.76c-.28.14-.41.21-.53.3a2 2 0 0 0-.66.83c-.06.13-.1.28-.18.58a5 5 0 0 1-.46 1.37a2 2 0 0 1-1.9.92c-.3-.04-.66-.2-1.36-.5c-.28-.12-.42-.19-.56-.22a2 2 0 0 0-1.06 0c-.14.03-.28.1-.56.22c-.7.3-1.05.46-1.36.5a2 2 0 0 1-1.9-.92a5 5 0 0 1-.46-1.37c-.08-.3-.12-.45-.18-.58a2 2 0 0 0-.66-.83a4 4 0 0 0-.53-.3a5 5 0 0 1-1.23-.76a2 2 0 0 1-.47-2.05c.1-.3.33-.6.78-1.21c.19-.25.28-.38.35-.5A2 2 0 0 0 5.5 7.8c-.01-.15-.04-.3-.1-.6a5 5 0 0 1-.18-1.44a2 2 0 0 1 1.3-1.66c.3-.1.68-.12 1.44-.15c.31 0 .47-.01.61-.04a2 2 0 0 0 .95-.45c.11-.1.22-.22.42-.45" />
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.1 7.37c.4-.76.6-1.14.9-1.14s.5.38.9 1.14l.13.27q.14.31.26.4c.1.07.22.1.47.13l.3.05c.84.13 1.26.2 1.36.5c.1.28-.2.59-.81 1.2l-.22.2c-.17.18-.26.27-.3.38c-.03.12-.01.24.02.49l.05.3c.13.84.2 1.26-.05 1.44c-.24.18-.63-.01-1.4-.4l-.26-.14c-.22-.11-.33-.17-.45-.17s-.23.06-.45.17l-.27.14c-.76.39-1.15.58-1.4.4c-.24-.18-.17-.6-.04-1.45l.05-.3c.03-.24.05-.36.02-.48s-.13-.2-.3-.38l-.22-.2c-.6-.61-.9-.92-.8-1.2c.09-.3.5-.37 1.36-.5l.29-.05c.25-.04.37-.06.47-.13s.15-.18.26-.4zM12.27 17l2.47 4.28c.44.75.66 1.13.96 1.1c.31 0 .48-.4.83-1.2l.3-.7c.14-.32.21-.49.36-.57s.32-.06.67-.02l.75.09c.86.1 1.3.14 1.46-.11c.17-.26-.04-.64-.48-1.39l-2.47-4.28M11.73 17l-2.47 4.28c-.44.75-.65 1.13-.96 1.1c-.3 0-.48-.4-.83-1.2l-.3-.7c-.14-.32-.21-.49-.35-.57c-.15-.08-.32-.06-.68-.02l-.75.09c-.86.1-1.3.14-1.46-.11c-.17-.26.05-.64.48-1.39l2.47-4.28" />
+                    </g>
+                
+                </svg>
+            
+            </div>
+
+        </app-tarjeta-resumen>
+
+        <!-- TARJETA 4 -->
+        <app-tarjeta-resumen
+            titulo="PAGO DE CUOTA"
+            color="verde"
+            [dato1] ="estadoCuadrilla"
+        >
+
+            <!-- ICONO -->
+            <div tarjeta-icono>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c0-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+                    <path d="M16 12.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0m-3.5-2a.5.5 0 0 0-.5.5v1.5a.5.5 0 0 0 1 0V11a.5.5 0 0 0-.5-.5m0 4a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1"/>
+                </svg>
+            </div>
+
+        </app-tarjeta-resumen>
+
+    </app-seccion-resumen>
+
+    <!--
+        LÓGICA ANGULAR:
+        He metido yo una lista de tareas fija a mano en el typescript, pero en realidad esta lista debería descargarla de la BBDD,
+        calcular si la persona participante está asignada o en espera en esas tareas y, si es así, mostrarlas. 
+    -->
+
+    <!-- ================================================== -->
+    <!-- LISTA DE TAREAS ASIGNADAS                          -->
+    <!-- ================================================== -->
+
+    <app-lista-tareas
+        titulo = "TAREAS ASIGNADAS EN LA BLANCA 2026"
+        contador = "2 confirmadas" 
+        descripcion = "Estas son las tareas asignadas a Ane en estas fiestas:"     
+    >
+
+        @for (tarea of tareasParticipante; track tarea.id) {
+
+            @if (tarea.estado == "CONFIRMADA" || tarea.estado == "FINALIZADA") {
+
+                <app-tarjeta-tarea
+                    [tarea]="tarea"
+                >
+                </app-tarjeta-tarea>
+            }
+                
+        }
+
+    </app-lista-tareas>
+
+    <!-- ================================================
+         TAREAS EN LISTA DE ESPERA
+    ================================================ -->
+
+    <app-lista-tareas
+        titulo = "EN LISTA DE ESPERA"
+        contador = "1 turno en espera" 
+        descripcion = "La asignación se hará automáticamente por orden si se produce baja"     
+    >
+
+        @for (tarea of tareasParticipante; track tarea.id) {
+
+            @if (tarea.estado == "ESPERA") {
+
+                <app-tarjeta-tarea
+                    [tarea]="tarea"
+                >
+                </app-tarjeta-tarea>
+            }
+            
+        }
+
+    </app-lista-tareas>
+
+</div>

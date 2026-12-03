@@ -3,6 +3,7 @@ export interface Tarea {
     id: string;
     nombre: string;
     descripcionCorta: string;
+    descripcionLarga:string;
     categoria: "" | "Servicio de bebidas" | "Servicio de comida" | "Compras" | "Juegos y deportes" | "Orden y limpieza" | "Música y espectáculos" | "Infraestructuras y sonido" | "Seguridad" | "Visitas institucionales" | "Asamblea";
     imagen: number; /* Es el número correspondiente a la imagen que haya elegido el administrador al crear la tarea, del banco de imágenes de public/events */
 
@@ -12,7 +13,10 @@ export interface Tarea {
 
     ubicacion: string;
 
+    plazasMinimas: number;
     plazasMaximas: number;
+
+    instrucciones:string;
 
     /* Esto  habrá que cambiarlo. Los estados de las tareas deberían ser "ACTIVA", "CANCELADA" y "BORRADOR". El resto son variantes de una tarea ACTIVA, que 
        se calculan en función de varios factores. Por ejemplo:
@@ -29,6 +33,8 @@ export interface Tarea {
     */
 
     estado: "DISPONIBLE" | "COMPLETA" | "CONFIRMADA" | "ESPERA" | "INCOMPATIBLE" | "CONFLICTO" | "CANCELADA" | "FINALIZADA" | "BORRADOR";
+
+    responsable:string; /* Es el ID del responsable de la tarea, que habrá que calcularlo en función de los datos de la BBDD */
 
     antiguedad_min: number;
     requisito_categoria: "Blusa" | "Neska" | "Blusa/Neska";

@@ -10,19 +10,22 @@ describe('CabeceraParticipante', () => {
 
   // Participante de prueba para proporcionar los datos que necesita el componente.
   const participantePrueba: Participante = {
-    id: 'BST-P-0001',
-    nombre: 'Ane',
-    apellidos: 'García López',
-    categoria: 'Blusa',
-    email: 'ane@example.com',
-    fechaAlta: new Date(2020, 0, 15),
+    id: 'BST-P-0007',
+    nombre: 'Naroa',
+    apellidos: 'Etxebarria Agirre',
+    categoria: 'Neska',
+    email: 'naroa.etxebarria@basatiak.eus',
+    telefono: '',
+    fechaAlta: new Date(2024, 0, 1),
 
     // No incluimos avatar para comprobar que es realmente opcional.
 
     cuadrilla: 'Basatiak',
     rolInterno: 'Usuario/a',
-    estadoCuenta: 'Cuenta activa',
-    cuota: 'Al corriente'
+    estadoCuenta: 'Invitación pendiente',
+    cuota: 'Al corriente',
+    tareas: 1,
+    numHorasCompromiso: 2
   };
 
   beforeEach(async () => {

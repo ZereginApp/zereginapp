@@ -1,0 +1,1074 @@
+<!-- =============================== detalle-tarea.component.html =============================== -->
+<!-- Este componente es accesible tanto desde el modo usuario como desde el modo administrador.
+     Mostrará todos los detalles de una tarea seleccionada y también contenido personalizado en
+     función del modo:
+        - Si se accede desde el modo usuario:
+            * Mostrará información de si el usuario logueado cumple los requisitos para poder
+              anotarse.
+            * Permitirá anotarse a una tarea o, si está completa, a la lista de espera                                          
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            -->
+<!-- =========================================================================================== -->
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <div class="flex flex-col-reverse md:flex-row justify-between items-start">
+
+        <app-cabecera-principal-componente
+            titulo = "Tareas > Detalle de la tarea"
+            descripcion = "Muestra información de la tarea seleccionada y permite gestionar las personas asignadas o cancelarla/reactivarla"
+        >
+        </app-cabecera-principal-componente>
+
+        <button
+            (click)="volverAtras()"
+            class="boton-pequeno-icono boton-azul-suave w-fit"
+        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m11 5l-7 7l7 7m-7-7h16" />
+            </svg>
+
+            <strong>Volver</strong>
+
+        </button>
+
+    </div>
+
+    <!-- ================================================
+         INFORMACIÓN COMÚN PARA USUARIOS Y ADMINISTRADORES
+    ================================================ -->
+    <section class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "DATOS DE LA TAREA"
+        >
+        </app-cabecera-seccion-componente>
+
+        <div class="datos-detalle-tarea">
+
+            <div class="datos-principales-acciones">
+
+                <app-cabecera-tarea
+                    [tarea]="tarea"
+                    destino="detalle"
+                ></app-cabecera-tarea>
+
+                <!-- Persona responsable de calle -->
+                <ng-container *ngFor="let participante of participantes">
+
+                    <!-- Comprobamos qué participante coincide con el ID del responsable de la tarea -->
+                    <div *ngIf="participante.id === tarea.responsable"
+                        class="aviso-sin-borde aviso-azul"
+                    >
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-base bg-azul-fuerte p-1 rounded-full text-fondo-secundario" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="currentColor" fill-rule="evenodd" d="M5.25 7.5q-.001 2.175 1.537 3.713t3.713 1.539t3.713-1.539T15.75 7.5q.001-2.175-1.537-3.713T10.5 2.248T6.787 3.787Q5.249 5.325 5.25 7.5m13.686 7.209l.166.335q.175.355.565.412l.368.053q.816.118 1.071.901q.254.783-.335 1.357l-.27.261q-.281.274-.214.663l.063.368q.138.811-.526 1.294q-.665.484-1.393.102l-.332-.174q-.349-.184-.698 0l-.331.174q-.729.382-1.394-.102q-.664-.483-.526-1.293l.063-.369q.067-.389-.216-.664l-.266-.259q-.591-.575-.337-1.358q.255-.783 1.069-.901l.372-.053q.388-.057.562-.411l.167-.336q.366-.736 1.186-.736t1.186.735zm-5.699 1.003q.056-.019.108-.046q.165-.356.404-.624q.006-.109-.02-.216q-.025-.107-.08-.202t-.135-.17q-.08-.076-.179-.125Q12.677 14 10.5 14q-3.549 0-5.809 1.787Q2.25 17.717 2.25 21q0 .074.014.146q.015.073.043.141t.069.13q.041.061.094.113q.052.053.113.094t.13.069t.141.043t.146.014t.146-.014q.073-.015.141-.043t.13-.069t.113-.094q.053-.052.094-.113t.069-.13t.043-.141T3.75 21q0-5.5 6.75-5.5q1.823 0 2.165.171q.133.067.282.077q.149.011.29-.036m4.506-.003q-.523 1.061-1.696 1.231l-.013.002l.011.011q.847.826.646 1.992l-.003.016l.015-.008q1.047-.55 2.094 0l.015.008l-.003-.016q-.201-1.166.648-1.993l.009-.01l-.015-.002q-1.171-.17-1.693-1.23l-.008-.016z" />
+                        </svg>
+
+                        <strong>Responsable de calle</strong>
+
+                        <p>
+                            {{ participante.nombre }} {{ participante.apellidos }}
+
+                            <!-- El teléfono solo se muestra si el participante tiene uno informado -->
+                            <ng-container *ngIf="participante.telefono">
+                                ● {{ participante.telefono }}
+                            </ng-container>
+                        </p>
+
+                    </div>
+
+                </ng-container>
+
+                <div class="botones-perfil md:justify-start">
+
+                    <!-- Botón de editar tarea -->
+                    <button 
+                        *ngIf="modo === 'admin'"
+                        (click)="mostrarCancelarReactivarModal = true" 
+                        class="boton-pequeno-icono boton-azul-intenso py-2 px-3"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                <path d="m16.475 5.408l2.117 2.117m-.756-3.982L12.109 9.27a2.1 2.1 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621" />
+                                <path d="M19 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
+                            </g>
+
+                        </svg>
+
+                        <strong>Editar tarea</strong>
+
+                    </button>
+
+                    @if (tarea.estado == "CANCELADA") {
+
+                        <!-- Botón de reactivar tarea. Si la tarea está activa, debe cambiarse por un botón de cancelar tarea. Llamará al mismo modal, que deberá tener lógica y contenido distinto. -->
+                        <button 
+                            *ngIf="modo === 'admin'"
+                            (click)="mostrarCancelarReactivarModal = true" 
+                            class="boton-pequeno-icono boton-gris-intenso py-2 px-3"
+                        >
+
+                            <strong>
+                                X Reactivar tarea
+                            </strong>
+
+                        </button>
+
+                    } @else {
+
+                        <!-- Botón de cancelar tarea. Si la tarea está cancelada, debe cambiarse por un botón de reactivar tarea. Llamará al mismo modal, que deberá tener lógica y contenido distinto. -->
+                        <button 
+                            *ngIf="modo === 'admin'"
+                            (click)="mostrarCancelarReactivarModal = true" 
+                            class="boton-pequeno-icono boton-gris-intenso py-2 px-3"
+                        >
+
+                            <strong>
+                                X Cancelar tarea
+                            </strong>
+
+                        </button>
+
+                    }
+
+                    @if (tarea.plazasOcupadas == 0) {
+
+                        <!-- Botón de eliminar tarea. Solo será visible en tareas sin personas inscritas. La borrará de la BBDD -->
+                        <button 
+                            *ngIf="modo === 'admin'"
+                            (click)="mostrarCancelarReactivarModal = true" 
+                            class="boton-pequeno-icono boton-rojo-intenso py-2 px-3"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16">
+
+                                <path d="M0 0h16v16H0z" fill="none" />
+                                <g fill="currentColor">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                                </g>
+
+                            </svg>
+
+                            <strong>Eliminar tarea</strong>
+
+                        </button>  
+
+                    }
+        
+                </div>
+            
+            </div>
+
+            <img [src]="'/events/' + tarea.imagen + '.jpg'" class="imagen-tarea" alt="Imagen de la tarea">
+
+        </div>
+
+    </section>
+
+    <section class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "DETALLES Y OCUPACIÓN"
+        >
+        </app-cabecera-seccion-componente>
+    
+        <div class="seccion-resumen-detalle-tarea">
+
+            <!-- Fecha y horario -->                  
+            <div class="tarjeta-resumen-detalle-tarea py-2 shrink-0">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">  
+                        
+                        <strong>FECHA Y HORARIO</strong>
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+                                        
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none">
+                            
+                                <circle cx="18.29" cy="18.27" r="3.98" fill="currentColor" opacity=".2" />
+                                <path fill="currentColor" d="m3 7.66l.01-.36a4 4 0 0 1 3.84-3.84h10.28a4 4 0 0 1 3.85 4.2v.09a1 1 0 0 1-.96.96H3.96a1 1 0 0 1-.95-.96z" opacity=".2" />
+                                <circle cx="18.29" cy="18.27" r="3.98" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.21 16.91v.96c0 .27 0 .4.06.5c.06.12.17.2.39.34l.66.44m1.68-7.3v-.41c-.01-3.76-.02-5.64-1.19-6.81S16.76 3.46 13 3.46h-2c-3.76 0-5.65 0-6.82 1.17S3 7.7 3 11.46v1.97c0 3.77 0 5.66 1.17 6.83s3.06 1.17 6.83 1.17h.68m-4-19.67v3.4m8.68-3.4v3.4m4.2 3.54H3.83" />
+                                        
+                            </g>
+                            
+                        </svg>
+
+                    </div>   
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-pequeno text-gris-fuerte">
+
+                        <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
+
+                        <!-- Fecha -->
+                        <strong>
+                            {{ (tarea.fecha | date:'EEEE':'':'es') | titlecase }},
+                            {{ tarea.fecha | date:'d':'':'es' }} de
+                            {{ (tarea.fecha | date:'MMMM':'':'es') | titlecase }}
+                        </strong>
+
+                        <!-- Horario -->
+                        <div class="aviso-sin-borde py-0 mb:py-1 px-0">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-sin-fondo icono-muy-pequeno" viewBox="0 0 24 24">
+                                
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                                </g>
+
+                            </svg>
+
+                            <p>{{ tarea.horaInicio }} - {{ tarea.horaFin }}</p>
+
+                        </div>
+
+                    </div>
+
+                </div>  
+
+            </div>
+            
+            <!-- Ubicación -->
+            <div class="tarjeta-resumen-detalle-tarea py-2 shrink-0">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">
+
+                        <strong>PUNTO DE ENCUENTRO</strong>    
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                <circle cx="12" cy="10" r="3" />
+                                <path d="M12 2a8 8 0 0 0-8 8c0 1.892.402 3.13 1.5 4.5L12 22l6.5-7.5c1.098-1.37 1.5-2.608 1.5-4.5a8 8 0 0 0-8-8" />
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-pequeno text-gris-fuerte">
+
+                        <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
+
+                        <strong>{{tarea.ubicacion}}</strong>
+
+                        <p>Acudir 15 mins. antes</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Ocupación -->
+            <div class="tarjeta-resumen-detalle-tarea py-2 shrink-0">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">
+
+                        <strong>OCUPACIÓN ACTUAL</strong>   
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 xl:w-9 xl:h-9 shrink-0 bg-indigo-100 p-1 rounded-xl text-blue-600" viewBox="0 0 24 24">
+
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="none" stroke="currentColor" stroke-linecap="square" stroke-miterlimit="3.5" stroke-width="1.5" d="M7.75 7.25a4.25 4.25 0 1 0 8.5 0a4.25 4.25 0 1 0-8.5 0ZM3.5 21.5c0-4.161 3.595-6.645 8.204-6.747M16.5 14.5l-.5 7m4-7l-.5 7m-5-4.75h7m-7 2.5h7" />
+                        
+                        </svg>
+
+                        <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
+
+                    </div>    
+
+                    <div class="ocupacion">
+
+                        <div 
+                            class="informacion-ocupacion texto-responsivo-pequeno 2xl:text-base"
+                            [ngClass]="{
+                                'text-rojo-oscuro': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                                'text-amarillo-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                                'text-azul-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                                'text-verde-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                                'text-gris-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+                            }"
+                        >
+
+                            <!--LÓGICA ANGULAR: Extrae de la base de datos la cantidad de personas anotadas y el máximo de personas-->
+                            <strong>{{tarea.plazasOcupadas}}/{{tarea.plazasMaximas}} plazas ocupadas</strong>
+
+                            <!--LÓGICA ANGULAR: Calcula las plazas libres haciendo una resta entre el máximo y las personas anotadas
+                                Si la tarea está completa, en lugar del mensaje con las plazas libres mostrará un mensaje que diga "Lista de espera"
+                                Propuesta: Cambiará el color del texto:
+                                    * Menos de 1/4 personas anotadas: text-red-600
+                                    * Entre 1/4 y 1/2 personas anotadas: text-yellow-800
+                                    * Entre 1/2 y 3/4 personas anotadas: text-blue-600
+                                    * Entre 3/4 y <100% personas anotadas: text-green-600
+                                    * 100% personas anotadas (Lista de espera: text-stone-600)
+                            -->
+                            <strong 
+                                [ngClass]="{
+                                    'bg-rojo-claro': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                                    'bg-amarillo-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                                    'bg-azul-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                                    'bg-verde-claro': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                                    'bg-gris-claro': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+                                }" 
+                            >
+                                @if (tarea.plazasMaximas - tarea.plazasOcupadas > 0) {
+                                    
+                                    ¡{{tarea.plazasMaximas - tarea.plazasOcupadas}} libres!}
+
+                                @else {
+
+                                    Lista de espera
+
+                                }   
+                                
+                            </strong>
+
+                        </div>
+
+                        <!-- Barra de ocupación -->
+                        <div class="barra-fondo-ocupacion">
+                            <!--LÓGICA ANGULAR: Calcula y muestra el porcentaje de ocupación dividiendo el número de personas anotadas con el número total de plazas
+                                El w de este div no será fijo, sino que se adaptará en función del porcentaje de ocupación    
+                                Propuesta: Cambiará el color del background:
+                                        * Menos de 1/4 personas anotadas: text-red-600
+                                        * Entre 1/4 y 1/2 personas anotadas: text-yellow-800
+                                        * Entre 1/2 y 3/4 personas anotadas: text-blue-600
+                                        * Entre 3/4 y <100% personas anotadas: text-green-600
+                                        * 100% personas anotadas (Lista de espera: text-stone-600)
+                            -->
+                            <div 
+                                class="barra-ocupacion" 
+                                [ngClass]="{
+                                    'bg-rojo-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas < 1/4,
+                                    'bg-amarillo-suave-hover': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1/2,
+                                    'bg-azul-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 1/2 && tarea.plazasOcupadas/tarea.plazasMaximas < 3/4,
+                                    'bg-verde-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas >= 3/4 && tarea.plazasOcupadas/tarea.plazasMaximas < 1,
+                                    'bg-gris-fuerte': tarea.plazasOcupadas/tarea.plazasMaximas == 1,
+                                }"
+                                [style.width.%]="tarea.plazasMaximas > 0 ? tarea.plazasOcupadas / tarea.plazasMaximas * 100 : 0"
+                            >
+                            </div>
+                            
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Sección de instrucciones-->
+
+    <section class="datos-detalle-tarea texto-responsivo-pequeno">
+
+        <div class="contenedor-mensajes-sin-borde aviso-azul-claro shadow-xl w-full md:w-1/2 p-2">
+
+            <div class="aviso-sin-borde gap-2 p-0">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-base icono-azul-sin-fondo p-1" viewBox="0 0 24 24">
+
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="none" stroke="currentColor" stroke-linecap="square" stroke-miterlimit="3.5" stroke-width="1.5">
+                        <path d="M4 4.5h16v17H4Zm4-2v4m4-4v4m4-4v4" />
+                        <path d="m6.75 11.25l1 1l2-2m2.25 1h5M6.75 15h3v3h-3ZM12 16.5h5" />
+                    </g>
+
+                </svg>
+                <strong>Descripción de la tarea</strong>
+            </div>
+            <p class="ps-10 pe-4 leading-relaxed whitespace-pre-line">
+                {{tarea.descripcionLarga}}
+            </p>
+
+        </div>
+
+        <div class="contenedor-mensajes-sin-borde aviso-amarillo-claro shadow-xl w-full md:w-1/2 p-2">
+
+            <div class="aviso-sin-borde gap-2 p-0">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-base icono-naranja-sin-fondo p-1" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z" fill="none" />
+                    <g fill="currentColor">
+                        <path d="M7.001 11a1 1 0 1 1 2 0a1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.553.553 0 0 1-1.1 0z" />
+                        <path d="m10.273 2.513l-.921-.944l.715-.698l.622.637l.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89l.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622l.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01l-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637l-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89l-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622l-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01l.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944l-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318l-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92l-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016l.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944l1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318l.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92l.016-1.32a1.89 1.89 0 0 0-1.912-1.911z" />
+                    </g>
+                </svg>
+
+                <strong>Instrucciones y recordatorios del turno</strong>
+            </div>
+            <p class="ps-10 pe-4 leading-relaxed whitespace-pre-line">
+                {{tarea.instrucciones}}
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Sección de requisitos -->
+    <section class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "REQUISITOS DE PARTICIPACIÓN"
+        >
+        </app-cabecera-seccion-componente>
+    
+        <div class="seccion-resumen-detalle-tarea">
+
+            <!-- Perfil solicitado -->                  
+            <div class="tarjeta-resumen-detalle-tarea py-2">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">  
+                        
+                        <strong>PERFIL SOLICITADO</strong>
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                <path d="M12.215 21H6q-.172 0-.343-.017t-.34-.05t-.333-.084t-.323-.115q-.159-.066-.311-.147t-.294-.177q-.143-.095-.276-.204q-.133-.11-.255-.231q-.121-.122-.231-.255q-.109-.133-.204-.276q-.096-.142-.177-.294t-.147-.311t-.115-.323t-.084-.333q-.033-.169-.05-.34T2.5 17.5V8q0-.172.017-.343t.05-.34t.084-.333t.115-.323q.066-.159.147-.311t.177-.294q.095-.143.204-.276q.11-.133.231-.255q.122-.121.255-.231q.133-.109.276-.204q.142-.096.294-.177t.311-.147q.158-.065.323-.115t.333-.084t.34-.05Q5.828 4.5 6 4.5h9.5q.172 0 .343.017t.34.05q.168.034.333.084t.323.115t.311.147t.294.177q.143.095.276.204q.133.11.255.231q.121.122.231.255q.109.133.204.276q.096.142.177.294t.147.311q.065.158.115.323t.084.333q.033.169.05.34T19 8v1.942M7 2.5v4m7.5-4v4m-12 3H19m-2.25 8h3a1.75 1.75 0 0 1 1.75 1.75v1A1.75 1.75 0 0 1 19.75 22h-3A1.75 1.75 0 0 1 15 20.25v-1a1.75 1.75 0 0 1 1.75-1.75" />
+                                <path d="M16.75 17.5v-2.75a2 2 0 0 1 4 0v.5" />
+                            </g>
+                        
+                        </svg>
+
+                    </div>   
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-grande text-gris-fuerte">
+
+                        <strong>{{ tarea.requisito_categoria}}</strong>
+
+                    </div>
+
+                </div>
+                
+            </div>
+
+            <!-- Antigüedad mínima -->                  
+            <div class="tarjeta-resumen-detalle-tarea py-2">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">  
+                        
+                        <strong>ANTIGÜEDAD MÍNIMA</strong>
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                <path d="M12.215 21H6q-.172 0-.343-.017t-.34-.05t-.333-.084t-.323-.115q-.159-.066-.311-.147t-.294-.177q-.143-.095-.276-.204q-.133-.11-.255-.231q-.121-.122-.231-.255q-.109-.133-.204-.276q-.096-.142-.177-.294t-.147-.311t-.115-.323t-.084-.333q-.033-.169-.05-.34T2.5 17.5V8q0-.172.017-.343t.05-.34t.084-.333t.115-.323q.066-.159.147-.311t.177-.294q.095-.143.204-.276q.11-.133.231-.255q.122-.121.255-.231q.133-.109.276-.204q.142-.096.294-.177t.311-.147q.158-.065.323-.115t.333-.084t.34-.05Q5.828 4.5 6 4.5h9.5q.172 0 .343.017t.34.05q.168.034.333.084t.323.115t.311.147t.294.177q.143.095.276.204q.133.11.255.231q.121.122.231.255q.109.133.204.276q.096.142.177.294t.147.311q.065.158.115.323t.084.333q.033.169.05.34T19 8v1.942M7 2.5v4m7.5-4v4m-12 3H19m-2.25 8h3a1.75 1.75 0 0 1 1.75 1.75v1A1.75 1.75 0 0 1 19.75 22h-3A1.75 1.75 0 0 1 15 20.25v-1a1.75 1.75 0 0 1 1.75-1.75" />
+                                <path d="M16.75 17.5v-2.75a2 2 0 0 1 4 0v.5" />
+                            </g>
+                        
+                        </svg>
+
+                    </div>   
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-grande text-gris-fuerte">
+
+                        <strong>{{ tarea.antiguedad_min}} horas</strong>
+
+                    </div>
+
+                </div>
+                
+            </div>
+
+            <div *ngIf="modo === 'admin'" class="contenedor-mensajes-sin-borde aviso-naranja texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3">
+
+                <div class="aviso-sin-borde text-naranja-fuerte p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+                    </svg>
+
+                    <strong >¡Importante!</strong>
+
+                </div>
+
+                <p class=" leading-relaxed">Al asignar a alguien, comprueba que cumpla requisitos</p>
+
+            </div>
+
+            <div *ngIf="modo === 'usuario'" class="contenedor-mensajes-sin-borde aviso-verde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3">
+
+                <div class="aviso-sin-borde text-verde-fuerte p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+                    </svg>
+
+                    <strong >¡Perfil verificado!</strong>
+
+                </div>
+
+                <p class="leading-relaxed">Cumples los requisitos para participar en esta tarea</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PLAZOS DE INSCRIPCIÓN Y CANCELACIÓN -->
+    <section class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "PLAZOS"
+        >
+        </app-cabecera-seccion-componente>
+    
+        <div class="seccion-resumen-detalle-tarea">
+
+            <!-- Fecha tope de inscripción -->                  
+            <div class="tarjeta-resumen-detalle-tarea py-2">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">  
+                        
+                        <strong>FECHA TOPE INSCRIPCIÓN</strong>
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                <path d="M12.215 21H6q-.172 0-.343-.017t-.34-.05t-.333-.084t-.323-.115q-.159-.066-.311-.147t-.294-.177q-.143-.095-.276-.204q-.133-.11-.255-.231q-.121-.122-.231-.255q-.109-.133-.204-.276q-.096-.142-.177-.294t-.147-.311t-.115-.323t-.084-.333q-.033-.169-.05-.34T2.5 17.5V8q0-.172.017-.343t.05-.34t.084-.333t.115-.323q.066-.159.147-.311t.177-.294q.095-.143.204-.276q.11-.133.231-.255q.122-.121.255-.231q.133-.109.276-.204q.142-.096.294-.177t.311-.147q.158-.065.323-.115t.333-.084t.34-.05Q5.828 4.5 6 4.5h9.5q.172 0 .343.017t.34.05q.168.034.333.084t.323.115t.311.147t.294.177q.143.095.276.204q.133.11.255.231q.121.122.231.255q.109.133.204.276q.096.142.177.294t.147.311q.065.158.115.323t.084.333q.033.169.05.34T19 8v1.942M7 2.5v4m7.5-4v4m-12 3H19m-2.25 8h3a1.75 1.75 0 0 1 1.75 1.75v1A1.75 1.75 0 0 1 19.75 22h-3A1.75 1.75 0 0 1 15 20.25v-1a1.75 1.75 0 0 1 1.75-1.75" />
+                                <path d="M16.75 17.5v-2.75a2 2 0 0 1 4 0v.5" />
+                            </g>
+                        
+                        </svg>
+
+                    </div>   
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-pequeno text-gris-fuerte">
+
+                        <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
+
+                        <!-- Fecha -->
+                        <strong>
+                            {{ (tarea.plazoInscripcion | date:'EEEE':'':'es') | titlecase }},
+                            {{ tarea.plazoInscripcion | date:'d':'':'es' }} de
+                            {{ (tarea.plazoInscripcion | date:'MMMM':'':'es') | titlecase }}
+                        </strong>
+
+                        <!-- Hora -->
+                        <div class="aviso-sin-borde py-0 mb:py-1 px-0">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-sin-fondo icono-muy-pequeno" viewBox="0 0 24 24">
+                                
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                                </g>
+
+                            </svg>
+
+                            <p>{{ tarea.plazoInscripcion | date:'HH:mm':'':'es' }}</p>
+
+                        </div>
+
+                    </div>
+
+                </div>  
+                
+            </div>
+
+            <!-- Fecha tope de desinscripión -->                  
+            <div class="tarjeta-resumen-detalle-tarea py-2">
+
+                <div class="datos-tarjeta-detalle-tarea">
+
+                    <div class="titulo-tarjeta-resumen-detalle self-stretch">  
+                        
+                        <strong>FECHA TOPE DESINSCRIPCIÓN</strong>
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo icono-base" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                <path d="M12.215 21H6q-.172 0-.343-.017t-.34-.05t-.333-.084t-.323-.115q-.159-.066-.311-.147t-.294-.177q-.143-.095-.276-.204q-.133-.11-.255-.231q-.121-.122-.231-.255q-.109-.133-.204-.276q-.096-.142-.177-.294t-.147-.311t-.115-.323t-.084-.333q-.033-.169-.05-.34T2.5 17.5V8q0-.172.017-.343t.05-.34t.084-.333t.115-.323q.066-.159.147-.311t.177-.294q.095-.143.204-.276q.11-.133.231-.255q.122-.121.255-.231q.133-.109.276-.204q.142-.096.294-.177t.311-.147q.158-.065.323-.115t.333-.084t.34-.05Q5.828 4.5 6 4.5h9.5q.172 0 .343.017t.34.05q.168.034.333.084t.323.115t.311.147t.294.177q.143.095.276.204q.133.11.255.231q.121.122.231.255q.109.133.204.276q.096.142.177.294t.147.311q.065.158.115.323t.084.333q.033.169.05.34T19 8v1.942M7 2.5v4m7.5-4v4m-12 3H19m-2.25 8h3a1.75 1.75 0 0 1 1.75 1.75v1A1.75 1.75 0 0 1 19.75 22h-3A1.75 1.75 0 0 1 15 20.25v-1a1.75 1.75 0 0 1 1.75-1.75" />
+                                <path d="M16.75 17.5v-2.75a2 2 0 0 1 4 0v.5" />
+                            </g>
+                        
+                        </svg>
+
+                    </div>   
+
+                    <div class="datos-tarjeta-detalle-tarea texto-responsivo-pequeno text-gris-fuerte">
+
+                        <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
+
+                        <!-- Fecha -->
+                        <strong>
+                            {{ (tarea.plazoDesinscripcion | date:'EEEE':'':'es') | titlecase }},
+                            {{ tarea.plazoDesinscripcion | date:'d':'':'es' }} de
+                            {{ (tarea.plazoDesinscripcion | date:'MMMM':'':'es') | titlecase }}
+                        </strong>
+
+                        <!-- Hora -->
+                        <div class="aviso-sin-borde py-0 mb:py-1 px-0">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-sin-fondo icono-muy-pequeno" viewBox="0 0 24 24">
+                                
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                                </g>
+
+                            </svg>
+
+                            <p>{{ tarea.plazoDesinscripcion | date:'HH:mm':'':'es' }}</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                
+            </div>
+
+            <!-- MODO USUARIO: TAREA CONFIRMADA -->
+            <div *ngIf="modo === 'usuario' && tarea.estado === 'CONFIRMADA'"
+                [ngClass]="calendarioService.fechaActual < tarea.plazoDesinscripcion ? 'aviso-verde' : 'aviso-rojo'"
+                class="contenedor-mensajes-sin-borde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3 shrink-0">
+
+                <div [ngClass]="calendarioService.fechaActual < tarea.plazoDesinscripcion ? 'text-verde-fuerte' : 'text-rojo-fuerte'"
+                    class="aviso-sin-borde p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+
+                    </svg>
+
+                    <strong>Opciones de desinscripción:</strong>
+
+                </div>
+
+                <p *ngIf="calendarioService.fechaActual < tarea.plazoDesinscripcion" class="leading-relaxed">
+                    Aún estás en plazo para desinscribirte.
+                </p>
+
+                <p *ngIf="calendarioService.fechaActual >= tarea.plazoDesinscripcion" class="leading-relaxed">
+                    Ha expirado el plazo para desinscribirte. En caso de no poder asistir, consulta con el administrador.
+                </p>
+
+            </div>
+
+            <!-- MODO USUARIO: TAREA DISPONIBLE -->
+            <div *ngIf="modo === 'usuario' && tarea.estado === 'DISPONIBLE'"
+                [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'aviso-verde' : 'aviso-rojo'"
+                class="contenedor-mensajes-sin-borde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3 shrink-0">
+
+                <div [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'text-verde-fuerte' : 'text-rojo-fuerte'"
+                    class="aviso-sin-borde p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+
+                    </svg>
+
+                    <strong>Opciones de inscripción:</strong>
+
+                </div>
+
+                <p *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion" class="leading-relaxed">
+                    Aún estás en plazo para inscribirte.
+                </p>
+
+                <p *ngIf="calendarioService.fechaActual >= tarea.plazoInscripcion" class="leading-relaxed">
+                    Ha expirado el plazo para inscribirte. En caso de querer hacerlo, consulta con el administrador.
+                </p>
+
+            </div>
+
+            <!-- MODO USUARIO: TAREA COMPLETA -->
+            <div *ngIf="modo === 'usuario' && tarea.estado === 'COMPLETA'"
+                [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'aviso-verde' : 'aviso-rojo'"
+                class="contenedor-mensajes-sin-borde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3 shrink-0">
+
+                <div [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'text-verde-fuerte' : 'text-rojo-fuerte'"
+                    class="aviso-sin-borde p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+
+                    </svg>
+
+                    <strong>¡Importante!</strong>
+
+                </div>
+
+                <p *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion" class="leading-relaxed">
+                    Aún estás en plazo para anotarte a la lista de espera.
+                </p>
+
+                <p *ngIf="calendarioService.fechaActual >= tarea.plazoInscripcion" class="leading-relaxed">
+                    Ha expirado el plazo para anotarte a la lista de espera. En caso de querer hacerlo, consulta con el administrador.
+                </p>
+
+            </div>
+
+            <!-- MODO USUARIO: TAREA COMPLETA -->
+            <div *ngIf="modo === 'usuario' && tarea.estado === 'ESPERA'"
+                class="contenedor-mensajes-sin-borde aviso-verde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3 shrink-0">
+
+                <div class="aviso-sin-borde text-verde-fuerte p-0">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+
+                    </svg>
+
+                    <strong>Opciones de desinscripción</strong>
+
+                </div>
+
+                <p class="leading-relaxed">Puedes salir de la lista de espera cuando quieras.</p>
+
+            </div>
+
+            <!-- MODO ADMIN: TAREA DISPONIBLE O COMPLETA -->
+            <div *ngIf="modo === 'admin' && (tarea.estado === 'DISPONIBLE' || tarea.estado === 'COMPLETA')"
+                [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'aviso-verde' : 'aviso-rojo'"
+                class="contenedor-mensajes-sin-borde texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3 shrink-0">
+
+                <div [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'text-verde-fuerte' : 'text-rojo-fuerte'"
+                    class="aviso-sin-borde p-0"
+                >
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+                   
+                    </svg>
+                   
+                    <strong>¡Importante!</strong>
+                
+                </div>
+
+                <p *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion && tarea.estado === 'DISPONIBLE'" class="leading-relaxed">
+                    Aún se permiten inscripciones.
+                </p>
+
+                <p *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion && tarea.estado === 'COMPLETA'" class="leading-relaxed">
+                    Aún se permiten candidatos a la lista de espera.
+                </p>
+
+                <p *ngIf="calendarioService.fechaActual >= tarea.plazoInscripcion" class="leading-relaxed">
+                    Ha expirado el plazo de inscripciones. Cualquier nueva inscripción deberá revisarse por un miembro de la junta.
+                </p>
+            </div>
+
+
+            <!-- MODO ADMIN: TAREA CANCELADA -->
+            <div *ngIf="modo === 'admin' && (tarea.estado === 'CANCELADA'|| tarea.estado === 'FINALIZADA' || tarea.estado === 'BORRADOR')"
+                class="contenedor-mensajes-sin-borde aviso-rojo texto-responsivo-pequeno shadow-xl w-full md:max-w-1/3 p-3">
+
+                <div class="aviso-sin-borde text-rojo-fuerte p-0">
+                    <strong>¡Importante!</strong>
+                </div>
+
+                <p *ngIf="tarea.estado === 'CANCELADA'" class="leading-relaxed">Tarea cancelada. No se permiten inscripciones.</p>
+                <p *ngIf="tarea.estado === 'FINALIZADA'" class="leading-relaxed">Tarea finalizada. No se permiten inscripciones.</p>
+                <p *ngIf="tarea.estado === 'BORRADOR'" class="leading-relaxed">Tarea en estado Borrador. No se permiten inscripciones hasta su publicación.</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Sección de participantes inscritos y vacantes-->
+    <section *ngIf="tarea.estado != 'CANCELADA' && tarea.estado !== 'FINALIZADA' && tarea.estado != 'BORRADOR'" class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "PARTICIPANTES INSCRITOS"
+            descripcion="Estos son los miembros de Basatiak anotados en esta tarea y con plaza confirmada"
+        >
+        </app-cabecera-seccion-componente>
+
+        <!-- Sección de participantes inscritos -->
+        <article class="contenedor-mensajes-sin-borde aviso-azul p-3 gap-3">
+
+            <!-- ================================================== -->
+            <!-- PARTICIPANTES CON PLAZA CONFIRMADA                  -->
+            <!-- ================================================== -->
+
+            <!-- Recorremos las inscripciones y comprobamos que corresponden a esta tarea y están confirmadas -->
+            <ng-container *ngFor="let inscripcion of inscripciones; let i = index">
+
+                <ng-container *ngIf="inscripcion[1] === tarea.id && inscripcion[2] === 'CONFIRMADO'">
+
+                    <!-- Buscamos al participante cuyo ID coincide con el de la inscripción -->
+                    <ng-container *ngFor="let participante of participantes">
+
+                        <app-tarjeta-participante
+                            *ngIf="participante.id === inscripcion[0]"
+                            tipo="inscrito"
+                            [modo]="modo"
+                            [participante]="participante"
+                            [antiguedad]="calcularAntiguedad(participante)"
+                            [responsableId]="tarea.responsable"
+                            (designarResponsable)="tarea.responsable = $event"
+                            (desasignar)="mostrarDesvincularModal = true">
+                        </app-tarjeta-participante>
+
+                    </ng-container>
+
+                </ng-container>
+
+            </ng-container>
+
+            <!-- ================================================== -->
+            <!-- PLAZAS VACANTES                                     -->
+            <!-- ================================================== -->
+
+            <!-- Mostramos una tarjeta por cada plaza máxima que todavía no está ocupada -->
+
+            <app-tarjeta-participante
+                *ngFor="let plaza of plazasVacantes; let i = index"
+                tipo="vacante"
+                [modo]="modo"
+                [numeroPlaza]="numeroConfirmados + i + 1"
+                (asignar)="mostrarAsignarPersonaModal = true">
+            </app-tarjeta-participante>
+
+        </article>
+
+    </section>
+
+    <!-- Sección de lista de espera -->
+    <section *ngIf="tarea.estado != 'CANCELADA' && tarea.estado !== 'FINALIZADA' && tarea.estado != 'BORRADOR'" class="seccion-componente" class="seccion-componente">
+ 
+        <app-cabecera-seccion-componente
+            titulo = "LISTA DE ESPERA"
+            descripcion="Estos miembros se han anotado con la lista ya completa y esperan a que se libre alguna plaza"            
+        >
+        </app-cabecera-seccion-componente>
+
+        <!-- Sección de participantes en lista de espera -->
+        <article class="contenedor-mensajes-sin-borde aviso-azul p-3 gap-3">
+
+            <!-- ================================================== -->
+            <!-- COLA DE ESPERA INACTIVA                             -->
+            <!-- ================================================== -->
+
+            <!-- Este mensaje solo aparece cuando no hay inscripciones en espera para esta tarea -->
+            <div
+                *ngIf="numeroEnEspera === 0"
+                class="flex flex-col bg-indigo-50 p-2 rounded-xl shadow-xl w-full"
+            >
+
+                <div class="flex flex-row gap-2 items-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 xl:w-9 xl:h-9 shrink-0 p-1 rounded-xl text-blue-600" viewBox="0 0 24 24">
+
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-linecap="square" stroke-miterlimit="3.5" stroke-width="1.5">
+                            <path d="M4 4.5h16v17H4Zm4-2v4m4-4v4m4-4v4" />
+                            <path d="m6.75 11.25l1 1l2-2m2.25 1h5M6.75 15h3v3h-3ZM12 16.5h5" />
+                        </g>
+
+                    </svg>
+
+                    <strong>Lista de espera inactiva</strong>
+
+                </div>
+
+                <p class="ps-10 pe-4 leading-relaxed">
+                    No hay personas en lista de espera porque la tarea aún dispone de plazas libres.
+                    Si la tarea se completa, las solicitudes pasarán automáticamente a la cola de reserva
+                    por estricto orden de inscripción y preferencia estatutaria.
+                </p>
+
+            </div>
+
+            <!-- ================================================== -->
+            <!-- PARTICIPANTES EN LISTA DE ESPERA                    -->
+            <!-- ================================================== -->
+
+            <!-- Recorremos las inscripciones y comprobamos que corresponden a esta tarea y están en espera -->
+            <ng-container *ngFor="let inscripcion of inscripciones; let i = index">
+
+                <ng-container *ngIf="inscripcion[1] === tarea.id && inscripcion[2] === 'EN ESPERA'">
+
+                    <!-- Buscamos al participante asociado a esa inscripción -->
+                    <ng-container *ngFor="let participante of participantes">
+
+                        <app-tarjeta-participante
+                            *ngIf="participante.id === inscripcion[0]"
+                            tipo="espera"
+                            [modo]="modo"
+                            [participante]="participante"
+                            [antiguedad]="calcularAntiguedad(participante)"
+                            [priorizado]="participantePriorizado === participante.id"
+                            [indiceInscripcion]="i"
+                            (priorizar)="priorizarTurno($event)"
+                            (cancelarReserva)="mostrarDesvincularModal = true">
+                        </app-tarjeta-participante>
+
+                    </ng-container>
+
+                </ng-container>
+
+            </ng-container>
+
+        </article>
+
+    </section>
+
+    <!-- BOTÓN PARA ANOTARSE Y DESANOTARSE DE UNA TAREA O SU LISTA DE ESPERA -->
+ 
+    <button 
+        *ngIf="modo === 'usuario' && tarea.estado === 'DISPONIBLE'" 
+        (click)="mostrarAnotarModal = true"
+        [disabled]="calendarioService.fechaActual >= tarea.plazoInscripcion"
+        [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'boton-azul-intenso' : 'boton-gris-suave-inactivo cursor-not-allowed'"
+        class="boton-base-icono xl:boton-grande-icono w-fit self-center"
+    >
+
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+            <path d="M0 0h24v24H0z" fill="none" />
+            <g fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7m12 0v4m-2-2h4" />
+            </g>
+
+        </svg>
+
+        <strong *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion" >Anotarme en esta tarea</strong>
+        <strong *ngIf="calendarioService.fechaActual >= tarea.plazoInscripcion" >No se permiten inscripciones</strong>
+
+    </button>
+        
+    <button 
+        *ngIf="modo === 'usuario' && tarea.estado === 'CONFIRMADA'" 
+        (click)="mostrarAnotarModal = true"
+        [disabled]="calendarioService.fechaActual >= tarea.plazoDesinscripcion"
+        [ngClass]="calendarioService.fechaActual < tarea.plazoDesinscripcion ? 'boton-rojo-intenso' : 'boton-gris-suave-inactivo cursor-not-allowed'"
+        class="boton-base-icono xl:boton-grande-icono w-fit self-center"
+    >
+
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+            <path d="M0 0h24v24H0z" fill="none" />
+            <g fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7m12 0v4m-2-2h4" />
+            </g>
+
+        </svg>
+
+        <strong *ngIf="calendarioService.fechaActual < tarea.plazoDesinscripcion" >Desanotarme de esta tarea</strong>
+        <strong *ngIf="calendarioService.fechaActual >= tarea.plazoDesinscripcion" >No se permiten desinscripciones</strong>
+
+    </button>
+
+    <button 
+        *ngIf="modo === 'usuario'  && tarea.estado === 'COMPLETA'" 
+        (click)="mostrarAnotarModal = true"
+        [disabled]="calendarioService.fechaActual >= tarea.plazoInscripcion"
+        [ngClass]="calendarioService.fechaActual < tarea.plazoInscripcion ? 'boton-azul-intenso' : 'boton-gris-suave-inactivo cursor-not-allowed'"
+        class="boton-base-icono xl:boton-grande-icono w-fit self-center"
+    >
+
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+            <path d="M0 0h24v24H0z" fill="none" />
+            <g fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7m12 0v4m-2-2h4" />
+            </g>
+
+        </svg>
+
+        <strong *ngIf="calendarioService.fechaActual < tarea.plazoInscripcion" >Anotarme en lista de espera</strong>
+        <strong *ngIf="calendarioService.fechaActual >= tarea.plazoInscripcion" >No se permiten inscripciones</strong>
+
+    </button>
+
+    <button 
+        *ngIf="modo === 'usuario'  && tarea.estado === 'ESPERA'" 
+        (click)="mostrarAnotarModal = true"
+        class="boton-base-icono xl:boton-grande-icono boton-rojo-intenso w-fit self-center"
+    >
+
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+
+            <path d="M0 0h24v24H0z" fill="none" />
+            <g fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7m12 0v4m-2-2h4" />
+            </g>
+
+        </svg>
+
+        <strong >Desanotarme de lista de espera</strong>
+
+    </button>
+
+</div>
