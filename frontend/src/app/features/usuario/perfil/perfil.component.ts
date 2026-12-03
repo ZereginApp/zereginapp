@@ -15,23 +15,17 @@ export class Perfil {
         id: 'BST-P-0001',
         nombre: 'Ane',
         apellidos: 'García Mendizabal',
-
         categoria: 'Neska',
-
         email: 'ane.garcia@basatiak.eus',
         telefono: '652233654',
-
         fechaAlta: new Date(2022, 4, 14),
-
         avatar: 2,
-
         cuadrilla: 'Basatiak',
-
         rolInterno: 'Usuario/a',
-
         estadoCuenta: 'Cuenta activa',
-
-        cuota: 'Al corriente'
+        cuota: 'Al corriente',
+        tareas: 2,
+        numHorasCompromiso: 6
 
     };
 

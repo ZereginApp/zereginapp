@@ -12,10 +12,11 @@
 <!-- =========================================================================================== -->
 
 <div 
-    class="cabecera-participante flex-row"
-        [ngClass]="{
-            'my-0 justify-start': destino === 'Tabla' || destino === 'Asignar'
-        }"
+    class="cabecera-participante"
+    [ngClass]="{
+        'my-0 justify-start flex-row': destino === 'Tabla' || destino === 'Asignar',
+        'flex-col md:flex-row': destino === 'Ficha' || destino === 'Perfil'
+    }"
 >
 
     <!--
@@ -93,14 +94,14 @@
             <!-- ID (Solo se muestra en el perfil y la ficha) -->
             @if (destino == 'Perfil' || destino == 'Ficha'){
                 
-                <span class="etiqueta etiqueta-gris">ID: #{{participante.id}}</span>
+                <span class="etiqueta etiqueta-gris texto-responsivo-muy-pequeno md:texto-responsivo-pequeno">ID: #{{participante.id}}</span>
             
             }
         
         </div>
 
         <!-- Categoría, antigüedad y estado de la cuenta -->
-        <div class="categoria-antiguedad-estado-participante">
+        <div class="categoria-antiguedad-estado-participante texto-responsivo-muy-pequeno md:texto-responsivo-pequeno">
             
             <!-- Categoría (Sólo se muestra en la ficha) -->
             @if (participante.categoria != "" && destino == 'Ficha' ){

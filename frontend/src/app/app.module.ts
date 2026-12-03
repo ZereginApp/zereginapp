@@ -41,7 +41,12 @@ import { TareasAdmin } from './features/admin/tareas-admin/tareas-admin.componen
   //Sub-componentes de TareasAdmin
   import { CanalAvisos } from './features/admin/tareas-admin/canal-avisos/canal-avisos.component'
 
-  import { Participantes } from './features/admin/participantes/participantes.component';
+import { Participantes } from './features/admin/participantes/participantes.component';
+
+  //Sub-componentes de Participantes
+  import { FichaParticipante } from './features/admin/participantes/ficha-participante/ficha-participante.component';
+  import { CompromisoMinimo } from './features/admin/participantes/compromiso-minimo/compromiso-minimo.component';
+
 import { Estadisticas } from './features/admin/estadisticas/estadisticas.component';
 
   //Sub-componentes de Estadísticas
@@ -68,6 +73,11 @@ import { CabeceraPrincipalComponente } from './features/shared/cabecera-principa
 import { Calendario } from './features/shared/calendario/calendario.component';
 import { CabeceraTarea } from './features/shared/info-tareas/cabecera-tarea/cabecera-tarea.component';
 import { CabeceraParticipante } from './features/shared/cabecera-participante/cabecera-participante.component';
+import { DetalleTarea } from './features/shared/info-tareas/detalle-tarea/detalle-tarea.component';
+
+//Sub-componentes de DetalleTarea  
+  import { TarjetaParticipante } from './features/shared/info-tareas/detalle-tarea/tarjeta-participante/tarjeta-participante.component';
+
 import { ListaTareas } from './features/shared/info-tareas/lista-tareas/lista-tareas.component';
 
   //Sub-componentes de ListaTareas
@@ -96,6 +106,8 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
 
   //Sub-componentes de SeccionResumen
   import { TarjetaResumen } from './features/shared/seccion-resumen/tarjeta-resumen/tarjeta-resumen.component';
+
+
 
 @NgModule({
   declarations: [
@@ -144,7 +156,11 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
     NotificacionPush,
     TarjetaAsignarMiembro,
     SeccionParticipacion,
-    CanalAvisos
+    CanalAvisos,
+    DetalleTarea,
+    FichaParticipante,
+    CompromisoMinimo,
+    TarjetaParticipante
   ],
   imports: [
     BrowserModule,

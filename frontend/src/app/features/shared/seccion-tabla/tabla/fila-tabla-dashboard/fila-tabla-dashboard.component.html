@@ -18,11 +18,11 @@
 >
 
     <app-cabecera-tarea
-        [nombre]="tarea.nombre"
-        [categoria]="tarea.categoria"
-        destino="tabla"
+        [tarea] = "tarea"
+        destino="tabla-dashboard"
     >
     </app-cabecera-tarea>
+
 </td>
 
 <!-- Horario -->
@@ -118,22 +118,45 @@
 
 <!-- Estado -->
 <td class="xl:w-[12%]">
-    <!-- ESTADO DE LA TAREA -->
-    <div class="flex justify-center">
 
-        <span
-            class="etiqueta"
-            [ngClass]="{
-                'etiqueta-verde': tarea.estado === 'DISPONIBLE' || tarea.estado === 'CONFIRMADA',
-                'etiqueta-gris': tarea.estado === 'COMPLETA' || tarea.estado === 'ESPERA' || tarea.estado === 'FINALIZADA',
-                'etiqueta-roja': tarea.estado === 'INCOMPATIBLE' || tarea.estado === 'CONFLICTO' || tarea.estado === 'CANCELADA'
-            }"
-        >
-            <span>●</span>
+    <div class ="flex flex-col gap-2 justify-center items-center">
 
-            {{ tarea.estado }}
+        <!-- ESTADO DE LA TAREA -->
+        <div class="flex justify-center">
 
-        </span>
+            <span
+                class="etiqueta"
+                [ngClass]="{
+                    'etiqueta-verde': tarea.estado === 'DISPONIBLE' || tarea.estado === 'CONFIRMADA',
+                    'etiqueta-gris': tarea.estado === 'COMPLETA' || tarea.estado === 'ESPERA' || tarea.estado === 'FINALIZADA',
+                    'etiqueta-roja': tarea.estado === 'INCOMPATIBLE' || tarea.estado === 'CONFLICTO' || tarea.estado === 'CANCELADA'
+                }"
+            >
+                <span>●</span>
+
+                {{ tarea.estado }}
+
+            </span>
+
+        </div>
+
+        @if (tarea.responsable == "") {
+
+            <div class="flex justify-center">
+
+                <span
+                    [ngClass]="{
+                        'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
+                    }" 
+                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo px-2 py-1 rounded-xl whitespace-nowrap">
+
+                    <strong>Sin responsable</strong>
+
+                </span>
+
+            </div>
+
+        }
 
     </div>
 
@@ -148,7 +171,7 @@
             [ngClass]="{
                 'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
             }" 
-            class="inline-flex flex-col bg-indigo-100 px-3 py-2 rounded-xl text-stone-600 whitespace-nowrap">
+            class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-azul-claro text-gris-fuerte px-3 py-2 rounded-xl whitespace-nowrap">
 
             <strong>Antigüedad</strong>
 
@@ -162,16 +185,21 @@
 
 <!-- Acción -->
 <td class="xl:w-[10%] whitespace-nowrap">
-    <div class="flex flex-wrap justify-center">
-        <a 
-            [routerLink]="tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA' ? null : ['/admin/tareas-admin', tarea.id]"
+
+    <div class="flex flex-col justify-center">
+
+        <button
+            (click)="gestionarTarea()"
+            [disabled]="tarea.estado === 'FINALIZADA'"
             [ngClass]="{
-                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA' || tarea.estado === 'CANCELADA',
-                'boton-azul-intenso': tarea.estado !== 'FINALIZADA' && tarea.estado !== 'CANCELADA'
+                'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA',
+                'boton-azul-intenso': tarea.estado !== 'FINALIZADA'
             }"
             class="boton-pequeno-sin-icono font-bold text-sm w-fit"
         >
             Gestionar →
-        </a>
+        </button>
+
     </div>
+
 </td>

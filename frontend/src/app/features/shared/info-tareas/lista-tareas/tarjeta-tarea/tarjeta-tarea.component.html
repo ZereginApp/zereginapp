@@ -67,8 +67,7 @@
 
         <!-- Nombre, icono y categoría -->
         <app-cabecera-tarea
-            [nombre]="tarea.nombre"
-            [categoria]="tarea.categoria"
+            [tarea] = "tarea"
             destino="tarjeta"
         >
         
@@ -92,7 +91,7 @@
                     
                     </svg>
 
-                    <div class="contenedor-mensajes-sin-borde">
+                    <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
 
                         <strong>NO CUMPLES REQUISITOS</strong>
                         
@@ -118,7 +117,7 @@
                     
                     </svg>
 
-                    <div class="contenedor-mensajes-sin-borde">
+                    <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
 
                         <strong>CONFLICTO HORARIO</strong>
 
@@ -141,7 +140,7 @@
 
                     </svg>
 
-                    <div class="contenedor-mensajes-sin-borde">
+                    <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
  
                         <strong>CANCELADA</strong>
 
@@ -166,7 +165,7 @@
                         
                         </svg>
 
-                        <div class="contenedor-mensajes-sin-borde">
+                        <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
 
                             <strong>COMPLETA</strong>
 
@@ -183,7 +182,7 @@
         }
 
         <!-- Información de horario y ubicación -->
-        <div class="contenedor-mensajes-sin-borde bg-azul-claro/80">
+        <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno bg-azul-claro/80">
 
             <!-- Fecha - En Inicio y Tareas no será necesario y puede estar en hidden porque ya consultamos por fecha -->
             <div class="aviso-sin-borde py-3 pb-1">
@@ -203,8 +202,10 @@
                 </svg>
 
                 <!--LÓGICA ANGULAR: Extrae la fecha y la muestra-->
-                <strong class="text-gris-oscuro texto-responsivo-base">
-                    {{ tarea.fecha | date:'EEEE, d \'de\' MMMM':'':'es' | titlecase}}
+                <strong>
+                    {{ (tarea.fecha | date:'EEEE':'':'es') | titlecase }},
+                    {{ tarea.fecha | date:'d':'':'es' }} de
+                    {{ (tarea.fecha | date:'MMMM':'':'es') | titlecase }}
                 </strong>
 
             </div>
@@ -333,6 +334,7 @@
                         [style.width.%]="tarea.plazasMaximas > 0 ? tarea.plazasOcupadas / tarea.plazasMaximas * 100 : 0"
                     >
                     </div>
+
                 </div>
 
             </div>
@@ -350,7 +352,7 @@
 
             @if (modo == 'usuario'){
                 
-                @if (tarea.plazoInscripcion > fechaActual && (tarea.estado == 'DISPONIBLE'|| tarea.estado == 'CONFIRMADA' || tarea.estado == 'COMPLETA' || tarea.estado == 'ESPERA')) {
+                @if (tarea.estado == 'DISPONIBLE'|| tarea.estado == 'CONFIRMADA' || (tarea.estado === 'COMPLETA' && tarea.listaEsperaPosible) || tarea.estado == 'ESPERA') {
 
                     <button
                         (click)="verDetalle()"

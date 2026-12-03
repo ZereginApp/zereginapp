@@ -137,6 +137,7 @@
                     'CATEGORÍA',
                     'ANTIGÜEDAD',
                     'TAREAS ASIGNADAS',
+                    'CUMPLIMIENTO COMPROMISO',
                     'ESTADO DE CUENTA',
                     'ACCIONES'
                 ]"
@@ -150,7 +151,8 @@
                     <tr
                         appFilaTablaParticipantes
                         [participante]="participante"
-                        [tareas]="participante.tareas"
+                        [compromisoMin]="5"
+                        tipoCompromisoMin="horas"
                     ></tr>
 
                 }
@@ -176,5 +178,11 @@
         </app-tabla>
 
     </app-seccion-tabla>
+
+    <app-compromiso-minimo
+        [compromisoMinimo]="5"
+        tipoCompromiso="horas"
+    >
+    </app-compromiso-minimo>
 
 </div>

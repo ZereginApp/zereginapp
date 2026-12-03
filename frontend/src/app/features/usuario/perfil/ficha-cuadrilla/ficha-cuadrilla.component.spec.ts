@@ -23,7 +23,9 @@ describe('FichaCuadrilla', () => {
     cuadrilla: 'Basatiak',
     rolInterno: 'Usuario/a',
     estadoCuenta: 'Invitación pendiente',
-    cuota: 'Al corriente'
+    cuota: 'Al corriente',
+    tareas: 1,
+    numHorasCompromiso: 2
   };
 
   beforeEach(async () => {

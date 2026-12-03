@@ -36,7 +36,7 @@ export class CalendarioService {
   // Si no, se mantiene seleccionado el 4 de agosto.
   fechaSeleccionada: Date = this.esFechaDelCalendario(this.fechaActual)
     ? this.fechaActual
-    : new Date(2026, 7, 4);
+    : new Date(2026,7,4);
 
   // Comprobar si una fecha pertenece a los días mostrados
   esFechaDelCalendario(fecha: Date): boolean {
