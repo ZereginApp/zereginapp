@@ -14,7 +14,8 @@ erDiagram
     USUARIOS |o--o{ TAREAS : "es responsable de (0..1:N)"
     USUARIOS |o--o{ INSCRIPCIONES : "crea como admin (0..1:N)"
     USUARIOS ||--o{ HISTORIAL_ACCIONES : "ejecuta como admin (1:N)"
-    USUARIOS |o--o{ HISTORIAL_ACCIONES : "es afectado (0..1:N)"
+    HISTORIAL_ACCIONES ||--o{ HISTORIAL_ACCION_USUARIO : "afecta a (N:M via pivote)"
+    USUARIOS ||--o{ HISTORIAL_ACCION_USUARIO : "es afectado (N:M via pivote)"
     TAREAS |o--o{ HISTORIAL_ACCIONES : "tarea origen (0..1:N)"
     TAREAS |o--o{ HISTORIAL_ACCIONES : "tarea destino (0..1:N)"
 
@@ -59,6 +60,7 @@ erDiagram
         boolean admite_lista_espera
         datetime created_at
         datetime updated_at
+        datetime deleted_at "NULL = activa; con fecha = borrada (soft delete)"
     }
     CATEGORIA_TAREA {
         bigint tarea_id PK, FK
@@ -72,18 +74,21 @@ erDiagram
         string origen "usuario | admin"
         bigint creada_por_id FK "NULL"
         datetime en_espera_desde "NULL; posicion calculada"
-        datetime cancelada_at "NULL"
+        datetime cancelada_at "obligatoria si estado = cancelada; NULL en otro caso"
         datetime created_at
         datetime updated_at
     }
     HISTORIAL_ACCIONES {
         bigint id PK
         bigint admin_id FK
-        bigint usuario_afectado_id FK "NULL si no afecta a un usuario"
-        bigint tarea_id FK "NULL"
-        bigint tarea_destino_id FK "NULL, solo mover"
-        string tipo_accion "anadir | mover | baja | ..."
+        bigint tarea_id FK "NULL; RESTRICT al borrar"
+        bigint tarea_destino_id FK "NULL, solo mover; RESTRICT al borrar"
+        string tipo_accion "anadir | mover | baja | cancelar_tarea | baja_miembro"
         text motivo "NOT NULL"
         datetime created_at "sin updated_at: inmutable"
+    }
+    HISTORIAL_ACCION_USUARIO {
+        bigint historial_accion_id PK, FK
+        bigint usuario_id PK, FK
     }
 ```
