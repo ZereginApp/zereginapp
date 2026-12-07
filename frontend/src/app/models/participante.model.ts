@@ -31,6 +31,12 @@ export interface Participante {
 
     cuota: "Al corriente" | "Pendiente pago";
 
+
+    /* Estos dos parámetros deben ser actualizados según las tareas asignadas y las horas de duración de cada tarea */
+    tareas: number;
+    
+    numHorasCompromiso: number;
+
 }
 
 

@@ -12,7 +12,7 @@ export class PieTabla {
     // INPUTS: INFORMACIÓN Y CONFIGURACIÓN
     // ======================================================
 
-    @Input() tipoElemento: string = '';
+    @Input() tipoElemento!: "tarea" | "participante";
 
     @Input() numeroElementos: number = 0;
 

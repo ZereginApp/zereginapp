@@ -27,30 +27,42 @@
 <!-- Nombre, icono y categoría -->
 <div class="cabecera-tarea" [ngClass]="'destino-' + destino">
 
-    @if (categoria != ""){
+    @if (tarea.categoria != "" && destino != "tabla-tareas"){
+
         <div class="contenedor-icono">
+
             <!-- LÓGICA ANGULAR: El icono lo selecciona en función de la categoría de la tarea -->
-            <img [src]="obtenerIcono(categoria)" alt="Icono de la tarea">
+            <img [src]="obtenerIcono()" alt="Icono de la tarea">
+
         </div>
+
     }
+
     <div class="contenedor-texto">
 
+        @if(destino=="detalle"){
+
+            <p class="etiqueta etiqueta-gris titulo-responsivo-muy-pequeno">ID: #{{tarea.id}}</p>
+
+        }
+
         <!-- LÓGICA ANGULAR: El nombre lo extrae de la BBDD -->
-        <h3 class="nombre-tarea">{{ nombre }}</h3>
+        <h3 class="nombre-tarea">{{ tarea.nombre }}</h3>
 
-    @if (categoria != ""){
+        @if (tarea.categoria != "" && destino != "tabla-tareas"){
 
-        <!-- LÓGICA ANGULAR: La categoría la extrae de la BBDD -->
-        <span class="categoria-tarea">{{ categoria }}</span>
+            <!-- LÓGICA ANGULAR: La categoría la extrae de la BBDD -->
+            <span class="categoria-tarea">{{ tarea.categoria }}</span>
 
-    }
+        }
 
-    @if (descripcionCorta != ""){
+        @if (tarea.descripcionCorta != "" && destino == "tabla-tareas"){
 
-        <!-- LÓGICA ANGULAR: La descripción corta la extrae de la BBDD -->
-        <span class="categoria-tarea">{{ descripcionCorta }}</span>
+            <!-- LÓGICA ANGULAR: La descripción corta la extrae de la BBDD -->
+            <span class="categoria-tarea">{{ tarea.descripcionCorta }}</span>
 
-    }
+        }
+        
     </div>
 
 </div>
