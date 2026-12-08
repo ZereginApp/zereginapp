@@ -6,7 +6,10 @@ import { Component, Input } from '@angular/core';
     templateUrl: './tarjeta-resumen.component.html',
     styleUrl: './tarjeta-resumen.component.css',
 })
+
 export class TarjetaResumen {
+
+  /*------------ DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ------------*/
 
     @Input() titulo!: string;
     @Input() color!: "" | "azul" | "rojo" | "verde" | "naranja" | "gris" ;
@@ -20,4 +23,6 @@ export class TarjetaResumen {
     @Input() etiqueta2:string="";
     @Input() comentario:string="";
 
+  /*-------------------------------------------------------------------*/
+  
 }

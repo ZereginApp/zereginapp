@@ -1,0 +1,484 @@
+
+<!-- ========================== mover-tarea-modal.component.html ========================== -->
+
+<!-- Este componente muestra una ventana modal que permite mover a una persona participante
+     de una tarea a otra.
+
+     Se mostrarán los datos del participante, la tarea de origen y una lista de tareas
+     disponibles a las que podrá trasladarse.
+
+     El administrador podrá seleccionar una tarea de destino y confirmar el movimiento,
+     indicando siempre el motivo de la operación.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información del participante y las tareas organizada en tarjetas.
+     - Reutilización de TarjetaAsignarTarea para mostrar las tareas de destino.
+     - Se permite mover al participante aunque no cumpla los requisitos de la tarea.         -->     
+<!-- ======================================================================================= -->
+
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<div class="fondo-modal">
+
+    <div class="tarjeta-modal">
+
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
+                
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+                <path d="M5 6v12" />
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    Mover participante a otra tarea
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    Selecciona una nueva tarea para trasladar el compromiso de esta persona participante
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================
+             DATOS DEL PARTICIPANTE
+        ================================================ -->
+
+        <section class="bloque-datos-modal">
+
+            <app-cabecera-seccion-componente
+                titulo="DATOS DE LA PERSONA PARTICIPANTE"
+                class="text-gris-oscuro"
+            >
+            </app-cabecera-seccion-componente>
+
+            <app-cabecera-participante
+                [participante]="participante"
+                destino="ModalAsignar"
+            >
+            </app-cabecera-participante>
+
+        </section>
+
+
+        <!-- ================================================
+             INFORMACIÓN DE LA TAREA DE ORIGEN
+        ================================================ -->
+
+        <section class="contenedor-mensajes-sin-borde aviso-rojo-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <div class="etiqueta text-rojo-fuerte">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 1024 1024" >
+                    
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 0 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
+                
+                </svg>
+
+                <span>
+                    TAREA DE LA QUE SE VA A DESVINCULAR
+                </span>
+
+            </div>
+
+            <span class="text-gris-fuerte">
+                El participante dejará de estar vinculado a esta tarea para poder incorporarse a la nueva seleccionada.
+            </span>
+
+
+            <!-- Tarjeta informativa de la tarea de origen.
+                 No utilizamos TarjetaAsignarTarea porque esta tarea no debe poder seleccionarse. -->
+
+            <article class="tarjeta-asignar-tarea">
+
+                <div class="tarjeta-asignar-tarea-distribucion">
+
+                    <!-- Información principal -->
+
+                    <div class="tarjeta-asignar-tarea-distribucion">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-destacado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
+                            
+                            <rect x="4" y="3" width="16" height="18" rx="2" />
+                            <path d="M9 3V2h6v1M8 9h8M8 13h8M8 17h5" />
+                        
+                        </svg>
+
+                        <div class="datos-turno-compactos">
+
+                            <strong class="nombre-tarea-asignable">
+                                {{ tareaOrigen.nombre }}
+                            </strong>
+
+                            <span class="etiqueta-turno-disponible">
+                                {{ plazasDisponibles(tareaOrigen) }} plazas disponibles
+                            </span>
+
+                            <div class="columna-datos-no-reducible">
+
+                                <!-- Fecha -->
+
+                                <div class="fila-datos-entre-extremos">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                            <rect width="20" height="18" x="2" y="4" rx="4" />
+                                            <path d="M8 2v4m8-4v4M2 10h20" />
+                                        </g>
+                                    
+                                    </svg>
+
+                                    <p class="text-stone-700 whitespace-nowrap">
+                                        {{ tareaOrigen.fecha | date:'dd/MM/yyyy' }}
+                                    </p>
+
+                                </div>
+
+                                <!-- Horario -->
+
+                                <div class="fila-datos-entre-extremos">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                                        </g>
+                                    
+                                    </svg>
+
+                                    <p class="text-stone-700 whitespace-nowrap">
+                                        {{ tareaOrigen.horaInicio }} - {{ tareaOrigen.horaFin }}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Requisitos y ocupación -->
+
+                    <div class="datos-ocupacion-turno">
+
+                        <div class="bloque-datos-compacto">
+
+                            <strong>Requisitos:</strong>
+
+                            <!-- Categoría -->
+
+                            <div class="fila-ocupacion-turno">
+
+                                <span>
+                                    ● {{ tareaOrigen.requisito_categoria }}
+                                </span>
+
+                                @if (cumpleCategoria(tareaOrigen)) {
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                                            <circle cx="12" cy="12" r="10" />
+                                        </g>
+                                    
+                                    </svg>
+
+                                } @else {
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 9l6 6m0-6l-6 6" />
+                                        </g>
+                                    
+                                    </svg>
+
+                                }
+
+                            </div>
+
+                            <!-- Antigüedad -->
+
+                            <div class="fila-ocupacion-turno">
+
+                                <span>
+                                    ● Antigüedad min: {{ tareaOrigen.antiguedad_min }} años
+                                </span>
+
+                                @if (cumpleAntiguedad(tareaOrigen)) {
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-width="2">
+                                            
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                                            <circle cx="12" cy="12" r="10" />
+                                        
+                                        </g>
+                                    
+                                    </svg>
+
+                                } @else {
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24" >
+                                        
+                                        <path d="M0 0h24v24H0z" fill="none" />
+                                        
+                                        <g fill="none" stroke="currentColor" stroke-width="2">
+                                            
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 9l6 6m0-6l-6 6" />
+                                        
+                                        </g>
+                                    
+                                    </svg>
+
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <!-- Ocupación -->
+
+                        <div class="bloque-datos-compacto">
+
+                            <strong>Ocupación:</strong>
+
+                            <div class="columna-datos-compacta">
+
+                                <div class="fila-extremos-compacta">
+
+                                    <span>
+                                        {{ tareaOrigen.plazasOcupadas }}/{{ tareaOrigen.plazasMaximas }}
+                                    </span>
+
+                                    <strong>
+                                        {{ porcentajeOcupacion(tareaOrigen) }}%
+                                    </strong>
+
+                                </div>
+
+                                <div class="pista-ocupacion-turno">
+
+                                    <div
+                                        class="avance-ocupacion-turno"
+                                        [style.width.%]="porcentajeOcupacion(tareaOrigen)"
+                                    >
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- ================================================
+             CALENDARIO DE FIESTAS
+        ================================================ -->
+
+        <app-calendario></app-calendario>
+
+        <!-- ================================================
+             LISTA DE TAREAS DISPONIBLES PARA EL MOVIMIENTO
+        ================================================ -->
+
+        <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <div class="etiqueta text-azul-fuerte">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 1024 1024" >
+                    
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 0 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
+                
+                </svg>
+
+                <span>TAREAS DISPONIBLES PARA EL MOVIMIENTO</span>
+
+            </div>
+
+            <span class="text-gris-fuerte">
+                Selecciona una de las tareas disponibles para trasladar al participante.
+            </span>
+
+
+            <!-- Información sobre las opciones disponibles -->
+
+            <div class="fila-datos-extremos">
+
+                <span class="etiqueta etiqueta-gris">
+                    {{ tareasDestino.length }} opciones
+                </span>
+
+                <span class="etiqueta etiqueta-verde">
+                    ● Plazas libres verificadas
+                </span>
+
+            </div>
+
+            <!-- ================================================
+                 TARJETAS DE TAREAS DE DESTINO
+            ================================================ -->
+
+            @if (tareasDestino.length > 0) {
+
+                <!--
+                    Recorremos las tareas disponibles.
+
+                    TarjetaAsignarTarea se encarga de:
+                    - Mostrar la información de la tarea.
+                    - Comprobar los requisitos del participante.
+                    - Mostrar la ocupación.
+                    - Gestionar el botón de selección azul/verde.
+                    - Mostrar el aviso cuando no se cumplen los requisitos.
+
+                    El modal recibe el evento de selección y conserva el control
+                    sobre la tarea seleccionada y el motivo del movimiento.
+                -->
+
+                @for (tarea of tareasDestino; track tarea.id) {
+
+                    <app-tarjeta-asignar-tarea
+                        [tarea]="tarea"
+                        [participante]="participante"
+                        [seleccionada]="tareaSeleccionada?.id === tarea.id"
+                        [bloqueada]="tareaMovida"
+                        (seleccionarTarea)="seleccionarTarea($event)"
+                    >
+                    </app-tarjeta-asignar-tarea>
+
+                }
+
+            } @else {
+
+                <p class="mensaje-lista-vacia">
+                    No hay otras tareas disponibles a las que se pueda mover a este participante.
+                </p>
+
+            }
+
+        </section>
+
+        <!-- ================================================
+             MOTIVO DEL MOVIMIENTO
+        ================================================ -->
+
+        @if (tareaSeleccionada) {
+
+            <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+                <div class="etiqueta text-azul-fuerte">
+
+                    <span>MOTIVO DEL MOVIMIENTO</span>
+
+                </div>
+
+                <span class="text-gris-fuerte">
+                    Indica el motivo por el que se traslada al participante de una tarea a otra.
+                    Este campo es obligatorio aunque cumpla todos los requisitos.
+                </span>
+
+                <!-- Motivo obligatorio -->
+                <textarea
+                    [(ngModel)]="motivoMovimiento"
+                    rows="3"
+                    [disabled]="tareaMovida"
+                    placeholder="Introduce el motivo por el que mueves al participante a esta tarea..."
+                    class="campo-motivo-accion"
+                ></textarea>
+
+                <!-- ================================================
+                     CONFIRMAR MOVIMIENTO
+                ================================================ -->
+
+                <div class="celda-contenido-centrado">
+
+                    <button
+                        type="button"
+                        (click)="moverTarea()"
+                        [disabled]="tareaMovida || !motivoMovimiento.trim()"
+                        [ngClass]="tareaMovida
+                            ? 'boton-accion-modal-completada'
+                            : !motivoMovimiento.trim()
+                                ? 'boton-accion-modal-bloqueada'
+                                : 'boton-accion-modal-disponible'"
+                        class="boton-accion-modal"
+                    >
+
+                        @if (tareaMovida) {
+
+                            Participante movido correctamente
+
+                        } @else {
+
+                            Confirmar movimiento
+
+                        }
+
+                    </button>
+
+                </div>
+
+            </section>
+
+        }
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================ -->
+
+        <button
+            type="button"
+            (click)="cerrarMoverTarea.emit()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal"        
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>

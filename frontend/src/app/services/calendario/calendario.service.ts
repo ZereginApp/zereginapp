@@ -20,6 +20,7 @@ export class CalendarioService {
      Va a pensar que hoy es el 5 de Agosto de 2026, y con eso podemos comprobar que identifique bien
      las tareas finalizadas (Las del día 4), o el propio día 5 de agosto como HOY en el calendario
 
+     Si se quiere que la fecha funcione con normalidad, modificar esta linea y escribir new Date();
   */
   fechaActual: Date = new Date(2026,7,1);
 

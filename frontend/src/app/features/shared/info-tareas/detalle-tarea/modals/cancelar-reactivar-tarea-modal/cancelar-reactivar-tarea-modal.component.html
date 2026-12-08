@@ -1,0 +1,295 @@
+<!-- ================= cancelar-reactivar-tarea-modal.component.html ================= -->
+<!-- Este componente muestra un modal para simular la cancelación, reactivación
+     o eliminación de una tarea.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información de la tarea y participantes organizada en tarjetas.
+     - No modifica datos ni realiza persistencia.                                                -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<div class="fondo-modal">
+
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================= -->
+
+        <section class="cabecera-modal">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 32 32">
+                
+                <path d="M0 0h32v32H0z" fill="none" />
+                <path fill="currentColor" d="M16 2a14 14 0 1 0 0 28a14 14 0 0 0 0-28m1 21h-2v-2h2zm0-4h-2V9h2z" />
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    {{ tituloModal }}
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    {{ descripcionModal }}
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             DATOS DE LA TAREA
+        ================================================= -->
+
+        <section class="bloque-datos-modal">
+
+            <app-cabecera-seccion-componente
+                titulo="DATOS DE LA TAREA"
+                class="text-gris-oscuro"
+            >
+            </app-cabecera-seccion-componente>
+
+            <!-- Tarjeta con los datos de la tarea -->
+            <app-tarjeta-asignar-tarea
+                [tarea]="tarea"
+                [participante]="null"
+                [mostrarBotonSeleccionar]="false"
+            >
+            </app-tarjeta-asignar-tarea>
+
+        </section>
+
+        <!-- ================================================
+             PARTICIPANTES INSCRITOS
+        ================================================= -->
+
+        @if (accion === 'CANCELAR' || accion === 'ELIMINAR') {
+
+            <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+                <!-- Cabecera del aviso -->
+                <div class="etiqueta text-azul-fuerte">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 1024 1024" >
+                        
+                        <path d="M0 0h1024v1024H0z" fill="none" />
+                        <path fill="currentColor" d="M512 512a192 192 0 1 0 0-384a192 192 0 0 0 0 384m0 64c-128 0-384 64-384 192v64h768v-64c0-128-256-192-384-192" />
+                    
+                    </svg>
+
+                    <span>
+                        PERSONAS INSCRITAS
+                    </span>
+
+                </div>
+
+                @if (accion === 'CANCELAR') {
+
+                    <span class="text-gris-fuerte">
+                        Las siguientes personas están inscritas en esta tarea.
+                        Si confirmas la cancelación, sus inscripciones también quedarán canceladas.
+                    </span>
+
+                } @else {
+
+                    <span class="text-gris-fuerte">
+                        Estas son las personas inscritas en la tarea.
+                        Para poder eliminarla no debe haber ninguna inscripción.
+                    </span>
+
+                }
+
+                <!-- Número de participantes inscritos -->
+                <div class="cabecera-lista-seleccion">
+
+                    <span class="etiqueta etiqueta-gris">
+                        {{ participantesAfectados.length }}
+                        {{ participantesAfectados.length === 1 ? 'persona inscrita' : 'personas inscritas' }}
+                    </span>
+
+                    @if (accion === 'CANCELAR') {
+
+                        <span class="etiqueta etiqueta-naranja">
+                            ● Afectadas por la cancelación
+                        </span>
+
+                    }
+
+                </div>
+
+                <!-- Lista de participantes -->
+                <div class="lista-inscripciones-desplazable">
+
+                    @if (participantesAfectados.length > 0) {
+
+                        @for (personaInscrita of participantesAfectados; track personaInscrita.participante.id) {
+
+                            <article class="fila-persona-inscrita">
+
+                                <!-- Avatar -->
+                                <img [src]="obtenerRutaAvatar(personaInscrita.participante)" [alt]="personaInscrita.participante.nombre" class="avatar-persona-inscrita">
+
+                                <!-- Datos de la persona -->
+                                <div class="columna-datos-persona">
+
+                                    <strong class="nombre-persona-inscrita">
+                                        {{ personaInscrita.participante.nombre }}
+                                        {{ personaInscrita.participante.apellidos }}
+                                    </strong>
+
+                                    <span class="estado-persona-inscrita">
+                                        {{ personaInscrita.participante.id }}
+                                    </span>
+
+                                    <span class="text-gray-500 text-xs">
+                                        {{ personaInscrita.participante.categoria }}
+                                    </span>
+
+                                </div>
+
+                                <!-- Estado de la inscripción -->
+                                <span
+                                    class="etiqueta shrink-0"
+                                    [ngClass]="personaInscrita.estado === 'CONFIRMADO'
+                                        ? 'etiqueta-verde'
+                                        : 'etiqueta-naranja'"
+                                >
+                                    {{ personaInscrita.estado === 'CONFIRMADO' ? 'Confirmada' : 'En espera' }}
+                                </span>
+
+                            </article>
+
+                        }
+
+                    } @else {
+
+                        <p class="mensaje-lista-vacia">
+                            No hay personas inscritas en esta tarea.
+                        </p>
+
+                    }
+
+                </div>
+
+            </section>
+
+        }
+
+        <!-- ================================================
+             MOTIVO DE LA CANCELACIÓN
+        ================================================= -->
+
+        @if (accion === 'CANCELAR') {
+
+            <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+                <div class="etiqueta text-azul-fuerte">
+
+                    <span>
+                        MOTIVO DE LA CANCELACIÓN
+                    </span>
+
+                </div>
+
+                <span class="text-gris-fuerte">
+                    Indica el motivo por el que deseas cancelar esta tarea.
+                    Este campo es obligatorio para confirmar la acción.
+                </span>
+
+                <textarea
+                    [(ngModel)]="motivo"
+                    rows="3"
+                    [disabled]="accionRealizada"
+                    placeholder="Introduce el motivo por el que deseas cancelar esta tarea..."
+                    class="campo-motivo-accion"
+                ></textarea>
+
+            </section>
+
+        }
+
+        <!-- ================================================
+             AVISO DE ACCIÓN NO DISPONIBLE
+        ================================================= -->
+
+        @if (!accionDisponible) {
+
+            <section class="contenedor-mensajes-sin-borde aviso-rojo-claro p-2 texto-responsivo-pequeno gap-2">
+
+                <strong class="text-red-700">
+                    No es posible realizar esta acción.
+                </strong>
+
+                @if (accion === 'CANCELAR') {
+
+                    <span class="text-gris-fuerte">
+                        Una tarea cancelada o finalizada no se puede volver a cancelar.
+                    </span>
+
+                } @else if (accion === 'REACTIVAR') {
+
+                    <span class="text-gris-fuerte">
+                        Solo se pueden reactivar tareas que estén canceladas.
+                    </span>
+
+                } @else {
+
+                    <span class="text-gris-fuerte">
+                        No se puede eliminar una tarea que tenga personas inscritas.
+                    </span>
+
+                }
+
+            </section>
+
+        }
+
+        <!-- ================================================
+             CONFIRMAR ACCIÓN
+        ================================================= -->
+
+        <div class="columna-datos-espaciada">
+
+            <button
+                type="button"
+                (click)="confirmarAccion()"
+                [disabled]="!puedeConfirmar"
+                [ngClass]="accionRealizada
+                    ? 'boton-accion-modal-completada'
+                    : !puedeConfirmar
+                        ? 'boton-accion-modal-bloqueada'
+                        : accion === 'ELIMINAR'
+                            ? 'boton-cancelar-tarea-disponible'
+                            : 'boton-accion-modal-disponible'"
+                class="boton-accion-modal"
+            >
+
+                {{ textoBoton }}
+
+            </button>
+
+        </div>
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================= -->
+
+        <button
+            type="button"
+            (click)="cerrarModal()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal"
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>

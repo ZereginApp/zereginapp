@@ -7,14 +7,22 @@ import { Participante, calcularAntiguedad } from '../../../../models/participant
   templateUrl: './ficha-cuadrilla.component.html',
   styleUrl: './ficha-cuadrilla.component.css',
 })
+
 export class FichaCuadrilla {
 
-  // DATOS QUE RECIBE DEL COMPONENTE PADRE
+  /*---------- DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ---------- */
+
   @Input() participante!: Participante;
 
-  // Calcula la antigüedad del participante en años.
+  /*----------------------------------------------------------------*/  
+
+
+  /*----- LÓGICA PARA CALCULAR LA ANTIGÜEDAD DEL PARTICIPANTE ----- */
+  
   calcularAntiguedad(): number {
       return calcularAntiguedad(this.participante);
   }
+
+  /*----------------------------------------------------------------*/  
 
 }

@@ -1,0 +1,80 @@
+<!-- ========================== tarjeta-asignar-persona.component.html ========================== -->
+<!-- Este sub-componente sirve al modal de asignar persona, mostrando las personas participantes
+     disponibles y si cumplen o no requisitos. Además, permiten seleccionar a una persona a través
+     del botón
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.                                     -->
+<!-- =========================================================================================== -->
+
+<article class="tarjeta-asignar-persona">
+
+    <!-- ================================================
+         INFORMACIÓN PRINCIPAL DEL PARTICIPANTE
+    ================================================= -->
+
+    <div class="tarjeta-asignar-persona-datos">
+
+        <app-cabecera-participante
+            [participante]="participante"
+            destino="ModalAsignar">
+        </app-cabecera-participante>
+
+    </div>
+
+    <!-- ================================================
+         AVISO DE CUMPLIMIENTO DE REQUISITOS
+    ================================================= -->
+
+    @if (cumpleRequisitos) {
+
+        <div class="aviso-exito-seleccion">
+
+            <p class="aviso-seleccion-correcta">
+                Esta persona cumple todos los requisitos para esta tarea.
+            </p>
+
+        </div>
+
+    } @else {
+
+        <div class="aviso-error-seleccion">
+
+            <p class="aviso-seleccion-incorrecta">
+                Esta persona no cumple todos los requisitos para esta tarea.
+                Si deseas asignársela igualmente, debes justificar la asignación.
+            </p>
+
+        </div>
+
+    }
+
+    <!-- ================================================
+         SELECCIONAR PARTICIPANTE
+    ================================================= -->
+
+    <div class="accion-centrada-con-margen">
+
+        <button
+            type="button"
+            (click)="seleccionarParticipante.emit(participante)"
+            [disabled]="bloqueada"
+            [ngClass]="seleccionada
+                ? 'boton-accion-modal-seleccionada'
+                : bloqueada
+                    ? 'boton-accion-modal-bloqueada'
+                    : 'boton-accion-modal-disponible'"
+            class="boton-accion-modal"
+        >
+
+            @if (seleccionada) {
+                Persona seleccionada
+            } @else {
+                Seleccionar esta persona
+            }
+
+        </button>
+
+    </div>
+
+</article>

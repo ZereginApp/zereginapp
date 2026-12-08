@@ -10,6 +10,9 @@
 -->
 <!-- =========================================================================================== -->
 
+<!-- ====================================================== 
+    CABECERA DE LA SECCIÓN                                  
+ ====================================================== -->
 <div class="cabecera-miembros-sin-tarea">
 
     <div class="titulo-icono-cabecera">
@@ -53,6 +56,10 @@
 
 </div>
 
+<!-- ====================================================== 
+    LISTA DE MIEMBROS SIN TAREA                                  
+ ====================================================== -->
+
 <!--
     LÓGICA ANGULAR:
     - Obtener los miembros sin tareas asignadas.
@@ -60,8 +67,7 @@
     - El botón + Asignar debe abrir el proceso de asignación del miembro.
     - Mostrar los primeros cuatro miembros y permitir consultar el resto.
 -->
-
-<div class="grid grid-cols-1 md:grid-cols-2 gap-2 xl:gap-3">
+<div class="lista-miembros-sin-tarea">
 
     <!--
         LÓGICA ANGULAR:
@@ -75,6 +81,7 @@
 
         <app-tarjeta-asignar-miembro
             [participante]="miembro"
+            [tareas] = "tareas"
         >
         </app-tarjeta-asignar-miembro>
 
@@ -82,6 +89,9 @@
 
 </div>
 
+<!-- ====================================================== 
+    INFO Y ACCESO A LISTADO COMPLETO                                  
+ ====================================================== -->
 <div class="pie-miembros-sin-tarea">
 
     @if (personasSinTarea<maxPersonasPorPagina) {

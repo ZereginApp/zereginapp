@@ -6,6 +6,7 @@ import { Component } from '@angular/core';
   templateUrl: './canal-avisos.component.html',
   styleUrl: './canal-avisos.component.css',
 })
+
 export class CanalAvisos {
 
 }

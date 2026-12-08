@@ -1,0 +1,408 @@
+<!-- ============================ editar-perfil-modal.component.html ============================ -->
+<!-- Este componente muestra una ventana modal a la que se accede desde el perfil o desde la ficha
+     de participante en el modo administrador. 
+     Permite a la persona usuaria cambiar sus datos básicos y elegir su avatar, así como al 
+     administrador cambiar sus datos dentro de la cuadrilla. 
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.                     
+-->
+<!-- =========================================================================================== -->
+ 
+<!-- ================================================
+     FONDO DEL MODAL
+================================================= -->
+
+<div class="fondo-modal">
+
+    <!-- ================================================
+         TARJETA DEL MODAL
+    ================================================= -->
+
+    <article class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================= -->
+
+        <div class="cabecera-modal">
+
+            <!-- Icono -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+                <path d="m16 11 2 2 4-4"/>
+
+            </svg>
+
+            <!-- Títulos -->
+            <div class="flex flex-col min-w-0">
+
+                <span class="titulo-responsivo-grande">
+                    Editar perfil
+                </span>
+
+                <span class="text-gris-fuerte texto-responsivo-pequeno leading-relaxed">
+                    Modifica los datos del perfil.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================
+             FORMULARIO
+        ================================================= -->
+
+        <form
+            #formulario
+            class="flex flex-col gap-5"
+            (input)="reiniciarResultado()"
+            (change)="reiniciarResultado()"
+            (submit)="guardarCambios($event)"
+        >
+
+            <!-- ================================================
+                 DATOS PERSONALES
+            ================================================= -->
+
+            <section class="seccion-datos-modal">
+
+                <app-cabecera-seccion-componente
+                    titulo = "DATOS PERSONALES"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Nombre y apellidos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+
+                    <!-- Nombre -->
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="nombre">
+                            Nombre
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="nombre"
+                                name="nombre"
+                                type="text"
+                                required
+                                maxlength="100"
+                                [value]="participanteEditado.nombre || ''"
+                                placeholder="Nombre"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Apellidos -->
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="apellidos">
+                            Apellidos
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="apellidos"
+                                name="apellidos"
+                                type="text"
+                                required
+                                maxlength="150"
+                                [value]="participanteEditado.apellidos || ''"
+                                placeholder="Apellidos"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Correo electrónico -->
+                <div class="campo-escrito-label w-full">
+
+                    <label for="email">
+                        Correo electrónico
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="150"
+                            [value]="participanteEditado.email || ''"
+                            placeholder="correo@ejemplo.com"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Teléfono -->
+                <div class="campo-escrito-label w-full">
+
+                    <label for="telefono">
+                        Teléfono
+                    </label>
+
+                    <div class="campo-escrito py-2 w-full">
+
+                        <input
+                            id="telefono"
+                            name="telefono"
+                            type="tel"
+                            required
+                            maxlength="20"
+                            [value]="participanteEditado.telefono || ''"
+                            placeholder="Número de teléfono"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================
+                 AVATAR: EXCLUSIVO DEL USUARIO
+            ================================================= -->
+
+            <section
+                *ngIf="modo === 'usuario'"
+                class="seccion-datos-modal border-t border-borde-gris pt-4"
+            >
+
+                <app-cabecera-seccion-componente
+                    titulo = "FOTO DE PERFIL"
+                    class="text-gris-oscuro"
+                    descripcion="Selecciona el avatar que quieres utilizar"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- ================================================
+                     SELECCIÓN DE AVATAR
+                ================================================= -->
+
+                <div class="visor-selector-imagen">
+
+                    <div class="cuadricula-selector-imagen">
+
+                        <button
+                            *ngFor="let avatar of avataresDisponibles"
+                            type="button"
+                            class="relative flex items-center justify-center p-1 rounded-xl border-2 transition-all cursor-pointer"
+                            [class.border-verde-fuerte]="avatarSeleccionado === avatar"
+                            [class.bg-verde-claro]="avatarSeleccionado === avatar"
+                            [class.border-gris-suave]="avatarSeleccionado !== avatar"
+                            [class.hover:border-azul-fuerte]="avatarSeleccionado !== avatar"
+                            [attr.aria-pressed]="avatarSeleccionado === avatar"
+                            [attr.aria-label]="'Seleccionar avatar ' + avatar"
+                            (click)="seleccionarAvatar(avatar)"
+                        >
+
+                            <img [src]="'/avatars/' + avatar + '.JPG'" [alt]="'Avatar ' + avatar" class="avatar-mediano w-full h-full object-cover rounded-lg" >
+
+                            <!-- Indicador de selección -->
+                            <span
+                                *ngIf="avatarSeleccionado === avatar"
+                                class="absolute -top-2 -right-2 flex items-center justify-center w-6 h-6 rounded-full bg-verde-fuerte text-white shadow-md"
+                            >
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" >
+                                    
+                                    <path d="m5 12 4 4L19 6"/>
+                                
+                                </svg>
+
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================
+                 DATOS QUE SÓLO MODIFICA EL ADMINISTRADOR
+            ================================================= -->
+
+            <section
+                *ngIf="modo === 'admin'"
+                class="seccion-datos-modal border-t border-borde-gris pt-4"
+            >
+                <app-cabecera-seccion-componente
+                    titulo = "INFORMACIÓN DE LA PARTICIPACIÓN"
+                    class="text-gris-oscuro"
+                    descripcion="Estos datos solo pueden modificarse desde la administración."
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Categoría -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="categoria">
+                        Categoría
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <select id="categoria" name="categoria" required class="w-full min-w-0 bg-transparent py-3 outline-none text-gris-oscuro">
+
+                            <option value="" [selected]="participanteEditado.categoria === ''" >
+                                Selecciona una categoría
+                            </option>
+
+                            <option value="Blusa" [selected]="participanteEditado.categoria === 'Blusa'">
+                                Blusa
+                            </option>
+
+                            <option value="Neska" [selected]="participanteEditado.categoria === 'Neska'" >
+                                Neska
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Fecha de ingreso -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="fechaAlta">
+                        Fecha de ingreso
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="fechaAlta"
+                            name="fechaAlta"
+                            type="date"
+                            required
+                            [value]="obtenerFechaInput(participanteEditado.fechaAlta)"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Rol interno -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="rolInterno">
+                        Rol interno
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <select id="rolInterno" name="rolInterno" required class="w-full min-w-0 bg-transparent py-3 outline-none text-gris-oscuro">
+
+                            <option value="Usuario/a" [selected]="participanteEditado.rolInterno === 'Usuario/a'" >
+                                Usuario/a
+                            </option>
+
+                            <option value="Administrador/a" [selected]="participanteEditado.rolInterno === 'Administrador/a'" >
+                                Administrador/a
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Estado de la cuota -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="cuota">
+                        Estado de la cuota
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <select id="cuota" name="cuota" required class="w-full min-w-0 bg-transparent py-3 outline-none text-gris-oscuro">
+
+                            <option value="Al corriente" [selected]="participanteEditado.cuota === 'Al corriente'">
+                                Al corriente
+                            </option>
+
+                            <option value="Pendiente pago" [selected]="participanteEditado.cuota === 'Pendiente pago'">
+                                Pendiente pago
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================
+                 BOTONES DEL MODAL
+            ================================================= -->
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-borde-gris">
+
+                <!-- ================================================
+                     BOTÓN GUARDAR CAMBIOS
+                ================================================= -->
+
+                <button
+                    type="submit"
+                    [disabled]="mostrarResultado"
+                    [ngClass]="mostrarResultado
+                        ? 'boton-verde cursor-none'
+                        : 'boton-azul-intenso'"
+                    class="boton-base-sin-icono font-bold w-full"
+                >
+                    {{ mostrarResultado
+                        ? '✓ Perfil actualizado con éxito'
+                        : 'Guardar cambios' }}
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- ================================================
+             BOTÓN CERRAR
+             Es el único elemento que cierra el modal.
+        ================================================= -->
+
+        <button
+            type="button"
+            (click)="cerrarModal()"
+            class="boton-base-sin-icono boton-rojo-intenso w-fit self-center font-bold"
+        >
+            Cerrar
+        </button>
+
+    </article>
+
+</div>

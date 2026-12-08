@@ -9,34 +9,26 @@
       condicional, pero no se elimina su estructura HTML.                                        -->
 <!-- =========================================================================================== -->
 
-<!-- TARJETA DE TAREA -->
-
-        <!-- LÓGICA ANGULAR:
-             La tarjeta recibirá un objeto de tipo tarea y mostrará sus datos. Algunos datos están incluidos en el modelo de datos para esta maquetación
-             estática, pero en realidad tienen que calcularse en función de los datos de la BBDD (Ver tarea.model.ts).
-
-            IMPORTANTE:
-            Todas las tarjetas deben conservar esta misma estructura.
-            Los elementos opcionales se mostrarán u ocultarán con @if.
-
-            El icono de la tarea se selecciona automáticamente de un banco de imágenes en la carpeta /public/icons, en función de la categoría de la tarea
-            (Ver cabecera-tarea.component.html)
-
-            Si el estado de la tarea es CANCELADA, todos los textos aparecerán tachados (line-through)
-        -->
-
 <article 
-    
     class="tarjeta-tarea"
-        [style.background-image]="'url(/events/' + tarea.imagen + '.jpg)'"
+    [style.background-image]="'url(/events/' + tarea.imagen + '.jpg)'"
 >
-    <!-- Imagen y contenido superior -->
+
+    <!-- ==================================================
+        IMAGEN Y CONTENIDO SUPERIOR                               
+    ================================================== -->
+
     <!-- LÓGICA ANGULAR: Debe extraer de la base de datos la URL de la imagen elegida para la tarea. Las imagenes están en public/events-->
     <div 
         [class.line-through]="tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'"
         class="capa-fondo-tarjeta"
     >
 
+
+        <!-- ==================================================
+            ESTADO DE LA TAREA                               
+        ================================================== -->
+        
         <!-- Estado de la tarea -->
         <!-- LÓGICA ANGULAR: cambiar texto y colores según el estado 
             - DISPONIBLE / CONFIRMADA: Se mostrará etiqueta verde definida en la hoja de estilos generales
@@ -46,7 +38,6 @@
             - FINALIZADA: Se mostrará etiqueta gris definida en la hoja de estilos generales.  El resto del texto de la tarjeta estará tachado.
             Las tareas en estado BORRADOR no se mostrarán en las tarjetas.
         -->
-        <!-- ESTADO DE LA TAREA -->
         <div>
 
             <span
@@ -58,24 +49,28 @@
                 }"
             >
                 <span>●</span>
-                
+
                 {{ tarea.estado }}
-            
+
             </span>
-        
+
         </div>
 
-        <!-- Nombre, icono y categoría -->
+        <!-- ==================================================
+            NOMBRE, ICONO Y CATEGORÍA                               
+        ================================================== -->
         <app-cabecera-tarea
             [tarea] = "tarea"
             destino="tarjeta"
         >
-        
-</app-cabecera-tarea>
 
-        <!-- Aviso de la tarea -->
-        <!-- LÓGICA ANGULAR: Se mostrará el aviso cuando la tarea sea INCOMPATIBLE, CONFLICTO o CANCELADA. La lógica ya está introducida y el aviso pre-fijado
-        -->
+        </app-cabecera-tarea>
+
+        <!-- ==================================================
+            AVISOS                               
+        ================================================== -->
+
+        <!-- LÓGICA ANGULAR: Se mostrará el aviso cuando la tarea sea INCOMPATIBLE, CONFLICTO o CANCELADA. La lógica ya está introducida y el aviso pre-fijado -->
 
         <!-- AVISO DE LA TAREA -->
         @switch (tarea.estado) {
@@ -85,23 +80,23 @@
             <div class="aviso-sin-borde aviso-rojo">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icono-base icono-rojo-sin-fondo" viewBox="0 0 1024 1024">
-                        
+
                         <path d="M0 0h1024v1024H0z" fill="none" />
                         <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
-                    
+
                     </svg>
 
                     <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
 
                         <strong>NO CUMPLES REQUISITOS</strong>
-                        
+
                         <!-- El mensaje que mostrará será uno u otro en función del requisito que no se esté cumpliendo -->
                         <span class="leading-relaxed">Requiere antiguedad mínima de {{ tarea.antiguedad_min}} años</span>
                         <span class="leading-relaxed hidden">Solo participantes de categoría Blusa</span>
                         <span class="leading-relaxed hidden">Se ha sobrepasado el plazo de inscripción</span>
-                    
+
                     </div>
-                
+
                 </div>
 
             }
@@ -111,10 +106,10 @@
                 <div class="aviso-sin-borde aviso-rojo">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icono-base icono-rojo-sin-fondo" viewBox="0 0 1024 1024">
-                        
+
                         <path d="M0 0h1024v1024H0z" fill="none" />
                         <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
-                    
+
                     </svg>
 
                     <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
@@ -124,9 +119,9 @@
                         <span class="leading-relaxed">Se solapa con otra tarea a la que te has anotado</span>
 
                     </div>
- 
+
                 </div>
- 
+
             }
 
             @case ('CANCELADA') {
@@ -141,15 +136,15 @@
                     </svg>
 
                     <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
- 
+
                         <strong>CANCELADA</strong>
 
                         <span class="leading-relaxed">La actividad ha sido cancelada por la junta directiva</span>
-                    
+
                     </div>
-                
+
                 </div>
-            
+
             }
 
             @case ('COMPLETA') {
@@ -159,10 +154,10 @@
                     <div class="aviso-sin-borde aviso-rojo">
 
                         <svg xmlns="http://www.w3.org/2000/svg" class="icono-base icono-rojo-sin-fondo" viewBox="0 0 1024 1024">
-                            
+
                             <path d="M0 0h1024v1024H0z" fill="none" />
                             <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
-                        
+
                         </svg>
 
                         <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno">
@@ -172,16 +167,18 @@
                             <span class="leading-relaxed">La actividad ha alcanzado su capacidad máxima y no admite lista de espera</span>
 
                         </div>
-    
+
                     </div>
 
                 }
- 
+
             }
-        
+
         }
 
-        <!-- Información de horario y ubicación -->
+        <!-- ==================================================
+            FECHA, HORARIO Y UBICACIÓN                               
+        ================================================== -->
         <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno bg-azul-claro/80">
 
             <!-- Fecha - En Inicio y Tareas no será necesario y puede estar en hidden porque ya consultamos por fecha -->
@@ -209,7 +206,7 @@
                 </strong>
 
             </div>
-                        
+
             <!-- Horario -->
             <div class="aviso-sin-borde py-0 mb:py-1">
 
@@ -238,12 +235,12 @@
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                     class="icono-mediano icono-gris-sin-fondo"
                 >
-                    
+
                     <path d="M0 0h24v24H0z" fill="none" />
                     <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
                         <circle cx="12" cy="10" r="3" />
                         <path d="M12 2a8 8 0 0 0-8 8c0 1.892.402 3.13 1.5 4.5L12 22l6.5-7.5c1.098-1.37 1.5-2.608 1.5-4.5a8 8 0 0 0-8-8" />
-                    
+
                     </g>
                 </svg>
 
@@ -254,7 +251,10 @@
 
         </div>
 
-        <!-- Información de plazas -->
+        <!-- ==================================================
+            OCUPACIÓN                               
+        ================================================== -->
+
         <!-- LÓGICA ANGULAR: Se mostrará cuando el estado de la tarea sea DISPONIBLE o ESPERA para que la persona participante sepa que puede anotarse
              o inscribirse en la lista de espera.
 
@@ -262,7 +262,7 @@
              anotarse. En el caso de CONFIRMADA y ESPERA, la persona podrá entrar al Detalle de la tarea para ver la ocupación y la lista de espera.
         -->
         @if (tarea.estado == 'DISPONIBLE' || tarea.estado == 'COMPLETA') {
-            
+
             <div class="ocupacion">
 
                 <div 
@@ -298,7 +298,7 @@
                         }" 
                     >
                         @if (tarea.plazasMaximas - tarea.plazasOcupadas > 0) {
-                            
+
                             ¡{{tarea.plazasMaximas - tarea.plazasOcupadas}} libres!}
 
                         @else {
@@ -306,7 +306,7 @@
                             Lista de espera
 
                         }   
-                        
+
                     </strong>
 
                 </div>
@@ -340,7 +340,9 @@
             </div>
         }
 
-        <!-- BOTÓN DE ACCIÓN -->
+        <!-- ==================================================
+            BOTONES DE ACCIÓN                               
+        ================================================== -->
 
             <!-- LÓGICA ANGULAR: Adaptar texto y acción según el estado de la tarea 
                 - DISPONIBLE // COMPLETA // CONFIRMADA // ESPERA: Será el botón azul suave definido en la hoja de estilos. El texto será "Ver detalles" y permitirá hacer click para que se redireccione a la ficha de detalle de la tarea
@@ -351,13 +353,13 @@
         <div class="seccion-botones-tarjeta">
 
             @if (modo == 'usuario'){
-                
+
                 @if (tarea.estado == 'DISPONIBLE'|| tarea.estado == 'CONFIRMADA' || (tarea.estado === 'COMPLETA' && tarea.listaEsperaPosible) || tarea.estado == 'ESPERA') {
 
                     <button
                         (click)="verDetalle()"
                         type="button"
-                        class="boton-base-icono md:boton-grande-icono justify-center boton-azul-suave w-full"
+                        class="boton-base-icono md:boton-grande-icono accion-modal-centrada-ancha boton-azul-suave"
                     >
 
                         <strong>Ver detalles</strong>
@@ -371,7 +373,7 @@
 
                 } @else if (tarea.estado == 'INCOMPATIBLE' || tarea.estado == 'CONFLICTO' || tarea.estado == 'CANCELADA' || tarea.estado === 'FINALIZADA' || (tarea.estado === 'COMPLETA' && !tarea.listaEsperaPosible) || tarea.plazoInscripcion < fechaActual) {
 
-                    <div class="boton-base-icono md:boton-grande-icono justify-center boton-gris-suave-inactivo w-full cursor-not-allowed">
+                    <div class="boton-base-icono md:boton-grande-icono boton-accion-modal-centrado boton-gris-suave-inactivo">
 
                         <strong>{{ tarea.estado === 'CANCELADA' ? 'Cancelada' : 'No disponible' }}</strong>
 
@@ -381,22 +383,36 @@
             }
 
             @if (modo == 'admin'){
-                
-                @if (tarea.estado == 'CONFIRMADA') {
+
+                @if (tarea.estado == 'CONFIRMADA' || tarea.estado == 'COMPLETA') {
 
                     <!-- Botón de acción -->
                     <div class="seccion-botones-tarjeta">
 
                         <button 
-                            (click)="mostrarDesvincularModal = true" 
-                            class="boton-base-icono md:boton-grande-icono justify-center boton-rojo-suave w-full"
+                            (click)="mostrarMoverTareaModal = true" 
+                            class="boton-base-icono md:boton-grande-icono accion-modal-centrada-ancha boton-azul-suave"
+                        >
+
+                            <strong>Mover a otra tarea</strong>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-mediano" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16m-7-7l7 7l-7 7" />
+                            </svg>
+
+                        </button>
+
+                        <button 
+                            (click)="mostrarDesasignarTareaModal = true" 
+                            class="boton-base-icono md:boton-grande-icono accion-modal-centrada-ancha boton-rojo-suave"
                         >
 
                             <strong>Desasignar</strong>
 
                             <svg xmlns="http://www.w3.org/2000/svg" class="icono-mediano" viewBox="0 0 24 24">
                                 <path d="M0 0h24v24H0z" fill="none" />
-                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16m-7-7l7 7l-7 7" />
+                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M20 20L4 4m16 0L4 20" />
                             </svg>
 
                         </button>
@@ -414,8 +430,8 @@
                             [disabled]="turnoPriorizado[0]"
                             [ngClass]="turnoPriorizado[0]
                                 ? 'boton-verde cursor-not-allowed'
-                                : 'boton-azul-suave'"
-                            class="boton-base-icono md:boton-grande-icono justify-center w-full"
+                                : 'boton-naranja-suave'"
+                            class="boton-base-icono md:boton-grande-icono accion-modal-centrada-ancha"
                         >
 
                             <strong>
@@ -425,10 +441,28 @@
                         </button>   
 
                         <button 
-                            (click)="mostrarDesvincularModal = true" 
-                            class="boton-base-icono md:boton-grande-icono boton-rojo-suave justify-center w-full">
+                            (click)="mostrarMoverTareaModal = true" 
+                            class="boton-base-icono md:boton-grande-icono boton-azul-suave accion-modal-centrada-ancha">
 
-                            <strong>X Cancelar reserva</strong>
+                            <strong>Mover a otra tarea</strong>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-mediano" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16m-7-7l7 7l-7 7" />
+                            </svg>
+
+                        </button>
+
+                        <button 
+                            (click)="mostrarDesasignarTareaModal = true" 
+                            class="boton-base-icono md:boton-grande-icono boton-rojo-suave accion-modal-centrada-ancha">
+
+                            <strong>X Sacar de la lista</strong>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icono-mediano" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M20 20L4 4m16 0L4 20" />
+                            </svg>
 
                         </button>
 
@@ -436,7 +470,7 @@
 
                 } @else if (tarea.estado === 'FINALIZADA'){
 
-                    <div class="boton-base-icono md:boton-grande-icono justify-center boton-gris-suave-inactivo w-full cursor-not-allowed">
+                    <div class="boton-base-icono md:boton-grande-icono boton-accion-modal-centrado boton-gris-suave-inactivo">
 
                         <strong>No disponible</strong>
 
@@ -446,7 +480,35 @@
             }
 
         </div>
-                   
+
     </div>
+
+    <!-- ==================================================
+        VENTANAS MODALES                               
+    ================================================== -->
+    
+    <!-- Ventana modal para desasignar una tarea a una persona participante -->
+    @if (mostrarDesasignarTareaModal && participante) {
+
+        <app-desasignar-tarea-modal
+            *ngIf="mostrarDesasignarTareaModal"
+            [participante]="participante"
+            [tarea]="tarea"
+            [cometido]="tarea.estado === 'ESPERA' ? 'sacar de lista' : 'desasignar'"
+            (cerrarDesasignarTarea)="mostrarDesasignarTareaModal = false"
+        >
+        </app-desasignar-tarea-modal>
+    }
+
+    @if (mostrarMoverTareaModal && participante && tareas) {
+        <app-mover-tarea-modal
+            *ngIf="mostrarMoverTareaModal"
+            [participante]="participante"
+            [tareaOrigen]="tarea"
+            [tareas]="tareas"
+            (cerrarMoverTarea)="mostrarMoverTareaModal = false"
+        >
+        </app-mover-tarea-modal>
+    }
 
 </article>

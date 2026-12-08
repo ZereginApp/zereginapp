@@ -8,23 +8,31 @@ import { Router } from '@angular/router';
   templateUrl: './fila-tabla-dashboard.component.html',
   styleUrl: './fila-tabla-dashboard.component.css',
 })
+
 export class FilaTablaDashboard {
 
-    // Recibir todos los datos de la tarea mediante el modelo.
+  /*------------ DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ------------*/
+
     @Input() tarea!: Tarea;
+
+  /*----------------------------------------------------------------*/
+
 
   /*------------------ LÓGICA DEL BOTÓN GESTIONAR ------------------ */
 
     constructor(private router: Router) {}
 
     gestionarTarea(): void {
+
         this.router.navigate(
             ['/admin/tareas-admin', this.tarea.id],
             {
                 state: { tarea: this.tarea }
             }
         );
+
     }
+
   /*----------------------------------------------------------------*/
 
 }

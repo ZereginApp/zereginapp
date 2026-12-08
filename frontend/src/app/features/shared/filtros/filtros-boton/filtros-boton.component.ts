@@ -13,16 +13,29 @@ export interface Filtro {
     templateUrl: './filtros-boton.component.html',
     styleUrl: './filtros-boton.component.css'
 })
+
 export class FiltrosBoton implements OnInit {
+
+  /*------------ DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ------------*/
 
     // ARRAY DE FILTROS QUE RECIBE DEL COMPONENTE PADRE
     @Input() filtrosBoton: Filtro[] = [];
 
-    // FILTRO ACTIVO
-    filtroActivo: string = '';
+  /*----------------------------------------------------------------*/
+
+
+  /*------------------------- COMUNICACIÓN --------------*----------*/  
 
     // EVENTO PARA COMUNICAR AL PADRE EL FILTRO SELECCIONADO
     @Output() filtroSeleccionado = new EventEmitter<string>();
+
+  /*----------------------------------------------------------------*/
+
+
+  /*------------------------- FILTRO ACTIVO -------------------------*/
+
+    // FILTRO ACTIVO
+    filtroActivo: string = '';
 
     ngOnInit() {
 
@@ -43,5 +56,7 @@ export class FiltrosBoton implements OnInit {
         this.filtroSeleccionado.emit(nombre);
 
     }
+
+  /*----------------------------------------------------------------*/
 
 }

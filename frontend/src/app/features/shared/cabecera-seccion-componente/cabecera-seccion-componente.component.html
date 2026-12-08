@@ -12,17 +12,32 @@
 
 <div class="titulo-contador-seccion-componente">
 
-    <!-- TÍTULO DE LA SECCIÓN -->
+    <!-- ======================================================
+        TÍTULO DE LA SECCIÓN                                              
+     ====================================================== -->
     <strong class="titulo-seccion-componente">{{titulo}}</strong>
 
-    <!-- CONTADOR -->
-    <strong class="contador-seccion-componente">
-        {{ contador }}
-    </strong>
+    <!-- ======================================================
+        CONTADOR                                               
+     ====================================================== -->
+    @if(contador != "") {
+
+        <strong class="contador-seccion-componente">
+            {{ contador }}
+        </strong>
+
+    }
+
 
 </div>
 
-<!-- DESCRIPCIÓN -->
-<p class="descripcion-seccion-componente">
-        {{ descripcion }}
-</p>
+<!-- ======================================================
+     DESCRIPCIÓN                                               
+====================================================== -->
+@if(descripcion != "") {
+
+    <p class="descripcion-seccion-componente">
+            {{ descripcion }}
+    </p>
+
+}

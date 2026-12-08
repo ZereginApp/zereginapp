@@ -14,9 +14,11 @@ export interface FiltradoBoton {
   templateUrl: './seccion-tabla.component.html',
   styleUrl: './seccion-tabla.component.css',
 })
+
 export class SeccionTabla {
 
-  // DATOS QUE RECIBE DEL COMPONENTE PADRE
+  /*------------ DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ------------*/
+
     @Input() titulo!: string;
     @Input() contador: string="";
     @Input() descripcion: string="";
@@ -27,5 +29,6 @@ export class SeccionTabla {
     // ARRAY DE FILTROS DE BOTÓN QUE RECIBE DEL COMPONENTE PADRE, EN CASO DE QUE LOS HAYA
     @Input() filtrosBoton: FiltradoBoton[] = [];
 
+  /*-------------------------------------------------------------------*/
 
 }

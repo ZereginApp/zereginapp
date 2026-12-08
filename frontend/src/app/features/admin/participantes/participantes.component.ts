@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 import { Participante } from '../../../models/participante.model';
 
@@ -14,9 +13,33 @@ type ParticipanteCensado = Participante & {
   templateUrl: './participantes.component.html',
   styleUrl: './participantes.component.css',
 })
+
 export class Participantes {
 
-  /*---------- LISTA DE PARTICIPANTES PARA COMPROBACIONES --------- */
+   /*-------- INICIAR EL COMPONENTE CON SUS MODALES OCULTOS -------- */
+
+    mostrarInvitacionModal: boolean = false;
+    mostrarEliminarModal: boolean = false;
+
+  /*----------------------------------------------------------------*/
+
+
+  /*------------ LÓGICA PARA EXPORTAR LA TABLA A UN PDF ----------- */
+
+    exportarPDF(): void {
+
+        // LÓGICA ANGULAR:
+        // - Obtener los participantes que se desean exportar.
+        // - Generar el documento PDF.
+        // - Descargar el archivo en el dispositivo.
+
+    }
+
+  /*--------------------------------------------------------------- */
+
+
+  /*---------------------- DATOS DE PRUEBA ------------------------ */
+  
     participantes: ParticipanteCensado[] = [
 
         {
@@ -139,28 +162,7 @@ export class Participantes {
         }
 
     ];
-    /*----------------------------------------------------------------*/
-    
 
-    /*-------- INICIAR EL COMPONENTE CON SUS MODALES OCULTOS -------- */
-
-    mostrarInvitacionModal: boolean = false;
-    mostrarEliminarModal: boolean = false;
-
-    /*----------------------------------------------------------------*/
-
-
-    /*------------ LÓGICA PARA EXPORTAR LA TABLA A UN PDF ----------- */
-
-    exportarPDF(): void {
-
-        // LÓGICA ANGULAR:
-        // - Obtener los participantes que se desean exportar.
-        // - Generar el documento PDF.
-        // - Descargar el archivo en el dispositivo.
-
-    }
-
-    /*--------------------------------------------------------------- */
+  /*----------------------------------------------------------------*/
 
 }

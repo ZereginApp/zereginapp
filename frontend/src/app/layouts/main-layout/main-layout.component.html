@@ -6,22 +6,25 @@
 
 <div class="contenedor-principal">
 
-    <!-- ===================================================== -->
-    <!-- SIDEBAR: NAVEGACIÓN PARA ESCRITORIO                    -->
-    <!-- ===================================================== -->
+    <!-- ===================================================== 
+        SIDEBAR: NAVEGACIÓN PARA ESCRITORIO                    
+     ===================================================== -->
     <app-sidebar [modo]="modo"></app-sidebar>
 
-    <!-- ===================================================== -->
-    <!-- HEADER: MÓVILES Y TABLETS                             -->
-    <!-- ===================================================== -->
+    <!-- ===================================================== 
+        HEADER: MÓVILES Y TABLETS                             
+     ===================================================== -->
     <app-mobile-header [modo]="modo"></app-mobile-header>
 
-    <!-- ===================================================== -->
-    <!-- CONTENIDO PRINCIPAL                                   -->
-    <!-- ===================================================== -->
+    <!-- ===================================================== 
+        CONTENIDO PRINCIPAL                                   
+    ===================================================== -->
     <main>
 
-        <!-- Información de la cuadrilla y del usuario -->
+        <!-- ================================================
+            INFORMACIÓN DE LA CUADRILLA 
+        ================================================ -->
+
         <!-- La fecha y el avatar se cargarán dinámicamente -->
         <section class="cabecera-pc texto-responsivo-pequeno">
 
@@ -32,9 +35,9 @@
 
                 <span>●</span>
 
-                <!--Elemento dinámico. Tiene lógica para que la fecha se actualice-->
+                <!--Elemento dinámico. La fecha está falseada utilizando el calendario.service -->
                 <span>
-                    {{ fechaActual | date:'EEEE, d \'de\' MMMM \'de\' yyyy':'':'es' }}
+                    {{ calendario.fechaActual | date:'EEEE, d \'de\' MMMM \'de\' yyyy':'':'es' }}
                 </span>
 
             </div>
@@ -63,7 +66,7 @@
                 <!-- Indicador de pertenencia a la junta directiva -->
                 <div class="etiqueta etiqueta-gris">
 
-                    <span class="w-2.5 h-2.5 2xl:w-3 2xl:h-3 rounded-full bg-verde-fuerte"></span>
+                    <span class="indicador-perfil-activo"></span>
 
                     <strong class="texto-responsivo-pequeno text-gris-fuerte">
                         Junta directiva
@@ -75,14 +78,18 @@
 
         </section>
 
-        <!-- Contenedor que ocupa el espacio sobrante -->
+        <!-- ================================================
+            CONTENIDO PRINCIPAL DE LA PÁGINA
+        ================================================ -->
         <section class="contenedor-componentes">
 
             <router-outlet></router-outlet>
 
         </section>
 
-        <!-- Pie de página -->
+        <!-- ================================================
+            PIE DE CONTENIDO PRINCIPAL - INFORMACIÓN LEGAL
+        ================================================ -->
         <section class="pie-pc texto-responsivo-pequeno">
 
             <span>ZereginApp Cuadrillas ● Vitoria-Gasteiz</span>
@@ -93,9 +100,9 @@
 
     </main>
 
-    <!-- ===================================================== -->
-    <!-- NAVEGACIÓN INFERIOR: MÓVILES Y TABLETS                -->
-    <!-- ===================================================== -->
+    <!-- ===================================================== 
+        NAVEGACIÓN INFERIOR: MÓVILES Y TABLETS                
+     ===================================================== -->
     <app-mobile-footer [modo]="modo"></app-mobile-footer>
 
 </div>

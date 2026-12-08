@@ -11,6 +11,10 @@
 
 <section class="seccion-componente">
 
+    <!-- ====================================================== 
+        CABECERA                                     
+    ====================================================== -->
+
     <app-cabecera-seccion-componente
         titulo = "AJUSTES DE PERFIL"
     >
@@ -18,9 +22,14 @@
 
     <div class="botones-perfil">
 
+    <!-- ====================================================== 
+        AJUSTES DE PERFIL                                     
+    ====================================================== -->
+
         <!-- EDITAR PERFIL -->
         <button
             type="button"
+            (click)="mostrarEditarPerfil = true"
             class="boton-base-icono boton-azul-intenso font-bold"        >
 
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -38,6 +47,7 @@
         <!-- CAMBIAR CONTRASEÑA -->
         <button
             type="button"
+            (click)="mostrarCambiarContrasenaModal = true"
             class="boton-base-icono boton-azul-intenso font-bold"
         >
 
@@ -51,5 +61,26 @@
         </button>
 
     </div>
+
+    <!-- ================================================
+        VENTANAS MODALES
+    ================================================ -->
+
+    <!-- Ventana modal para invitar a una persona participante -->
+    <app-cambiar-contrasena-modal
+        *ngIf="mostrarCambiarContrasenaModal"
+        (cerrarCambiarContrasena)="mostrarCambiarContrasenaModal = false"
+    >
+    </app-cambiar-contrasena-modal>
+
+    <!-- Ventana modal para editar el perfil -->
+    <app-editar-perfil-modal
+        *ngIf="mostrarEditarPerfil"
+        [modo]="'usuario'"
+        [participante]="participante"
+        (guardar)="guardarPerfil($event)"
+        (cerrarEditarPerfil)="mostrarEditarPerfil = false"
+    >
+    </app-editar-perfil-modal>
 
 </section>

@@ -7,9 +7,73 @@ import { Tarea } from '../../../models/tarea.model';
   templateUrl: './mis-tareas.component.html',
   styleUrl: './mis-tareas.component.css',
 })
+
 export class MisTareas {
 
-    /*------------- LISTA DE TAREAS PARA COMPROBACIONES ------------- */
+    /*------ LÓGICA PARA CALCULAR EL CUMPLIMIENTO DEL COMPROMISO ----- */
+
+        comentario: string = "";
+        tipoCompromisoMin: "horas" | "tareas" = "horas";
+    
+        /*Estos datos hay que descargarlos de la BBDD o calcularlos*/
+        horasCompromiso: number = 6;
+        compromisoMin: number = 5;
+        cumplimientoCompromiso: number = 0;
+        color: "" | "azul" | "rojo" | "verde" | "naranja" | "gris" = "";
+
+        ngOnInit() {
+
+            if (this.tipoCompromisoMin === "horas") {
+
+                this.cumplimientoCompromiso = (this.horasCompromiso / this.compromisoMin) * 100;
+
+            } else if (this.tipoCompromisoMin === "tareas") {
+
+                // Contamos las tareas confirmadas o finalizadas.
+                const tareasCompletadas = this.misTareas.filter(
+                    tarea => tarea.estado === "CONFIRMADA" || tarea.estado === "FINALIZADA"
+                ).length;
+
+                // Calculamos el porcentaje de cumplimiento.
+                this.cumplimientoCompromiso = (tareasCompletadas / this.compromisoMin) * 100;
+
+            }
+
+            if(this.cumplimientoCompromiso < 25 ) {
+
+                this.comentario = "Compromiso inexistente";
+                this.color = "rojo";
+
+            } else if (this.cumplimientoCompromiso >= 25 && this.cumplimientoCompromiso < 50) {
+
+                this.comentario = "Bajo compromiso";
+                this.color = "naranja";
+
+            } else if (this.cumplimientoCompromiso >= 50 && this.cumplimientoCompromiso < 75) {
+
+                this.comentario = "Aún le falta";
+                this.color = "azul";
+
+            } else if (this.cumplimientoCompromiso >= 75 && this.cumplimientoCompromiso < 100) {
+
+                this.comentario = "Cerca de cumplimiento";
+                this.color = "verde";
+
+            } else if (this.cumplimientoCompromiso >= 100) {
+
+                this.comentario = "Compromiso cumplido";
+                this.color = "verde";
+
+            }
+
+        }
+
+    /*---------------------------------------------------------------- */
+
+
+    /*---------------------- DATOS DE PRUEBA ------------------------ */
+
+        // Lista de tareas programadas para el día 5 de agosto de 2026.    
         misTareas: Tarea[] = [
 
             {
@@ -145,67 +209,7 @@ export class MisTareas {
             },
 
         ];
+        
     /*--------------------------------------------------------------- */
-
-
-    /*------ LÓGICA PARA CALCULAR EL CUMPLIMIENTO DEL COMPROMISO ----- */
-
-        comentario: string = "";
-        tipoCompromisoMin: "horas" | "tareas" = "horas";
-    
-        /*Estos datos hay que descargarlos de la BBDD o calcularlos*/
-        horasCompromiso: number = 6;
-        compromisoMin: number = 5;
-        cumplimientoCompromiso: number = 0;
-        color: "" | "azul" | "rojo" | "verde" | "naranja" | "gris" = "";
-
-        ngOnInit() {
-
-            if (this.tipoCompromisoMin === "horas") {
-
-                this.cumplimientoCompromiso = (this.horasCompromiso / this.compromisoMin) * 100;
-
-            } else if (this.tipoCompromisoMin === "tareas") {
-
-                // Contamos las tareas confirmadas o finalizadas.
-                const tareasCompletadas = this.misTareas.filter(
-                    tarea => tarea.estado === "CONFIRMADA" || tarea.estado === "FINALIZADA"
-                ).length;
-
-                // Calculamos el porcentaje de cumplimiento.
-                this.cumplimientoCompromiso = (tareasCompletadas / this.compromisoMin) * 100;
-
-            }
-
-            if(this.cumplimientoCompromiso < 25 ) {
-
-                this.comentario = "Compromiso inexistente";
-                this.color = "rojo";
-
-            } else if (this.cumplimientoCompromiso >= 25 && this.cumplimientoCompromiso < 50) {
-
-                this.comentario = "Bajo compromiso";
-                this.color = "naranja";
-
-            } else if (this.cumplimientoCompromiso >= 50 && this.cumplimientoCompromiso < 75) {
-
-                this.comentario = "Aún le falta";
-                this.color = "azul";
-
-            } else if (this.cumplimientoCompromiso >= 75 && this.cumplimientoCompromiso < 100) {
-
-                this.comentario = "Cerca de cumplimiento";
-                this.color = "verde";
-
-            } else if (this.cumplimientoCompromiso >= 100) {
-
-                this.comentario = "Compromiso cumplido";
-                this.color = "verde";
-
-            }
-
-        }
-
-    /*---------------------------------------------------------------- */
 
 }

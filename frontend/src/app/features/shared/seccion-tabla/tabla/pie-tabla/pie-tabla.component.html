@@ -80,7 +80,7 @@
                     [disabled]="paginaActual === 1 || totalPaginas === 0"
                     [ngClass]="paginaActual === 1 || totalPaginas === 0
                         ? 'opacity-40 cursor-not-allowed'
-                        : 'hover:bg-azul-suave active:bg-azul-claro cursor-pointer'"
+                        : 'boton-paginacion-disponible'"
                 >
                     &lt;
                 </button>
@@ -103,8 +103,8 @@
                         (click)="cambiarPagina(pagina)"
                         [attr.aria-current]="paginaActual === pagina ? 'page' : null"
                         [ngClass]="paginaActual === pagina
-                            ? 'bg-azul-fuerte text-fondo-secundario border-azul-fuerte'
-                            : 'bg-fondo-secundario hover:bg-azul-suave active:bg-azul-claro'"
+                            ? 'boton-paginacion-activo'
+                            : 'boton-paginacion-numero'"
                         class="cursor-pointer"
                     >
                         {{ pagina }}
@@ -122,7 +122,7 @@
                     [disabled]="paginaActual >= totalPaginas || totalPaginas === 0"
                     [ngClass]="paginaActual >= totalPaginas || totalPaginas === 0
                         ? 'opacity-40 cursor-not-allowed'
-                        : 'hover:bg-azul-suave active:bg-azul-claro cursor-pointer'"
+                        : 'boton-paginacion-disponible'"
                 >
                     &gt;
                 </button>
@@ -174,21 +174,24 @@
 
 
             <!-- BOTÓN PRINCIPAL -->
+            @if (tipoElemento != "registro") {
 
-            <button
-                type="button"
-                (click)="accionPrincipal.emit()"
-                class="boton-pequeno-icono boton-azul-intenso"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14m-7-7h14"/>
-                    <circle cx="12" cy="12" r="10"/>
-                </svg>
+                <button
+                    type="button"
+                    (click)="accionPrincipal.emit()"
+                    class="boton-pequeno-icono boton-azul-intenso"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14m-7-7h14"/>
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
 
-                <span>{{ textoBotonPrincipal }}</span>
+                    <span>{{ textoBotonPrincipal }}</span>
 
-            </button>
+                </button>
 
+            }
+            
         </div>
 
     </div>

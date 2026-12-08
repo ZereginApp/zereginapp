@@ -7,6 +7,7 @@ import { CalendarioService } from '../../../services/calendario/calendario.servi
   templateUrl: './calendario.component.html',
   styleUrl: './calendario.component.css'
 })
+
 export class Calendario {
 
   /*-------------- LÓGICA DEL CALENDARIO --------------- */
@@ -15,4 +16,5 @@ export class Calendario {
   constructor(public calendario: CalendarioService) {}
 
   /*---------------------------------------------------- */
+  
 }

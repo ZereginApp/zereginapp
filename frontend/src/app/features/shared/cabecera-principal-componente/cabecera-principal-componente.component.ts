@@ -8,11 +8,14 @@ import { Component, Input } from '@angular/core';
 })
 export class CabeceraPrincipalComponente {
 
-  // DATOS QUE RECIBE DEL COMPONENTE PADRE
+  /*------------ DATOS DE ENTRADA QUE RECIBE EL COMPONENTE ------------*/
+
     @Input() titulo!: string;
     @Input() cuadrilla: string ="";
     @Input() antiguedad: number = -1;
     @Input() descripcion: string="";
     @Input() nombre: string="";    
 
+  /*----------------------------------------------------------------*/
+  
 }

@@ -10,11 +10,15 @@
 
 <div class="acciones-usuario">
 
-    @if (modo === 'usuario') {
-    <!-- Acceso al modo administrador (Visible desde el modo usuario. Habrá que decirle por lógica también 
-         que este sólo lo muestre a usuarios logueados con permisis de administrador)
-    -->
+    <!-- ================================================
+        BOTÓN DE MODO USUARIO/ADMINISTRADOR
+    ================================================ --> 
 
+    @if (modo === 'usuario') {
+
+        <!-- Acceso al modo administrador (Visible desde el modo usuario. Habrá que decirle por lógica también 
+            que este sólo lo muestre a usuarios logueados con permisis de administrador)
+        -->
         <a 
             routerLink="/admin/dashboard" 
             class="boton-gris-intenso boton-base-icono"
@@ -32,13 +36,14 @@
         </a>
 
     } @if (modo === 'admin') {
-    <!-- Acceso al modo usuario (Visible desde el modo usuario)-->
 
+        <!-- Acceso al modo usuario (Visible desde el modo usuario)-->
         <!-- LÓGICA ANGULAR: Tendrá que sustituirse "BST-P-0001" por el id del usuario logueado -->
         <a 
             [routerLink]="['/usuario/inicio', 'BST-P-0001']" 
             class="boton-gris-intenso boton-base-icono"
         >
+            
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 
                 <path d="M0 0h24v24H0z" fill="none" />
@@ -61,7 +66,8 @@
         (click)="cerrarSesion()"
         class="boton-rojo-intenso boton-base-icono"
     >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 2xl:w-8 2xl:h-8 shrink-0" viewBox="0 0 24 24">
+    
+        <svg xmlns="http://www.w3.org/2000/svg" class="icono-mediano" viewBox="0 0 24 24">
 
             <path d="M0 0h24v24H0z" fill="none" />
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 12h9m0 0l-3.333-4M22 12l-3.333 4M14 7V5.174a2 2 0 0 0-2.166-1.993l-8 .666A2 2 0 0 0 2 5.84v12.32a2 2 0 0 0 1.834 1.993l8 .667A2 2 0 0 0 14 18.826V17" />

@@ -5,11 +5,13 @@
      Recibe unos parámetros y con eso genera la fila.
 
     CRITERIOS DE DISEÑO:
-    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
--->
+    - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.   -->
 <!-- =========================================================================================== -->
 
-<!-- Nombre y descripcion corta -->
+<!-- ==================================================
+     NOMBRE Y DESCRIPCIÓN CORTA                       
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
@@ -25,7 +27,10 @@
 
 </td>
 
-<!-- Categoría -->
+<!-- ==================================================
+     CATEGORÍA                      
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
@@ -34,14 +39,20 @@
     {{tarea.categoria}}
 </td>
 
-<!-- Horario -->
+<!-- ==================================================
+     HORARIO                       
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
     }"
     class="whitespace-nowrap text-center">{{tarea.horaInicio}} - {{tarea.horaFin}}</td>
 
-<!-- Ubicación -->
+<!-- ==================================================
+     UBICACIÓN                      
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
@@ -50,7 +61,10 @@
     {{tarea.ubicacion}}
 </td>
 
-<!-- Ocupación -->
+<!-- ==================================================
+     OCUPACIÓN                       
+ ================================================== -->
+
 <td class="min-w-20">
             
     <div class="ocupacion">
@@ -118,18 +132,19 @@
 
         </div>
 
-
     </div>
 
 </td>
 
-<!-- Estado -->
+<!-- ==================================================
+     ESTADO                       
+ ================================================== -->
 <td>
 
     <div class ="flex flex-col gap-2 justify-center items-center">
 
         <!-- ESTADO DE LA TAREA -->
-        <div class="flex justify-center">
+        <div class="celda-contenido-centrado">
 
             <span
                 class="etiqueta"
@@ -149,13 +164,13 @@
 
         @if (tarea.responsable == "") {
 
-            <div class="flex justify-center">
+            <div class="celda-contenido-centrado">
 
                 <span
                     [ngClass]="{
                         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
                     }" 
-                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo px-2 py-1 rounded-xl whitespace-nowrap">
+                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo etiqueta-tabla-compacta">
 
                     <strong>Sin responsable</strong>
 
@@ -169,16 +184,19 @@
 
 </td>
 
-<!-- Antigüedad -->
+<!-- ==================================================
+     ANTIGÜEDAD                       
+ ================================================== -->
+
 <td>
 
-    <div class="flex justify-center">
+    <div class="celda-contenido-centrado">
 
         <span
             [ngClass]="{
                 'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
             }" 
-            class="inline-flex flex-col bg-indigo-100 px-3 py-2 rounded-xl text-stone-600 whitespace-nowrap">
+            class="etiqueta-resumen-tabla">
 
             <strong>Antigüedad</strong>
 
@@ -190,11 +208,14 @@
     
 </td>
 
-<!-- Espera -->
+<!-- ==================================================
+     ESPERA                       
+ ================================================== -->
+
 <td>
 
     <!-- ESPERA DE LA TAREA -->
-    <div class="flex justify-center">
+    <div class="celda-contenido-centrado">
 
         <span
             class="etiqueta"
@@ -220,10 +241,12 @@
 
 </td>
 
-<!-- Acciones -->
+<!-- ==================================================
+     ACCIONES                       
+ ================================================== -->
 <td>
 
-    <div class="flex flex-col justify-center items-center gap-2">
+    <div class="acciones-centradas">
 
         <button
             (click)="gestionarTarea()"
@@ -232,7 +255,7 @@
                 'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA',
                 'boton-azul-intenso': tarea.estado !== 'FINALIZADA'
             }"
-            class="boton-pequeno-sin-icono font-bold text-sm w-fit"
+            class="boton-pequeno-sin-icono titulo-accion-compacta"
         >
             Gestionar →
         </button>

@@ -1,0 +1,269 @@
+<!-- ============================ tarjeta-asignar-tarea.component.html =========================== -->
+<!-- Este sub-componente muestra las tarjetas de las tareas disponibles dentro del modal 
+     asignar tarea. 
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Información de la tarea organizada en una tarjeta.
+     - Botones adaptados a los distintos tamaños de pantalla.                                    -->
+<!-- =========================================================================================== -->
+
+<article class="tarjeta-asignar-tarea">
+
+    <div class="tarjeta-asignar-tarea-distribucion">
+
+        <!-- ================================================
+             INFORMACIÓN PRINCIPAL DE LA TAREA
+        ================================================= -->
+
+        <div class="tarjeta-asignar-tarea-distribucion">
+
+            <!-- Icono genérico de tarea -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-destacado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M9 3V2h6v1M8 9h8M8 13h8M8 17h5" />
+            
+            </svg>
+
+            <div class="datos-turno-compactos">
+
+                <!-- Nombre de la tarea -->
+                <strong class="nombre-tarea-asignable">
+                    {{ tarea.nombre }}
+                </strong>
+
+                <!-- Plazas disponibles -->
+                <span class="etiqueta-turno-disponible">
+                    {{ plazasDisponibles }} plazas disponibles
+                </span>
+
+                <!-- Fecha y horario de la tarea -->
+                <div class="columna-datos-no-reducible">
+
+                    <!-- Fecha -->
+                    <div class="fila-datos-entre-extremos">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24" >
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                <rect width="20" height="18" x="2" y="4" rx="4" />
+                                <path d="M8 2v4m8-4v4M2 10h20" />
+                            
+                            </g>
+                        
+                        </svg>
+
+                        <p class="text-stone-700 whitespace-nowrap">
+                            {{ tarea.fecha | date:'dd/MM/yyyy' }}
+                        </p>
+
+                    </div>
+
+                    <!-- Horario -->
+                    <div class="fila-datos-entre-extremos">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="m15 16l-2.414-2.414A2 2 0 0 1 12 12.172V6" />
+                            </g>
+                        
+                        </svg>
+
+                        <p class="text-stone-700 whitespace-nowrap">
+                            {{ tarea.horaInicio }} - {{ tarea.horaFin }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================
+             REQUISITOS Y OCUPACIÓN
+        ================================================= -->
+
+        <div class="datos-ocupacion-turno">
+
+            <!-- Requisitos -->
+            <div class="bloque-datos-compacto">
+
+                <strong>Requisitos:</strong>
+
+                <!-- Requisito de categoría -->
+                <div class="fila-ocupacion-turno">
+
+                    <span>● {{ tarea.requisito_categoria }}</span>
+
+                    @if (cumpleCategoria) {
+
+                        <!-- El participante cumple el requisito de categoría -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24" >
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                                <circle cx="12" cy="12" r="10" />
+                            
+                            </g>
+                        
+                        </svg>
+
+                    } @else {
+
+                        <!-- El participante NO cumple el requisito de categoría -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m9 9l6 6m0-6l-6 6" />
+                            </g>
+                        
+                        </svg>
+
+                    }
+
+                </div>
+
+                <!-- Requisito de antigüedad -->
+                <div class="fila-ocupacion-turno">
+
+                    <span>● Antigüedad min: {{ tarea.antiguedad_min }} años</span>
+
+                    @if (cumpleAntiguedad) {
+
+                        <!-- El participante cumple el requisito de antigüedad -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24">
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            
+                            <g fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                                <circle cx="12" cy="12" r="10" />
+                            </g>
+                        
+                        </svg>
+
+                    } @else {
+
+                        <!-- El participante NO cumple el requisito de antigüedad -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24" >
+                            
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m9 9l6 6m0-6l-6 6" />
+                            </g>
+                        
+                        </svg>
+
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- Ocupación -->
+            <div class="bloque-datos-compacto">
+
+                <strong>Ocupación:</strong>
+
+                <div class="columna-datos-compacta">
+
+                    <div class="fila-extremos-compacta">
+
+                        <span>
+                            {{ tarea.plazasOcupadas }}/{{ tarea.plazasMaximas }}
+                        </span>
+
+                        <strong>
+                            {{ porcentajeOcupacion }}%
+                        </strong>
+
+                    </div>
+
+                    <div class="pista-ocupacion-turno">
+
+                        <div
+                            class="avance-ocupacion-turno"
+                            [style.width.%]="porcentajeOcupacion"
+                        >
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================
+         AVISO DE INCUMPLIMIENTO DE REQUISITOS
+    ================================================= -->
+
+    @if (!cumpleRequisitos) {
+
+        <div class="aviso-error-seleccion">
+
+            <p class="text-red-700 font-medium">
+                El participante no cumple todos los requisitos para esta tarea.
+                Si deseas asignársela igualmente, debes justificar la asignación.
+            </p>
+
+        </div>
+
+    }
+
+    <!-- ================================================
+        SELECCIONAR TAREA
+    ================================================ -->
+
+    <div class="accion-centrada-con-margen">
+
+        @if (mostrarBotonSeleccionar) {
+
+            <div class="accion-centrada-con-margen">
+
+                <button
+                    type="button"
+                    (click)="seleccionarTarea.emit(tarea)"
+                    [disabled]="bloqueada"
+                    [ngClass]="seleccionada
+                        ? 'boton-accion-modal-seleccionada'
+                        : bloqueada
+                            ? 'boton-accion-modal-bloqueada'
+                            : 'boton-accion-modal-disponible'"
+                    class="boton-accion-modal"
+                >
+                    @if (seleccionada) {
+                        Tarea seleccionada
+                    } @else {
+                        Seleccionar esta tarea
+                    }
+                </button>
+
+            </div>
+
+        }
+
+    </div>
+
+</article>

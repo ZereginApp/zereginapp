@@ -7,7 +7,9 @@ import { Output, EventEmitter } from '@angular/core';
   templateUrl: './olvido-contrasena-modal.component.html',
   styleUrl: './olvido-contrasena-modal.component.css',
 })
+
 export class OlvidoContrasenaModal {
+
 
   /*------------------ LÓGICA DEL BOTÓN DE CERRAR ------------------ */
   @Output() cerrarOlvidoContrasena = new EventEmitter<void>();
