@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CalendarioService } from '../../services/calendario/calendario.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -7,7 +8,11 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css',
 })
+
 export class MainLayout implements OnInit {
+
+  constructor(private route: ActivatedRoute, public calendario: CalendarioService) {}
+
 
   /*----------------- LÓGICA PARA EXTRAER EL MODO ----------------- */
 
@@ -17,24 +22,17 @@ export class MainLayout implements OnInit {
     */
     modo: 'admin' | 'usuario'  = 'usuario';
 
-    constructor(private route: ActivatedRoute) {}
-
     ngOnInit(): void {
 
-        // Recuperamos el modo definido en las rutas
-        this.route.data.subscribe(datos => {
+      // Recuperamos el modo definido en las rutas
+      this.route.data.subscribe(datos => {
 
-            this.modo = datos['modo'];
+          this.modo = datos['modo'];
 
-        });
+      });
 
     }
-    /*----------------------------------------------------------------*/
-  
-  
-   /*-------------- LÓGICA PARA MOSTRAR FECHA ACTUAL --------------- */
-  // Fecha actual
-  fechaActual: Date = new Date();
+
   /*----------------------------------------------------------------*/
      
   }

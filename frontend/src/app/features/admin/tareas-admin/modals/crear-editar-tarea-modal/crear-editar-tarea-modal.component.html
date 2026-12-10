@@ -1,0 +1,788 @@
+<!-- ========================== crear-editar-tarea-modal.component.html ========================= -->
+<!-- Sub-componente modal que muestra un formulario para que un administrador pueda crear o editar
+     una tarea..                                              
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            
+    - Adaptar tarjetas, gráficos y textos a todos los tamaños de pantalla.
+    - Mantener una distribución coherente con el resto del panel de administración.              -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<div class="fondo-modal">
+
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <!-- Icono -->
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" >
+                
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+            
+            </svg>
+
+            <!-- Títulos -->
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    {{ modoCrear ? 'Crear tarea' : 'Editar tarea' }}
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    {{ modoCrear
+                        ? 'Introduce la información necesaria para crear una nueva tarea.'
+                        : 'Modifica la información de esta tarea.' }}
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             FORMULARIO
+        ================================================ -->
+
+        <form
+            #formulario
+            class="formulario-modal-espaciado"
+            (input)="reiniciarResultado($event)"
+            (change)="reiniciarResultado($event)"
+            (submit)="$event.preventDefault()"
+        >
+
+            <!-- ================================================
+                 INFORMACIÓN GENERAL
+            ================================================ -->
+
+            <section class="seccion-datos-modal">
+
+                <app-cabecera-seccion-componente
+                    titulo="INFORMACIÓN GENERAL"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Nombre -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="nombre">
+                        Nombre de la tarea
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="nombre"
+                            name="nombre"
+                            type="text"
+                            required
+                            maxlength="100"
+                            [(ngModel)]="nombre"
+                            placeholder="Nombre de la tarea"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Categoría -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="categoria">
+                        Categoría
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <select id="categoria" name="categoria" required [(ngModel)]="categoria" class="entrada-integrada"
+                        >
+
+                            <option value="">
+                                Selecciona una categoría
+                            </option>
+
+                            <option *ngFor="let categoriaDisponible of categorias" [value]="categoriaDisponible" >
+                                {{ categoriaDisponible }}
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Descripción corta -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="descripcionCorta">
+                        Descripción corta
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="descripcionCorta"
+                            name="descripcionCorta"
+                            type="text"
+                            required
+                            maxlength="150"
+                            [(ngModel)]="descripcionCorta"
+                            placeholder="Breve descripción de la tarea"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Descripción larga -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="descripcionLarga">
+                        Descripción detallada
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <textarea
+                            id="descripcionLarga"
+                            name="descripcionLarga"
+                            required
+                            rows="4"
+                            [(ngModel)]="descripcionLarga"
+                            placeholder="Explica en qué consiste la tarea..."
+                            class="area-texto-integrada"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================
+                 IMAGEN DE LA TAREA
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="IMAGEN DE LA TAREA"
+                    class="text-gris-oscuro"
+                    descripcion="Selecciona la imagen que aparecerá en la tarjeta de la tarea."
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Cuadrícula de imágenes -->
+
+                <div class="visor-selector-imagen">
+
+                    <div class="cuadricula-selector-imagen">
+
+                        <button
+                            *ngFor="let imagen of imagenesDisponibles"
+                            type="button"
+                            class="opcion-selector-imagen"
+                            [class.border-verde-fuerte]="imagenSeleccionada === imagen"
+                            [class.bg-verde-claro]="imagenSeleccionada === imagen"
+                            [class.border-gris-suave]="imagenSeleccionada !== imagen"
+                            [class.hover:border-azul-fuerte]="imagenSeleccionada !== imagen"
+                            [attr.aria-pressed]="imagenSeleccionada === imagen"
+                            [attr.aria-label]="'Seleccionar imagen ' + imagen"
+                            (click)="seleccionarImagen(imagen)"
+                        >
+
+                            <img [src]="obtenerRutaImagen(imagen)" [alt]="'Imagen de tarea ' + imagen" class="imagen-tarea-selector" >
+
+                            <!-- Indicador de selección -->
+                            <span
+                                *ngIf="imagenSeleccionada === imagen"
+                                class="marca-imagen-seleccionada"
+                            >
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" >
+                                    
+                                    <path d="m5 12 4 4L19 6"/>
+                                
+                                </svg>
+
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================================
+                 FECHA Y HORARIO
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="FECHA Y HORARIO"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Fecha -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="fecha">
+                        Fecha de la tarea
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="fecha"
+                            name="fecha"
+                            type="date"
+                            required
+                            [(ngModel)]="fecha"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Horario -->
+
+                <div class="cuadricula-opciones-formulario">
+
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="horaInicio">
+                            Hora de inicio
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="horaInicio"
+                                name="horaInicio"
+                                type="time"
+                                required
+                                [(ngModel)]="horaInicio"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="horaFin">
+                            Hora de finalización
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="horaFin"
+                                name="horaFin"
+                                type="time"
+                                required
+                                [(ngModel)]="horaFin"
+                                [min]="horaInicio"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================================
+                 UBICACIÓN E INSTRUCCIONES
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="UBICACIÓN E INSTRUCCIONES"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Ubicación -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="ubicacion">
+                        Punto de encuentro
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="ubicacion"
+                            name="ubicacion"
+                            type="text"
+                            required
+                            maxlength="150"
+                            [(ngModel)]="ubicacion"
+                            placeholder="Lugar donde se realizará la tarea"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Instrucciones -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="instrucciones">
+                        Instrucciones adicionales
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <textarea
+                            id="instrucciones"
+                            name="instrucciones"
+                            rows="4"
+                            required
+                            [(ngModel)]="instrucciones"
+                            placeholder="Indicaciones para los participantes..."
+                            class="area-texto-integrada"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================================
+                 PLAZAS
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="PLAZAS"
+                    class="text-gris-oscuro"
+                    descripcion="Establece el número de participantes necesarios."
+                >
+                </app-cabecera-seccion-componente>
+
+                <div class="cuadricula-opciones-formulario">
+
+                    <!-- Plazas mínimas -->
+
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="plazasMinimas">
+                            Plazas mínimas
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="plazasMinimas"
+                                name="plazasMinimas"
+                                type="number"
+                                min="1"
+                                required
+                                [(ngModel)]="plazasMinimas"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Plazas máximas -->
+
+                    <div class="campo-escrito-label w-full">
+
+                        <label for="plazasMaximas">
+                            Plazas máximas
+                        </label>
+
+                        <div class="campo-escrito w-full">
+
+                            <input
+                                id="plazasMaximas"
+                                name="plazasMaximas"
+                                type="number"
+                                min="1"
+                                [min]="plazasMinimas"
+                                required
+                                [(ngModel)]="plazasMaximas"
+                                class="w-full min-w-0"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================================
+                 REQUISITOS
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="REQUISITOS"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Antigüedad mínima -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="antiguedadMinima">
+                        Antigüedad mínima (años)
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="antiguedadMinima"
+                            name="antiguedadMinima"
+                            type="number"
+                            min="0"
+                            required
+                            [(ngModel)]="antiguedadMinima"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Categoría requerida -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="requisitoCategoria">
+                        Categoría requerida
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <select id="requisitoCategoria" name="requisitoCategoria" required [(ngModel)]="requisitoCategoria" class="entrada-integrada" >
+
+                            <option value="Blusa/Neska">Blusa o Neska</option>
+
+                            <option value="Blusa">Blusa</option>
+
+                            <option value="Neska">Neska</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================================================
+                 INSCRIPCIONES Y LISTA DE ESPERA
+            ================================================ -->
+
+            <section class="seccion-datos-modal separador-formulario">
+
+                <app-cabecera-seccion-componente
+                    titulo="INSCRIPCIONES Y LISTA DE ESPERA"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <!-- Plazo de inscripción -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="plazoInscripcion">
+                        Fecha límite de inscripción
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="plazoInscripcion"
+                            name="plazoInscripcion"
+                            type="date"
+                            required
+                            [max]="plazoDesinscripcion || fecha"
+                            [(ngModel)]="plazoInscripcion"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Plazo de desinscripción -->
+
+                <div class="campo-escrito-label w-full">
+
+                    <label for="plazoDesinscripcion">
+                        Fecha límite para desinscribirse
+                    </label>
+
+                    <div class="campo-escrito w-full">
+
+                        <input
+                            id="plazoDesinscripcion"
+                            name="plazoDesinscripcion"
+                            type="date"
+                            required
+                            [min]="plazoInscripcion"
+                            [max]="fecha"
+                            [(ngModel)]="plazoDesinscripcion"
+                            class="w-full min-w-0"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Lista de espera -->
+
+                <label class="opcion-publicacion-tarea">
+
+                    <input
+                        type="checkbox"
+                        name="listaEsperaPosible"
+                        [(ngModel)]="listaEsperaPosible"
+                        class="casilla-publicacion-tarea"
+                    >
+
+                    <span class="texto-responsivo-pequeno">
+                        Permitir lista de espera
+                    </span>
+
+                </label>
+
+            </section>
+
+
+            <!-- ================================================
+                 AVISOS SOBRE PARTICIPANTES AFECTADOS
+                 Solo se muestran al editar y si hay avisos.
+            ================================================ -->
+
+            <section
+                *ngIf="modoEditar && (avisosEdicion.length > 0 || bloqueoPlazas)"
+                class="aviso-publicacion-tarea"
+            >
+
+                <div class="cabecera-aviso-publicacion">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-aviso-edicion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        
+                        <path d="m10.29 3.86-8.1 14.14A2 2 0 0 0 3.92 21h16.16a2 2 0 0 0 1.73-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                    
+                    </svg>
+
+                    <span>
+                        Consecuencias de la modificación
+                    </span>
+
+                </div>
+
+                <!-- Aviso de plazas: bloquea el guardado -->
+
+                <div
+                    *ngIf="bloqueoPlazas"
+                    class="aviso-error-edicion-tarea"
+                >
+
+                    <strong>No se pueden guardar los cambios</strong>
+
+                    <p class="texto-responsivo-pequeno">
+                        Hay {{ numeroConfirmados }} participantes confirmados y estás estableciendo
+                        un máximo de {{ plazasMaximas }} plazas.
+                    </p>
+
+                    <p class="texto-responsivo-pequeno">
+                        Debes aumentar las plazas máximas o resolver las inscripciones sobrantes
+                        antes de guardar.
+                    </p>
+
+                </div>
+
+                <!-- Avisos informativos -->
+
+                <div
+                    *ngFor="let aviso of avisosEdicion"
+                    class="fila-icono-aviso texto-responsivo-pequeno"
+                >
+
+                    <span class="font-bold shrink-0">•</span>
+
+                    <p>
+                        {{ aviso }}
+                    </p>
+
+                </div>
+
+                <!-- Confirmación de lectura -->
+
+                <label
+                    *ngIf="avisosEdicion.length > 0"
+                    class="opcion-confirmacion-publicacion text-responsivo-pequeno"
+                >
+
+                    <input
+                        type="checkbox"
+                        name="avisosLeidos"
+                        [(ngModel)]="avisosLeidos"
+                        class="casilla-confirmacion-publicacion"
+                    >
+
+                    <span>He leído los avisos y acepto las consecuencias de estos cambios.</span>
+
+                </label>
+
+            </section>
+
+
+            <!-- ================================================
+                 MOTIVO DE LA MODIFICACIÓN
+                 Solo se muestra al editar.
+            ================================================ -->
+
+            <div *ngIf="modoEditar" class="campo-escrito-label w-full">
+
+                <label for="motivoEdicion">
+                    Motivo de la modificación
+                </label>
+
+                <div class="campo-escrito w-full">
+
+                    <textarea
+                        id="motivoEdicion"
+                        name="motivoEdicion"
+                        required
+                        minlength="5"
+                        [(ngModel)]="motivoEdicion"
+                        placeholder="Explica brevemente por qué se modifica esta tarea..."
+                        rows="3"
+                        class="w-full min-w-0"
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================
+                 BOTONES DEL MODAL
+            ================================================ -->
+
+            <div class="acciones-edicion-tarea">
+
+                <!-- Crear: guardar borrador -->
+
+                <button
+                    *ngIf="modoCrear"
+                    type="button"
+                    (click)="guardarBorrador(formulario)"
+                    [disabled]="tipoResultado === 'BORRADOR'"
+                    [ngClass]="tipoResultado === 'BORRADOR'
+                        ? 'boton-verde'
+                        : 'boton-gris-intenso'"
+                    class="boton-base-sin-icono font-bold w-full"
+                >
+                    {{ tipoResultado === 'BORRADOR'
+                        ? '✓ Borrador guardado correctamente'
+                        : 'Guardar borrador' }}
+                </button>
+
+                <!-- Crear: publicar -->
+
+                <button
+                    *ngIf="modoCrear"
+                    type="button"
+                    (click)="publicarTarea(formulario)"
+                    [disabled]="tipoResultado === 'PUBLICADA'"
+                    [ngClass]="tipoResultado === 'PUBLICADA'
+                        ? 'boton-verde'
+                        : 'boton-azul-intenso'"
+                    class="boton-base-sin-icono font-bold w-full"
+                >
+                    {{ tipoResultado === 'PUBLICADA'
+                        ? '✓ ¡Tarea publicada correctamente!'
+                        : 'Publicar tarea' }}
+                </button>
+
+                <!-- Editar: guardar cambios -->
+
+                <button
+                    *ngIf="modoEditar"
+                    type="button"
+                    (click)="guardarCambios(formulario)"
+                    [disabled]="!puedeGuardarCambios"
+                    [ngClass]="{
+                        'boton-gris-suave cursor-not-allowed': !motivoEdicion.trim() || motivoEdicion.trim().length < 5 || bloqueoPlazas || (avisosEdicion.length > 0 && !avisosLeidos),
+                        'boton-azul-intenso': puedeGuardarCambios,
+                        'boton-verde cursor-none': tipoResultado === 'EDITADA'
+                    }"
+                    class="boton-base-sin-icono font-bold w-full"
+                >
+
+                    {{ tipoResultado === 'EDITADA'
+                        ? '✓ Cambios guardados correctamente'
+                        : 'Guardar cambios' }}
+
+                </button>
+
+                <!-- Cerrar -->
+
+                <button
+                    type="button"
+                    (click)="cerrarCrearEditarTarea()"
+                    class="boton-base-sin-icono boton-rojo-intenso accion-editar-tarea"
+                >
+                    Cerrar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

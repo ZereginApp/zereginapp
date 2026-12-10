@@ -1,6 +1,6 @@
 <!-- ============================= compromiso-minimo.component.html ============================ -->
 <!-- Sub-componente específico de la página participantes que permite al administrador establecer
-     un compromiso mínimo de participación para todos los participandes de la cuadrilla, expresado
+     un compromiso mínimo de participación para todos los participantes de la cuadrilla, expresado
      en horas o en número de tareas.
 
     CRITERIOS DE DISEÑO:
@@ -8,64 +8,171 @@
 <!-- =========================================================================================== -->
 
 <section class="seccion-componente">
-
+    <!-- ================================================
+        CABECERA
+    ================================================= -->
     <app-cabecera-seccion-componente
-        titulo = "COMPROMISO MÍNIMO"
-        descripcion = "Fija un compromiso mínimo de participación para todos los participantes de la cuadrilla, expresado en horas o en número de tareas." 
+        titulo="COMPROMISO MÍNIMO"
+        descripcion="Fija un compromiso mínimo de participación para todos los participantes de la cuadrilla, expresado en horas o en número de tareas."
     >
     </app-cabecera-seccion-componente>
 
 
-    <div class="flex flex-col md:flex-row md:justify-center gap-3 md:gap-8 items-center">
+    <div class="seccion-compromiso">
 
-        @if (compromisoMinimo > 0) {
+        <!-- ================================================
+             FORMULARIO PARA ESTABLECER O EDITAR EL COMPROMISO
+        ================================================= -->
 
+        @if (mostrarFormulario) {
 
+            <form
+                (submit)="guardarCompromiso($event)"
+                class="formulario-compromiso"
+            >
 
-                    <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno aviso-azul px-2 py-3 flex flex-row items-center w-fit">
-                        
-                        <p class="">El compromiso mínimo fijado para estas fiestas de La Blanca 2026 es de <strong class="titulo-responsivo-base">{{ compromisoMinimo }} {{ tipoCompromiso }}</strong></p>
+                <!-- Cantidad -->
+                <div class="grupo-campo-flexible">
 
-                    </div>
+                    <label for="cantidadCompromiso" class="texto-responsivo-pequeno font-bold text-stone-600">
+                        Compromiso mínimo
+                    </label>
 
-                    <button class="boton-pequeno-icono boton-azul-intenso gap-2 px-2 font-bold">
+                    <input
+                        id="cantidadCompromiso"
+                        name="cantidad"
+                        type="number"
+                        min="1"
+                        step="1"
+                        [value]="compromisoMinimo > 0 ? compromisoMinimo : ''"
+                        placeholder="Introduzca una cantidad"
+                        required
+                        class="campo-compromiso texto-responsivo-pequeno"
+                    >
 
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                </div>
+
+                <!-- Tipo de compromiso -->
+                <div class="grupo-campo-flexible">
+
+                    <label for="tipoCompromiso" class="texto-responsivo-pequeno font-bold text-stone-600" >
+                        Tipo de compromiso
+                    </label>
+
+                    <select id="tipoCompromiso" name="tipo" [value]="tipoCompromiso || 'horas'" required class="campo-compromiso texto-responsivo-pequeno" >
+
+                        <option value="horas">Horas</option>
+                        <option value="tareas">Tareas</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Botones -->
+                <div class="acciones-compromiso">
+
+                    <button
+                        type="submit"
+                        class="boton-pequeno-icono boton-azul-intenso boton-compromiso"
+                    >
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                            <path d="M20 6 9 17l-5-5"/>
                         
                         </svg>
 
-                        <p>Editar</p>
-                        
+                        <p>Guardar</p>
+
                     </button>
+
+                    <button
+                        type="button"
+                        (click)="cancelarEdicion()"
+                        class="boton-pequeno-icono boton-cancelar-compromiso"
+                    >
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            
+                            <path d="m18 6-12 12M6 6l12 12"/>
+                        
+                        </svg>
+
+                        <p>Cancelar</p>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        } @else {
+
+            <!-- ================================================
+                 ESTADO ACTUAL DEL COMPROMISO
+            ================================================= -->
+
+            @if (compromisoMinimo > 0) {
+
+                <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno aviso-azul fila-umbral-compromiso">
+
+                    <p>
+                        El compromiso mínimo fijado para estas fiestas de La Blanca 2026 es de
+                        <strong class="titulo-responsivo-base">
+                            {{ compromisoMinimo }} {{ tipoCompromiso }}
+                        </strong>
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    (click)="abrirFormulario()"
+                    class="boton-pequeno-icono boton-azul-intenso etiqueta-umbral-compromiso"
+                >
+
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+
+                    </svg>
+
+                    <p>Editar</p>
+
+                </button>
 
 
             } @else {
 
+                <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno aviso-rojo dato-umbral-compromiso">
 
-                    <div class="contenedor-mensajes-sin-borde texto-responsivo-pequeno aviso-rojo px-2 py-3 w-fit">
-                        
-                        <p>No se ha establecido un compromiso mínimo para estas fiestas de La Blanca 2026.</p>
-                    
-                    </div>
+                    <p>
+                        No se ha establecido un compromiso mínimo para estas fiestas de La Blanca 2026.
+                    </p>
 
-                    <button class="boton-pequeno-icono boton-azul-intenso gap-1 px-2 font-bold">
+                </div>
 
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            
-                            <path d="M12 5v14m-7-7h14"/>
-                            <circle cx="12" cy="12" r="10"/>
-                        
-                        </svg>
+                <button
+                    type="button"
+                    (click)="abrirFormulario()"
+                    class="boton-pequeno-icono boton-azul-intenso resultado-umbral-compromiso"
+                >
 
-                        <p>Establecer</p>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 
-                    </button>
+                        <path d="M12 5v14m-7-7h14"/>
+                        <circle cx="12" cy="12" r="10"/>
 
+                    </svg>
+
+                    <p>Establecer</p>
+
+                </button>
 
             }
+
+        }
 
     </div>
 

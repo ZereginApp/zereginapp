@@ -14,6 +14,16 @@
    2. VARIABLES DE DISEÑO DE ZEREGINAPP
    ========================================== */
 
+/* Ocultar el botón nativo de mostrar contraseña de Edge para que no se vea duplicado con el que hemos metido nosotros*/
+input::-ms-reveal {
+    display: none;
+}
+
+/* Ocultar el botón nativo de limpiar el campo */
+input::-ms-clear {
+    display: none;
+}
+
 @theme inline {
 
     /* TIPOGRAFÍA */
@@ -90,6 +100,7 @@
 
     /* BORDES */
     --color-borde-gris: var(--color-stone-200);
+
 }
 
 /* ==========================================
@@ -471,7 +482,7 @@
 
             svg {
 
-                @apply w-6 h-6 2xl:w-8 2xl:h-8 shrink-0;
+                @apply w-5 h-5 2xl:w-6 2xl:h-6 shrink-0;
             }
         }
 
@@ -570,6 +581,28 @@
 
             &:hover {
                         background-color: var(--color-gris-fuerte-hover);
+                    }
+        }
+
+        /* BOTÓN-NARANJA SUAVE*/
+        .boton-naranja-suave {
+
+            background-color: var(--color-naranja-suave);
+            color: var(--color-naranja-fuerte);
+
+            &:hover {
+                        background-color: var(--color-naranja-suave-hover);
+                    }
+        }
+
+        /* BOTÓN-NARANJA*/
+        .boton-naranja-intenso {
+
+            background-color: var(--color-naranja-fuerte);
+            color: var(--color-texto-contraste);
+
+            &:hover {
+                        background-color: var(--color-naranja-fuerte-hover);
                     }
         }
 
@@ -1080,7 +1113,7 @@
         .ficha-cuadrilla {
 
             @apply w-full max-w-2xl 
-                    mx-auto 
+                    mx-auto mt-3
                     border-separate border-spacing-y-2
             ;
 
@@ -1116,7 +1149,29 @@
 
                 @apply py-3 pe-4 md:pe-8 text-right font-bold whitespace-nowrap;
             }
+
         }
+
+        .visor-selector-imagen {
+
+            @apply  h-56 sm:h-64 
+                    w-full 
+                    overflow-y-auto 
+                    overflow-x-hidden 
+                    overscroll-contain 
+                    p-2
+            ;
+
+        }
+
+        .cuadricula-selector-imagen {
+            
+            @apply  grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 
+                    gap-3
+            ;
+
+        }    
+        
     /* -----------------------------------------------------------------------------*/
 
 
@@ -1301,6 +1356,14 @@
 
         }
 
+        .aviso-rojo-claro {
+
+            background-color: var(--color-rojo-claro);
+            border-color: var(--color-gris-rojo-hover);
+            color: var(--color-rojo-fuerte);
+
+        }
+
         .aviso-rojo {
 
             background-color: var(--color-rojo-suave);
@@ -1479,6 +1542,25 @@
 
         }
 
+        .avatar-mediano{
+
+            color: var(--color-azul-fuerte);
+            box-shadow: var(--sombreado-tarjeta);
+            border-color: var(--color-fondo-secundario);
+
+            @apply  flex items-center justify-center 
+                    bg-cover bg-center 
+                    font-bold 
+                    xl:text-lg 
+                    w-19 xl:w-23 2xl:w-26
+                    h-19 xl:h-23 2xl:h-26  
+                    border-3
+                    shrink-0
+                    rounded-full
+            ;
+
+        }
+
         .avatar-grande{
 
             color: var(--color-azul-fuerte);
@@ -1546,12 +1628,36 @@
             background-color: var(--color-fondo-secundario);
 
             @apply  flex flex-col 
+                    overflow-y-auto
                     gap-4 xl:gap-5 2xl:gap-6 
-                    min-w-0 max-w-xl xl:max-w-2xl
+                    min-w-0 w-full max-w-xl xl:max-w-2xl
+                    max-h-[90dvh]
                     rounded-2xl
                     shadow-xl 
                     p-4 sm:p-6 xl:p-7 2xl:p-8
             ;
+
+            .seccion-datos-modal {
+
+                @apply  flex flex-col 
+                        gap-3 xl:gap-4 
+                        min-w-0 
+                ;
+
+                .datos-modal {
+
+                    background-color: var(--color-gris-suave);
+
+                    @apply  flex flex-col 
+                            gap-2 
+                            p-3 xl:p-4 
+                            rounded-xl 
+                            min-w-0
+
+                }
+
+            }
+          
         }
 
         .cabecera-modal {
@@ -1661,6 +1767,7 @@
             @apply  flex flex-row flex-wrap
                     justify-center items-center
                     gap-3 xl:gap-4
+                    mt-4
 
         }
 
@@ -1677,7 +1784,7 @@
                     justify-start md:justify-center 
                     overflow-x-auto 
                     gap-2 md:gap-3 xl:gap-4 
-                    pb-2
+                    py-2
             ;
 
             .contenedor-dia {
@@ -1714,7 +1821,7 @@
             @apply  flex flex-col xl:flex-row 
                     xl:justify-between xl:items-center 
                     gap-3
-                    mb-4 
+                    my-4 
             ;
             
         }
@@ -2112,7 +2219,7 @@
 
                     color: var(--color-gris-fuerte);
                     
-                    @apply  flex flex-col md:flex-row 
+                    @apply  flex flex-col md:flex-row flex-wrap
                             gap-2 2xl:gap-3 
                             items-center 
                     ;
@@ -2122,7 +2229,6 @@
                         @apply  flex flex-row 
                                 items-center 
                                 gap-2  
-                                whitespace-nowrap
                         ;
 
                     }
@@ -2154,7 +2260,7 @@
 
             @apply  flex flex-row overflow-x-auto
                     gap-2 md:gap-4 2xl:gap-6
-                    pb-4 2xl:pb-6
+                    py-4 2xl:py-6
                     w-full
                     items-stretch
             ;
@@ -2252,7 +2358,7 @@
 
             @apply  flex flex-col md:flex-row md:overflow-x-auto
                     gap-2 md:gap-4 2xl:gap-6
-                    pb-4 2xl:pb-6
+                    py-4 2xl:py-6
                     w-full
                     items-stretch
             ;
@@ -2316,6 +2422,7 @@
 
             @apply  grid grid-cols-1 xl:grid-cols-2
                     gap-4 xl:gap-5 2xl:gap-6
+                    mt-4
                     min-w-0
             ;
 
@@ -2557,4 +2664,767 @@
 
     /* ------------------------------------------------------------------------------*/
 
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.22. SECCIÓN ASIGNAR TAREA                                                   */
+    /* ------------------------------------------------------------------------------*/
+    .tarjeta-asignar-tarea {
+
+        background-color: var(--color-fondo-secundario);
+
+        @apply  flex flex-col 
+                gap-2 
+                p-2 
+                rounded-xl
+        ;
+
+        .tarjeta-asignar-tarea-distribucion {
+
+            @apply  flex flex-col md:flex-row 
+                    gap-2
+            ;
+
+            .tarjeta-asignar-tarea-distribucion{
+
+                border-color: var(--color-gris-fuerte);
+
+                @apply  flex 
+                        items-center 
+                        gap-3 
+                        min-w-45 
+                        border-b-1 md:border-e-1 md:border-b-0 border-stone-600 
+                        pb-3 md:pe-3
+                ;
+
+            }
+
+        }
+
+    }
+
+    /* ------------------------------------------------------------------------------*/
+
+
+
+
+    /* ------------------------------------------------------------------------------*/
+    /* 4.23. SECCIÓN ASIGNAR PERSONA                                                */
+    /* ------------------------------------------------------------------------------*/
+
+        .tarjeta-asignar-persona {
+
+            background-color: var(--color-fondo-secundario);
+
+            @apply  flex flex-col
+                    gap-2
+                    p-2
+                    rounded-xl
+                    w-full
+                    min-w-0
+            ;
+
+        }
+
+        .tarjeta-asignar-persona-datos {
+
+            border-color: var(--color-gris-fuerte);
+
+            @apply  flex
+                    flex-col
+                    items-start
+                    gap-3
+                    w-full
+                    min-w-0
+                    pb-3
+            ;
+
+        }
+
+
+}
+
+/* Estilos compartidos extraídos de las plantillas. */
+
+@utility texto-cabecera-modal {
+    @apply flex flex-col min-w-0;
+}
+
+@utility texto-ayuda-modal {
+    @apply text-gris-fuerte leading-relaxed;
+}
+
+@utility encabezado-activar-cuenta {
+    @apply text-gris-fuerte justify-center m-0 p-0;
+}
+
+@utility accion-activar-cuenta {
+    @apply py-2 px-4 text-azul-oscuro;
+}
+
+@utility boton-cierre-modal {
+    @apply w-fit self-center font-bold;
+}
+
+@utility columna-panel-admin {
+    @apply flex flex-col xl:flex-row gap-4 xl:gap-5 2xl:gap-6 min-w-0;
+}
+
+@utility boton-panel-admin {
+    @apply font-bold w-fit self-center rounded-xl;
+}
+
+@utility lista-miembros-sin-tarea {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-2 xl:gap-3;
+}
+
+@utility distribucion-tarjeta-miembro {
+    @apply flex-row flex-wrap items-center justify-center sm:justify-between;
+}
+
+@utility campo-notificacion-compacto {
+    @apply items-start gap-2;
+}
+
+@utility boton-envio-notificacion {
+    @apply font-bold rounded-xl px-5 self-center;
+}
+
+@utility texto-ayuda-notificacion {
+    @apply text-stone-600 text-xs sm:text-sm text-center;
+}
+
+@utility estado-historial-vacio {
+    @apply text-center py-8 text-gris-fuerte;
+}
+
+@utility seccion-compromiso {
+    @apply flex flex-col md:flex-row md:justify-center gap-3 md:gap-8 items-center;
+}
+
+@utility formulario-compromiso {
+    @apply flex flex-col sm:flex-row items-end justify-center gap-3 w-full max-w-xl;
+}
+
+@utility grupo-campo-flexible {
+    @apply flex flex-col gap-1 w-full sm:flex-1;
+}
+
+@utility campo-compromiso {
+    @apply w-full bg-indigo-50 text-stone-700 p-2.5 rounded-xl border border-transparent focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100;
+}
+
+@utility acciones-compromiso {
+    @apply flex flex-row gap-2 w-full sm:w-auto;
+}
+
+@utility boton-compromiso {
+    @apply gap-2 px-3 font-bold flex-1 sm:flex-none;
+}
+
+@utility boton-cancelar-compromiso {
+    @apply gap-2 px-3 font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 flex-1 sm:flex-none;
+}
+
+@utility fila-umbral-compromiso {
+    @apply px-2 py-3 flex flex-row items-center w-fit;
+}
+
+@utility etiqueta-umbral-compromiso {
+    @apply gap-2 px-2 font-bold;
+}
+
+@utility dato-umbral-compromiso {
+    @apply px-2 py-3 w-fit;
+}
+
+@utility resultado-umbral-compromiso {
+    @apply gap-1 px-2 font-bold;
+}
+
+@utility resumen-ficha-participante {
+    @apply flex-1 md:flex flex-row justify-between items-center gap-4 2xl:gap-8;
+}
+
+@utility icono-campo-compromiso {
+    @apply w-5 h-5 2xl:w-6 2xl:h-6;
+}
+
+@utility bloque-datos-modal {
+    @apply flex flex-col gap-3 xl:gap-4 min-w-0;
+}
+
+@utility cabecera-lista-seleccion {
+    @apply flex flex-col md:flex-row justify-between items-start md:items-center gap-1;
+}
+
+@utility lista-opciones-desplazable {
+    @apply flex flex-col gap-2 h-80 xl:h-96 overflow-y-auto overscroll-contain pr-1;
+}
+
+@utility mensaje-lista-vacia {
+    @apply text-gris-fuerte text-center p-3;
+}
+
+@utility campo-motivo-accion {
+    @apply w-full p-2 rounded-lg border border-gray-300 bg-white text-gray-800 text-xs sm:text-sm resize-y focus:outline-none focus:ring-2 focus:ring-blue-300;
+}
+
+@utility celda-contenido-centrado {
+    @apply flex justify-center;
+}
+
+@utility boton-accion-modal-completada {
+    @apply bg-green-100 text-green-600 cursor-not-allowed;
+}
+
+@utility boton-accion-modal-bloqueada {
+    @apply bg-gray-200 text-gray-400 cursor-not-allowed;
+}
+
+@utility boton-accion-modal-disponible {
+    @apply bg-blue-600 text-white cursor-pointer hover:bg-blue-700;
+}
+
+@utility boton-accion-modal {
+    @apply w-full flex flex-row justify-center items-center gap-2 rounded-lg px-3 py-2 font-semibold transition-colors;
+}
+
+@utility icono-dato-destacado {
+    @apply w-10 h-10 xl:w-12 xl:h-12 bg-indigo-100 p-2 rounded-xl shrink-0 text-blue-600;
+}
+
+@utility datos-turno-compactos {
+    @apply flex flex-col gap-1 text-xs sm:text-sm xl:text-base 2xl:text-lg;
+}
+
+@utility nombre-tarea-asignable {
+    @apply text-stone-800 text-sm sm:text-base xl:text-lg 2xl:text-xl;
+}
+
+@utility etiqueta-turno-disponible {
+    @apply text-green-600 bg-green-200 font-bold px-2 rounded-full leading-relaxed w-fit;
+}
+
+@utility columna-datos-no-reducible {
+    @apply flex flex-col gap-2 shrink-0;
+}
+
+@utility fila-datos-entre-extremos {
+    @apply flex flex-row items-center gap-2;
+}
+
+@utility icono-info-modal {
+    @apply w-4 h-4 xl:w-5 xl:h-5 shrink-0 text-blue-600;
+}
+
+@utility datos-ocupacion-turno {
+    @apply flex flex-col gap-2 justify-start md:px-2 py-2 md:py-0 text-xs sm:text-sm xl:text-base 2xl:text-lg;
+}
+
+@utility bloque-datos-compacto {
+    @apply flex flex-col justify-start gap-1;
+}
+
+@utility fila-ocupacion-turno {
+    @apply flex flex-row justify-between gap-2 w-full ps-2 items-center;
+}
+
+@utility icono-exito-modal {
+    @apply w-4 h-4 xl:w-5 xl:h-5 text-green-600 shrink-0;
+}
+
+@utility icono-error-modal {
+    @apply w-4 h-4 xl:w-5 xl:h-5 text-red-600 shrink-0;
+}
+
+@utility columna-datos-compacta {
+    @apply flex flex-col gap-1;
+}
+
+@utility fila-extremos-compacta {
+    @apply flex justify-between gap-2;
+}
+
+@utility pista-ocupacion-turno {
+    @apply w-full bg-stone-200 rounded-full h-2 overflow-hidden;
+}
+
+@utility avance-ocupacion-turno {
+    @apply bg-green-600 h-full rounded-full;
+}
+
+@utility aviso-error-seleccion {
+    @apply mt-2 p-3 rounded-lg bg-red-50 border border-red-200;
+}
+
+@utility accion-centrada-con-margen {
+    @apply flex justify-center mt-2;
+}
+
+@utility boton-accion-modal-seleccionada {
+    @apply bg-green-100 text-green-700 cursor-not-allowed;
+}
+
+@utility panel-confirmacion-baja {
+    @apply flex flex-col gap-3 bg-red-100 p-3 xl:p-4 rounded-xl min-w-0;
+}
+
+@utility cabecera-confirmacion-baja {
+    @apply flex flex-row gap-2 text-red-800 items-center w-full;
+}
+
+@utility icono-accion-modal {
+    @apply w-5 h-5 xl:w-6 xl:h-6 shrink-0;
+}
+
+@utility texto-modal-adaptable {
+    @apply text-xs sm:text-sm xl:text-base 2xl:text-lg;
+}
+
+@utility descripcion-datos-modal {
+    @apply text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed;
+}
+
+@utility detalle-confirmacion-baja {
+    @apply flex flex-col gap-2 text-xs sm:text-sm xl:text-base 2xl:text-lg border border-red-800 rounded-xl p-2 xl:p-3 min-w-0;
+}
+
+@utility aviso-tarea-indisponible {
+    @apply text-stone-700 text-center p-3;
+}
+
+@utility bloque-texto-modal {
+    @apply flex flex-col gap-2 text-xs sm:text-sm xl:text-base 2xl:text-lg;
+}
+
+@utility campo-motivo-baja {
+    @apply w-full border border-stone-300 rounded-lg p-3 resize-y focus:outline-none focus:ring-2 focus:ring-red-500;
+}
+
+@utility acciones-confirmacion-baja {
+    @apply flex items-center justify-center gap-2;
+}
+
+@utility resumen-resultado-modal {
+    @apply flex flex-col gap-2 mt-2;
+}
+
+@utility formulario-invitacion {
+    @apply flex flex-col gap-4 xl:gap-5;
+}
+
+@utility fila-nombre-invitacion {
+    @apply flex flex-col md:flex-row gap-3 w-full;
+}
+
+@utility grupo-nombre-invitacion {
+    @apply flex flex-col w-full md:w-2/5 min-w-0 gap-1;
+}
+
+@utility etiqueta-campo-modal {
+    @apply text-stone-600 font-bold text-xs sm:text-sm xl:text-base 2xl:text-lg;
+}
+
+@utility campo-invitacion {
+    @apply w-full min-w-0 bg-indigo-50 text-stone-700 text-sm xl:text-base 2xl:text-lg p-2.5 xl:p-3 rounded-xl border border-transparent focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100;
+}
+
+@utility grupo-apellidos-invitacion {
+    @apply flex flex-col w-full md:w-3/5 min-w-0 gap-1;
+}
+
+@utility grupo-campo-invitacion {
+    @apply flex flex-col w-full min-w-0 gap-1;
+}
+
+@utility campos-invitacion-apilados {
+    @apply flex flex-col gap-3 w-full;
+}
+
+@utility fila-campos-invitacion {
+    @apply flex flex-col sm:flex-row gap-3 w-full;
+}
+
+@utility grupo-medio-campo-invitacion {
+    @apply flex flex-col w-full sm:w-1/2 min-w-0 gap-1;
+}
+
+@utility selector-categorias-invitacion {
+    @apply flex flex-row gap-1 bg-indigo-50 p-1 rounded-xl;
+}
+
+@utility opcion-categoria-invitacion {
+    @apply flex-1 min-w-0 cursor-pointer;
+}
+
+@utility selector-categoria-invitacion {
+    @apply flex justify-center items-center gap-1.5 p-2 xl:p-2.5 rounded-lg text-xs sm:text-sm xl:text-base 2xl:text-lg font-bold text-stone-500 transition-colors peer-checked:bg-white peer-checked:text-blue-600 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500;
+}
+
+@utility icono-dato-adaptable {
+    @apply w-4 h-4 sm:w-5 sm:h-5 xl:w-6 xl:h-6 shrink-0;
+}
+
+@utility boton-generar-invitacion {
+    @apply flex flex-row justify-center items-center gap-2 w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 text-white font-bold text-sm sm:text-base xl:text-lg 2xl:text-xl p-3 xl:p-3.5 2xl:p-4 rounded-xl shadow-md hover:shadow-lg shadow-blue-200 cursor-pointer transition-all;
+}
+
+@utility fila-datos-adaptable {
+    @apply flex flex-col sm:flex-row gap-2 sm:justify-between sm:items-center min-w-0;
+}
+
+@utility estado-invitacion-generada {
+    @apply font-bold text-green-700 text-[10px] sm:text-xs xl:text-sm 2xl:text-base;
+}
+
+@utility cabecera-invitacion-generada {
+    @apply flex flex-row flex-wrap gap-1 items-center min-w-0;
+}
+
+@utility icono-enlace-invitacion {
+    @apply bg-blue-100 text-blue-600 p-1.5 w-fit rounded-full shrink-0;
+}
+
+@utility panel-enlace-invitacion {
+    @apply flex flex-col sm:flex-row gap-2 bg-white p-2 rounded-xl items-stretch sm:items-center min-w-0;
+}
+
+@utility dato-enlace-invitacion {
+    @apply flex flex-row items-center gap-2 flex-1 min-w-0 w-full p-1 sm:p-2;
+}
+
+@utility icono-copiar-enlace {
+    @apply w-5 h-5 xl:w-6 xl:h-6 shrink-0 text-blue-600;
+}
+
+@utility texto-enlace-invitacion {
+    @apply text-xs sm:text-sm xl:text-base 2xl:text-lg text-stone-700 truncate min-w-0;
+}
+
+@utility boton-copiar-invitacion {
+    @apply flex flex-row justify-center items-center gap-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 text-white font-bold text-xs sm:text-sm xl:text-base 2xl:text-lg p-3 rounded-xl cursor-pointer shrink-0 w-full sm:w-auto transition-colors;
+}
+
+@utility aviso-uso-invitacion {
+    @apply flex flex-row gap-2 text-stone-600 items-start min-w-0;
+}
+
+@utility icono-aviso-invitacion {
+    @apply w-5 h-5 sm:w-6 sm:h-6 xl:w-7 xl:h-7 shrink-0 mt-0.5;
+}
+
+@utility fila-datos-extremos {
+    @apply flex flex-row justify-between items-center gap-2;
+}
+
+@utility fila-resumen-restablecimiento {
+    @apply flex flex-col md:flex-row gap-2 2xl:gap-4 md:justify-between md:items-center;
+}
+
+@utility dato-resumen-restablecimiento {
+    @apply flex flex-row items-center gap-2 2xl:gap-3 flex-1 min-w-0 w-full p-2 2xl:p-3;
+}
+
+@utility fila-acciones-canal-avisos {
+    @apply flex flex-col xl:flex-row flex-wrap justify-between gap-3 mt-4;
+}
+
+@utility formulario-modal-espaciado {
+    @apply flex flex-col gap-5;
+}
+
+@utility entrada-integrada {
+    @apply w-full min-w-0 bg-transparent py-3 outline-none text-gris-oscuro;
+}
+
+@utility area-texto-integrada {
+    @apply w-full min-w-0 bg-transparent outline-none resize-y;
+}
+
+@utility separador-formulario {
+    @apply border-t border-borde-gris pt-4;
+}
+
+@utility visor-selector-imagen {
+    @apply h-56 sm:h-64 w-full overflow-y-auto overflow-x-hidden overscroll-contain p-2;
+}
+
+@utility cuadricula-selector-imagen {
+    @apply grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3;
+}
+
+@utility opcion-selector-imagen {
+    @apply relative flex items-center justify-center p-1 rounded-xl border-2 transition-all cursor-pointer;
+}
+
+@utility imagen-tarea-selector {
+    @apply w-full aspect-square object-cover rounded-lg;
+}
+
+@utility marca-imagen-seleccionada {
+    @apply absolute -top-2 -right-2 flex items-center justify-center w-6 h-6 rounded-full bg-verde-fuerte text-white shadow-md;
+}
+
+@utility cuadricula-opciones-formulario {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-3 w-full;
+}
+
+@utility opcion-publicacion-tarea {
+    @apply flex flex-row items-center gap-3 cursor-pointer text-gris-oscuro;
+}
+
+@utility casilla-publicacion-tarea {
+    @apply w-5 h-5 accent-blue-600 shrink-0;
+}
+
+@utility aviso-publicacion-tarea {
+    @apply flex flex-col gap-3 w-full p-4 rounded-xl border border-amber-400 bg-amber-50 text-amber-950;
+}
+
+@utility cabecera-aviso-publicacion {
+    @apply flex items-center gap-2 font-bold;
+}
+
+@utility icono-aviso-edicion {
+    @apply w-5 h-5 shrink-0;
+}
+
+@utility aviso-error-edicion-tarea {
+    @apply flex flex-col gap-1 p-3 rounded-lg bg-red-100 text-red-900;
+}
+
+@utility fila-icono-aviso {
+    @apply flex gap-2 items-start;
+}
+
+@utility opcion-confirmacion-publicacion {
+    @apply flex items-start gap-3 cursor-pointer;
+}
+
+@utility casilla-confirmacion-publicacion {
+    @apply w-5 h-5 mt-0.5 accent-blue-600 shrink-0;
+}
+
+@utility acciones-edicion-tarea {
+    @apply flex flex-col items-center gap-3 pt-4 border-t border-borde-gris w-full;
+}
+
+@utility accion-editar-tarea {
+    @apply font-bold w-fit mt-2;
+}
+
+@utility columnas-tareas-admin {
+    @apply flex flex-col md:flex-row gap-4 xl:gap-5 2xl:gap-6 min-w-0;
+}
+
+@utility cabecera-participante-en-fila {
+    @apply my-0 justify-start flex-row;
+}
+
+@utility distribucion-cabecera-principal {
+    @apply flex flex-row flex-wrap justify-between gap-2 items-center;
+}
+
+@utility icono-info-compacto {
+    @apply w-4 h-4 shrink-0;
+}
+
+@utility leyenda-calendario-activa {
+    @apply text-xs sm:text-sm xl:text-base 2xl:text-lg bg-green-600 px-2 rounded-full;
+}
+
+@utility cabecera-detalle-tarea {
+    @apply flex flex-col-reverse md:flex-row justify-between items-start;
+}
+
+@utility icono-inscripcion {
+    @apply bg-azul-fuerte p-1 rounded-full text-fondo-secundario;
+}
+
+@utility icono-dato-modal {
+    @apply w-8 h-8 xl:w-9 xl:h-9 shrink-0 bg-indigo-100 p-1 rounded-xl text-blue-600;
+}
+
+@utility tarjeta-media-anchura {
+    @apply shadow-xl w-full md:w-1/2 p-2;
+}
+
+@utility texto-descripcion-tarea {
+    @apply ps-10 pe-4 leading-relaxed whitespace-pre-line;
+}
+
+@utility tarjeta-lateral-inscripcion {
+    @apply shadow-xl w-full md:max-w-1/3 p-3;
+}
+
+@utility tarjeta-lateral-tarea {
+    @apply shadow-xl w-full md:max-w-1/3 p-3 shrink-0;
+}
+
+@utility tarjeta-aviso-detalle {
+    @apply flex flex-col bg-indigo-50 p-2 rounded-xl shadow-xl w-full;
+}
+
+@utility icono-dato-sin-fondo {
+    @apply w-8 h-8 xl:w-9 xl:h-9 shrink-0 p-1 rounded-xl text-blue-600;
+}
+
+@utility texto-sangrado-tarea {
+    @apply ps-10 pe-4 leading-relaxed;
+}
+
+@utility mensaje-resultado-cuenta {
+    @apply w-fit self-center;
+}
+
+@utility aviso-exito-seleccion {
+    @apply mt-2 p-3 rounded-lg bg-green-50 border border-green-200;
+}
+
+@utility aviso-seleccion-correcta {
+    @apply text-green-700 font-medium text-sm sm:text-base;
+}
+
+@utility aviso-seleccion-incorrecta {
+    @apply text-red-700 font-medium text-sm sm:text-base;
+}
+
+@utility lista-inscripciones-desplazable {
+    @apply flex flex-col gap-2 max-h-80 overflow-y-auto overscroll-contain pr-1;
+}
+
+@utility fila-persona-inscrita {
+    @apply flex flex-row items-center gap-3 p-2 rounded-lg border border-gray-200 bg-white min-w-0;
+}
+
+@utility avatar-persona-inscrita {
+    @apply w-10 h-10 rounded-full object-cover shrink-0;
+}
+
+@utility columna-datos-persona {
+    @apply flex flex-col flex-1 min-w-0;
+}
+
+@utility nombre-persona-inscrita {
+    @apply text-gray-800 text-xs sm:text-sm truncate;
+}
+
+@utility estado-persona-inscrita {
+    @apply text-gray-500 text-xs truncate;
+}
+
+@utility columna-datos-espaciada {
+    @apply flex flex-col gap-2;
+}
+
+@utility boton-cancelar-tarea-disponible {
+    @apply bg-red-600 text-white cursor-pointer hover:bg-red-700;
+}
+
+@utility inscripcion-tarjeta {
+    @apply w-full md:max-w-1/2 rounded-xl self-center;
+}
+
+@utility inscripcion-aforo {
+    @apply justify-between text-gris-fuerte p-2 shrink-0 flex-1;
+}
+
+@utility dato-flexible-inscripcion {
+    @apply py-2 shrink-0 flex-1;
+}
+
+@utility boton-inscripcion {
+    @apply w-full sm:w-1/2 font-bold;
+}
+
+@utility primer-dato-participante {
+    @apply p-0 m-0 col-span-4 justify-start;
+}
+
+@utility acciones-centradas {
+    @apply flex flex-col justify-center items-center gap-2;
+}
+
+@utility accion-modal-centrada-ancha {
+    @apply justify-center w-full;
+}
+
+@utility boton-accion-modal-centrado {
+    @apply justify-center w-full cursor-not-allowed;
+}
+
+@utility columna-resumen-separada {
+    @apply flex-col items-center border-s;
+}
+
+@utility celda-turno-dashboard {
+    @apply xl:w-[13%] whitespace-nowrap text-center;
+}
+
+@utility etiqueta-tabla-compacta {
+    @apply px-2 py-1 rounded-xl whitespace-nowrap;
+}
+
+@utility etiqueta-dato-dashboard {
+    @apply text-gris-fuerte px-3 py-2 rounded-xl whitespace-nowrap;
+}
+
+@utility acciones-verticales-centradas {
+    @apply flex flex-col justify-center;
+}
+
+@utility titulo-accion-compacta {
+    @apply font-bold text-sm w-fit;
+}
+
+@utility estado-accion-historial {
+    @apply flex flex-col items-center gap-1;
+}
+
+@utility etiqueta-resumen-tabla {
+    @apply inline-flex flex-col bg-indigo-100 px-3 py-2 rounded-xl text-stone-600 whitespace-nowrap;
+}
+
+@utility boton-paginacion-disponible {
+    @apply hover:bg-azul-suave active:bg-azul-claro cursor-pointer;
+}
+
+@utility boton-paginacion-activo {
+    @apply bg-azul-fuerte text-fondo-secundario border-azul-fuerte;
+}
+
+@utility boton-paginacion-numero {
+    @apply bg-fondo-secundario hover:bg-azul-suave active:bg-azul-claro;
+}
+
+@utility contenedor-tabla-desplazable {
+    @apply w-full min-w-0 overflow-x-auto;
+}
+
+@utility muestra-color-grafico {
+    @apply rounded-sm border border-gris-fuerte;
+}
+
+@utility muestra-color-grafico-inactiva {
+    @apply rounded-sm border border-gris-fuerte bg-gris-suave-hover;
+}
+
+@utility cuadricula-campos-perfil {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4 w-full;
+}
+
+@utility imagen-avatar-selector {
+    @apply w-full h-full object-cover rounded-lg;
+}
+
+@utility acciones-guardar-perfil {
+    @apply flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-borde-gris;
+}
+
+@utility indicador-perfil-activo-movil {
+    @apply w-2.5 h-2.5 2xl:w-3 2xl:h-3 rounded-full bg-green-600;
+}
+
+@utility indicador-perfil-activo {
+    @apply w-2.5 h-2.5 2xl:w-3 2xl:h-3 rounded-full bg-verde-fuerte;
 }

@@ -1,0 +1,95 @@
+<!-- ================================= historial.component.html ================================ -->
+<!-- Pantalla de Historial del MODO ADMINISTRADOR.
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.
+    - Adaptar la tabla y los textos a todos los tamaños de pantalla.
+    - Mostrar las intervenciones administrativas en orden cronológico inverso.
+    - Permitir consultar los miembros afectados, las tareas y los motivos de cada acción.
+    - El historial es inmutable: no permite modificar ni eliminar registros.
+-->
+<!-- =========================================================================================== -->
+
+
+<div class="componente-principal">
+
+    <!-- ====================================================== -->
+    <!-- CABECERA                                               -->
+    <!-- ====================================================== -->
+
+    <app-cabecera-principal-componente
+        titulo="Panel de administración > Historial de acciones"
+        descripcion="Registro de las intervenciones administrativas realizadas sobre las inscripciones y los miembros de la cuadrilla Basatiak"
+    >
+    </app-cabecera-principal-componente>
+
+
+    <!-- ====================================================== -->
+    <!-- TABLA DEL HISTORIAL ADMINISTRATIVO                     -->
+    <!-- ====================================================== -->
+
+    <app-seccion-tabla
+        titulo="REGISTRO DE ACTIVIDAD"
+        [contador]="accionesHistorial.length + ' registros'"
+        filtroTexto="Filtrar por administrador, miembro, tarea o motivo">
+
+        <app-tabla>
+
+            <!-- CABECERA -->
+
+            <thead
+                appCabeceraTabla
+                [titulosColumnas]="[
+                    'FECHA Y HORA',
+                    'ADMINISTRADOR',
+                    'ACCIÓN',
+                    'MIEMBROS AFECTADOS',
+                    'TAREA RELACIONADA / ORIGEN',
+                    'TAREA DESTINO',
+                    'MOTIVO'
+                ]">
+            </thead>
+
+
+            <!-- CONTENIDO DE LA TABLA -->
+
+            <tbody>
+
+                @for (accion of accionesPagina; track accion.id) {
+
+                    <tr
+                        appFilaTablaHistorial
+                        [accion]="accion"
+                        [participantes]="participantes"
+                        [tareas]="tareas">
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="7" class="estado-historial-vacio">
+                            No hay acciones administrativas registradas.
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+
+            <!-- PIE DE TABLA Y PAGINACIÓN -->
+
+            <div
+                appPieTabla
+                tipoElemento="registro"
+                [numeroElementos]="accionesOrdenadas.length"
+                [maxElementosPagina]="registrosPorPagina"
+                [informacionEstado]="'Historial administrativo de Basatiak - Los registros son permanentes y no pueden modificarse ni eliminarse'"
+                (paginaCambiada)="cambiarPagina($event)">
+            </div>
+
+        </app-tabla>
+
+    </app-seccion-tabla>
+
+</div>

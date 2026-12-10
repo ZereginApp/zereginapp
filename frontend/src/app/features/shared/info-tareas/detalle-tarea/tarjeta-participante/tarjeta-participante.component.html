@@ -1,18 +1,30 @@
-<!-- ================================================== -->
-<!-- TARJETA DE PLAZA VACANTE                            -->
-<!-- ================================================== -->
+<!-- ============================ tarjeta-participante.component.html ============================ -->
+<!-- Sub-componente que se integra en detalle-tarea y muestra los datos de una plaza vacante, 
+     una persona participante inscrita en una tarea o una persona en lista de espera. Tiene botones
+     con acciones como Asignar, Desasignar, Mover, Sacar de lista de espera, hacer responsable de la
+     tarea o priorizar.                                
+
+    CRITERIOS DE DISEÑO:
+    - Mantener los mismos márgenes, títulos y espaciados que el resto de componentes.            -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================== 
+     TARJETA DE PLAZA VACANTE                            
+================================================== -->
 
 <article
     *ngIf="tipo === 'vacante'"
-    class="tarjeta-participante-inscrito">
+    class="tarjeta-participante-inscrito"
+>
 
-    <div class="cabecera-participante p-0 m-0 col-span-4 justify-start">
+    <div class="cabecera-participante primer-dato-participante">
 
         <strong class="etiqueta-gris etiqueta">
             #{{ numeroPlaza }}
         </strong>
 
         <div class="datos-generales-participante text-gris-fuerte gap-0">
+            
             <strong>
                 Plaza libre #{{ numeroPlaza }}
             </strong>
@@ -20,6 +32,7 @@
             <span class="texto-responsivo-pequeno text-center md:text-start">
                 Disponible para inscripción voluntaria o asignación desde la junta
             </span>
+        
         </div>
 
     </div>
@@ -27,31 +40,47 @@
     <button
         *ngIf="modo === 'admin'"
         type="button"
-        (click)="asignarParticipante()"
-        class="boton-pequeno-icono boton-azul-suave">
+        (click)="mostrarAsignarPersonaModal = true"
+        class="boton-pequeno-icono boton-azul-suave"
+    >
 
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+            
             <path d="M0 0h16v16H0z" fill="none" />
+            
             <g fill="currentColor">
                 <path d="M12.5 16a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4" />
                 <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
             </g>
+        
         </svg>
 
         <strong>Asignar</strong>
 
     </button>
 
+    @if (mostrarAsignarPersonaModal) {
+
+        <app-asignar-persona-modal
+            [tarea]="tarea"
+            [participantes]="participantes"
+            [inscripciones]="inscripciones"
+            (cerrarAsignarPersona)="mostrarAsignarPersonaModal = false"
+        >
+        </app-asignar-persona-modal>
+
+    }
+
 </article>
 
-
-<!-- ================================================== -->
-<!-- TARJETA DE PARTICIPANTE INSCRITO O EN ESPERA        -->
-<!-- ================================================== -->
+<!-- ================================================== 
+     TARJETA DE PARTICIPANTE INSCRITO O EN ESPERA        
+ ================================================== -->
 
 <article
     *ngIf="tipo === 'inscrito' || tipo === 'espera'"
-    class="tarjeta-participante-inscrito">
+    class="tarjeta-participante-inscrito"
+>
 
     <!-- Datos personales del participante -->
     <div 
@@ -65,7 +94,8 @@
             [ngClass]="participante?.categoria === 'Neska'
                 ? 'etiqueta-verde'
                 : 'etiqueta-azul'"
-            class="etiqueta">
+            class="etiqueta"
+        >
 
             {{ participante?.nombre?.charAt(0) }}{{ participante?.apellidos?.charAt(0) }}
 
@@ -85,34 +115,40 @@
 
     </div>
 
-
     <!-- Categoría: Neska -->
     <div
         *ngIf="participante?.categoria === 'Neska'"
-        class="etiqueta etiqueta-verde texto-responsivo-pequeno">
+        class="etiqueta etiqueta-verde texto-responsivo-pequeno"
+    >
 
         <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+            
             <path d="M0 0h24v24H0z" fill="none" />
             <path fill="currentColor" d="M12 2C8.691 2 6 4.691 6 8c0 2.967 2.167 5.432 5 5.91V17H8v2h3v2.988h2V19h3v-2h-3v-3.09c2.833-.479 5-2.943 5-5.91c0-3.309-2.691-6-6-6m0 10c-2.206 0-4-1.794-4-4s1.794-4 4-4s4 1.794 4 4s-1.794 4-4 4" />
+        
         </svg>
 
         <span>Neska</span>
+    
     </div>
 
 
     <!-- Categoría: Blusa -->
     <div
         *ngIf="participante?.categoria === 'Blusa'"
-        class="etiqueta etiqueta-azul texto-responsivo-pequeno">
+        class="etiqueta etiqueta-azul texto-responsivo-pequeno"
+    >
 
         <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 24 24">
+            
             <path d="M0 0h24v24H0z" fill="none" />
             <path fill="currentColor" d="m16.79 5.79l-4.32 4.32C11.49 9.41 10.29 9 9 9c-3.31 0-6 2.69-6 6s2.69 6 6 6s6-2.69 6-6c0-1.29-.42-2.49-1.11-3.47l4.32-4.32L21 10V3h-7zM9 19c-2.21 0-4-1.79-4-4s1.79-4 4-4s4 1.79 4 4s-1.79 4-4 4" />
+        
         </svg>
 
         <span>Blusa</span>
-    </div>
 
+    </div>
 
     <!-- Antigüedad -->
     <div 
@@ -130,14 +166,14 @@
 
     </div>
 
-
-    <!-- ================================================== -->
-    <!-- BOTONES DE PARTICIPANTE INSCRITO                    -->
-    <!-- ================================================== -->
+    <!-- ================================================== 
+         BOTONES DE PARTICIPANTE INSCRITO                    
+     ================================================== -->
     <div 
-        class="flex justify-center"
+        class="celda-contenido-centrado"
         *ngIf="tipo === 'inscrito' && modo === 'admin'"
     >
+
         <!-- Botón para designar al participante como responsable -->
         <button
             type="button"
@@ -162,23 +198,47 @@
     </div>
 
     <div 
-        class="flex justify-center"
+        class="acciones-centradas"
         *ngIf="tipo === 'inscrito' && modo === 'admin'"
     >  
+        <!-- Botón para mover al participante a otra tarea -->
+        <button
+            type="button"
+            (click)="mostrarMoverTareaModal = true"
+            class="boton-pequeno-icono boton-azul-suave"
+        >
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 16 16">
+                
+                <path d="M0 0h16v16H0z" fill="none" />
+                
+                <g fill="currentColor">
+                    <path d="M12.5 9a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7m.354 5.854l1.5-1.5a.5.5 0 0 0-.708-.708l-.646.647V10.5a.5.5 0 0 0-1 0v2.793l-.646-.647a.5.5 0 0 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0M11 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4" />
+                    <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
+                </g>
+           
+            </svg>
+
+            <strong>Mover de tarea</strong>
+
+        </button>
 
         <!-- Botón para desasignar -->
         <button
             type="button"
-            (click)="desasignarParticipante()"
+            (click)="mostrarDesasignarTareaModal = true"
             class="boton-pequeno-icono boton-rojo-suave"
         >
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 2xl:w-5 2xl:h-5" viewBox="0 0 16 16">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 16 16">
+                
                 <path d="M0 0h16v16H0z" fill="none" />
+                
                 <g fill="currentColor">
                     <path d="M12.5 16a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M11 12h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1 0-1m0-7a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4" />
                     <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
                 </g>
+            
             </svg>
 
             <strong>Desasignar</strong>
@@ -187,12 +247,12 @@
 
     </div>  
 
-    <!-- ================================================== -->
-    <!-- BOTONES DE PARTICIPANTE EN LISTA DE ESPERA           -->
-    <!-- ================================================== -->
+    <!-- ================================================== 
+         BOTONES DE PARTICIPANTE EN LISTA DE ESPERA           
+     ================================================== -->
 
     <div 
-        class="flex justify-center"
+        class="celda-contenido-centrado"
         *ngIf="tipo === 'espera' && modo === 'admin'"
     >
 
@@ -216,14 +276,36 @@
     </div>
     
     <div 
-        class="flex justify-center"
+        class="acciones-centradas"
         *ngIf="tipo === 'espera' && modo === 'admin'"
     >
+
+        <!-- Botón para mover al participante a otra tarea -->
+        <button
+            type="button"
+            (click)="mostrarMoverTareaModal = true"
+            class="boton-pequeno-icono boton-azul-suave"
+        >
+            
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-muy-pequeno" viewBox="0 0 16 16">
+                
+                <path d="M0 0h16v16H0z" fill="none" />
+                
+                <g fill="currentColor">
+                    <path d="M12.5 9a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7m.354 5.854l1.5-1.5a.5.5 0 0 0-.708-.708l-.646.647V10.5a.5.5 0 0 0-1 0v2.793l-.646-.647a.5.5 0 0 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0M11 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4" />
+                    <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
+                </g>
+            
+            </svg>
+
+            <strong>Mover de tarea</strong>
+        
+        </button>
 
         <!-- Botón para cancelar la reserva -->
         <button
             type="button"
-            (click)="cancelarReservaEspera()"
+            (click)="mostrarDesasignarTareaModal = true"
             class="boton-pequeno-icono boton-rojo-suave"
         >
 
@@ -242,5 +324,33 @@
         </button>
 
     </div>
+
+    <!-- ================================================== 
+         VENTANAS MODAL          
+    ================================================== -->
+
+    <!-- Ventana modal para desasignar una tarea a una persona participante -->
+    @if (mostrarDesasignarTareaModal && participante) {
+
+        <app-desasignar-tarea-modal
+            *ngIf="mostrarDesasignarTareaModal"
+            [participante]="participante"
+            [tarea]="tarea"
+            [cometido]="tipo === 'inscrito' ? 'desasignar' : 'sacar de lista'"
+            (cerrarDesasignarTarea)="mostrarDesasignarTareaModal = false"
+        >
+        </app-desasignar-tarea-modal>
+    }
+
+    @if (mostrarMoverTareaModal && participante && tareas) {
+        <app-mover-tarea-modal
+            *ngIf="mostrarMoverTareaModal"
+            [participante]="participante"
+            [tareaOrigen]="tarea"
+            [tareas]="tareas"
+            (cerrarMoverTarea)="mostrarMoverTareaModal = false"
+        >
+        </app-mover-tarea-modal>
+    }
 
 </article>

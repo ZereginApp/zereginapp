@@ -10,10 +10,14 @@
 
 <header>
 
-    <!-- Logo y nombre de la aplicación -->
+    <!-- ================================================
+        LOGO Y NOMBRE DE LA APP
+    ================================================ --> 
     <app-brand [modo]="modo"></app-brand>
 
-    <!-- Botón de apertura del menú -->
+    <!-- ================================================
+        BOTÓN MENÚ HAMBURGUESA
+    ================================================ --> 
     <button 
         type="button" 
         (click)="alternarMenu()" 
@@ -24,7 +28,9 @@
         ☰
     </button>
 
-    <!-- Menú lateral desplegable -->
+    <!-- ================================================
+        MENÚ HAMBURGUESA
+    ================================================ --> 
     <div *ngIf="menuAbierto" class="fondo-menu-hamburguesa" (click)="cerrarMenu()">
 
         <div class="menu-hamburguesa" (click)="$event.stopPropagation()">
@@ -40,6 +46,7 @@
                     <!-- Avatar del usuario -->
 
                     <div class="shrink-0">
+
                         <!--
                             LÓGICA ANGULAR:
                             Con in @If, comprobar si el usuario ha elegido un avatar de la lista.
@@ -61,16 +68,17 @@
                     <!-- Indicador de pertenencia a la junta directiva -->
                     <div class="etiqueta etiqueta-gris">
 
-                        <span class="w-2.5 h-2.5 2xl:w-3 2xl:h-3 rounded-full bg-green-600"></span>
+                        <span class="indicador-perfil-activo-movil"></span>
 
                         <strong class="texto-responsivo-pequeno text-stone-600">
-                                Junta directiva
-                            </strong>
+                            Junta directiva
+                        </strong>
 
                     </div>
 
                 }
 
+                <!-- Botón para cerrar el menú hamburguesa -->
                 <button 
                     type="button" 
                     (click)="cerrarMenu()" 

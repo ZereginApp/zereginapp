@@ -1,0 +1,413 @@
+<!-- ========================= invitar-participante-modal.component.html ======================== -->
+<!-- Este componente muestra una ventana modal desde la que se puede crear una invitación para que 
+     un nuevo participante active su cuenta en ZereginApp.
+
+     Se introducen los datos básicos del participante y se genera un token único que deberá 
+     enviarse para completar el registro.
+
+     Al generar la invitación también se creará el participante correspondiente en la Base de Datos.
+
+    El administrador podrá confirmar la desvinculación o cancelar la operación.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información del participante y la tarea organizada en tarjetas.
+     - Botones adaptados a los distintos tamaños de pantalla.                                    -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<!-- Fondo oscuro que ocupa toda la pantalla y centra la ventana modal -->
+<div class="fondo-modal">
+
+    <!-- Ventana modal -->
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <!-- Icono de eliminación de participante -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 24 24">
+                
+                <path d="M0 0h24v24H0z" fill="none" />
+                <g fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="7" r="5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7m12 0v4m-2-2h4" />
+                </g>
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    Invitar participante
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    Crea una invitación para que un miembro de Basatiak active su cuenta
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             FORMULARIO DE INVITACIÓN
+        ================================================ -->
+
+        <form
+            #formularioInvitacion
+            (input)="actualizarEstadoFormulario(formularioInvitacion)"
+            (change)="actualizarEstadoFormulario(formularioInvitacion)"
+            (submit)="generarInvitacion($event)"
+            class="formulario-invitacion"
+        >
+            <!-- Nombre y apellidos -->
+            <div class="fila-nombre-invitacion">
+
+                <div class="grupo-nombre-invitacion">
+
+                    <label for="nombre" class="etiqueta-campo-modal">
+                        Nombre
+                    </label>
+
+                    <input
+                        id="nombre"
+                        name="nombre"
+                        type="text"
+                        autocomplete="given-name"
+                        class="campo-invitacion"
+                        placeholder="Introduzca nombre"
+                        required
+                    >
+                </div>
+
+                <div class="grupo-apellidos-invitacion">
+
+                    <label for="apellidos" class="etiqueta-campo-modal">
+                        Apellidos
+                    </label>
+
+                    <input
+                        id="apellidos"
+                        name="apellidos"
+                        type="text"
+                        autocomplete="family-name"
+                        class="campo-invitacion"
+                        placeholder="Introduzca apellidos"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <!-- Correo electrónico -->
+            <div class="grupo-campo-invitacion">
+
+                <label for="correo" class="etiqueta-campo-modal">
+                    Correo electrónico
+                </label>
+
+                <input
+                    id="correo"
+                    name="correo"
+                    type="email"
+                    autocomplete="email"
+                    class="campo-invitacion"
+                    placeholder="Introduzca correo electrónico"
+                    required
+                >
+
+            </div>
+
+            <!-- ================================================
+                CATEGORÍA, ROL Y FECHA DE ALTA
+            ================================================ -->
+
+            <div class="campos-invitacion-apilados">
+
+                <!-- Categoría y rol -->
+                <div class="fila-campos-invitacion">
+
+                    <!-- Selección de categoría -->
+                    <div class="grupo-medio-campo-invitacion">
+
+                        <label class="etiqueta-campo-modal">
+                            Categoría
+                        </label>
+
+                        <div class="selector-categorias-invitacion">
+
+                            <!-- Opción Blusa -->
+                            <label class="opcion-categoria-invitacion">
+
+                                <input
+                                    type="radio"
+                                    name="categoria"
+                                    value="Blusa"
+                                    class="sr-only peer"
+                                    required
+                                >
+
+                                <div class="selector-categoria-invitacion">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-adaptable" viewBox="0 0 192 512">
+                                        
+                                        <path d="M0 0h192v512H0z" fill="none" />
+                                        <path fill="currentColor" d="M96 0c35.346 0 64 28.654 64 64s-28.654 64-64 64s-64-28.654-64-64S60.654 0 96 0m48 144h-11.36c-22.711 10.443-49.59 10.894-73.28 0H48c-26.51 0-48 21.49-48 48v136c0 13.255 10.745 24 24 24h16v136c0 13.255 10.745 24 24 24h64c13.255 0 24-10.745 24-24V352h16c13.255 0 24-10.745 24-24V192c0-26.51-21.49-48-48-48" />
+                                    
+                                    </svg>
+
+                                    <span>Blusa</span>
+
+                                </div>
+
+                            </label>
+
+                            <!-- Opción Neska -->
+                            <label class="opcion-categoria-invitacion">
+
+                                <input
+                                    type="radio"
+                                    name="categoria"
+                                    value="Neska"
+                                    class="sr-only peer"
+                                    required
+                                >
+
+                                <div class="selector-categoria-invitacion">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-adaptable" viewBox="0 0 256 512">
+                                        
+                                        <path d="M0 0h256v512H0z" fill="none" />
+                                        <path fill="currentColor" d="M128 0c35.346 0 64 28.654 64 64s-28.654 64-64 64s-64-28.654-64-64S92.654 0 128 0m119.283 354.179l-48-192A24 24 0 0 0 176 144h-11.36c-22.711 10.443-49.59 10.894-73.28 0H80a24 24 0 0 0-23.283 18.179l-48 192C4.935 369.305 16.383 384 32 384h56v104c0 13.255 10.745 24 24 24h32c13.255 0 24-10.745 24-24V384h56c15.591 0 27.071-14.671 23.283-29.821" />
+                                    
+                                    </svg>
+
+                                    <span>Neska</span>
+
+                                </div>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Selección de rol -->
+                    <div class="grupo-medio-campo-invitacion">
+
+                        <label for="rol" class="etiqueta-campo-modal">
+                            Rol
+                        </label>
+
+                        <select id="rol" name="rol" class="campo-invitacion" required>
+
+                            <option value="miembro" selected>Miembro</option>
+
+                            <option value="admin">Administrador</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Fecha de alta -->
+                <div class="grupo-campo-invitacion">
+
+                    <label for="fechaAlta" class="etiqueta-campo-modal">
+                        Fecha de ingreso
+                    </label>
+
+                    <input
+                        id="fechaAlta"
+                        type="date"
+                        name="fechaAlta"
+                        [max]="fechaMaximaIngreso"
+                        class="campo-invitacion"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- Botón para generar la invitación -->
+            <button
+                type="submit"
+                [disabled]="!formularioCompleto"
+                class="boton-generar-invitacion"
+            >
+
+                <!-- Icono enlace -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    
+                    <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 12 21.07l1.71-1.71"/>
+                
+                </svg>
+
+                <span>Generar invitación</span>
+
+            </button>
+
+        </form>
+
+        <!-- ================================================
+             RESULTADO DE LA INVITACIÓN
+        ================================================ -->
+
+        <!--
+            LÓGICA ANGULAR:
+            Esta sección solo se mostrará cuando se haya generado
+            correctamente una invitación.
+
+            La variable mostrarResultado controla su visibilidad.
+            Los datos del participante, el token y la URL de invitación
+            se sustituirán por los valores devueltos al crear el registro
+            en la Base de Datos.
+        -->
+
+        <div *ngIf="mostrarResultado" class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <!-- Estado de la invitación -->
+            <div class="fila-datos-adaptable">
+
+                <div class="etiqueta etiqueta-verde">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6" />
+                            <circle cx="12" cy="12" r="10" />
+                        </g>
+                    
+                    </svg>
+
+                    <span>Invitación creada correctamente</span>
+
+                </div>
+
+                <p class="estado-invitacion-generada">
+                    LISTO PARA COMPARTIR
+                </p>
+
+            </div>
+
+            <!-- Datos del participante y estado del token -->
+            <div class="fila-datos-adaptable">
+
+                <div class="cabecera-invitacion-generada">
+
+                    <strong class="text-stone-800">
+                        {{ nombreInvitado }} {{ apellidosInvitado }}
+                    </strong>
+
+                    <span class="text-stone-600">
+                        • {{ categoriaInvitado }} · {{ rolInvitado }}
+                        ({{ antiguedadInvitado }}
+                        {{ antiguedadInvitado === 1 ? 'año' : 'años' }})
+                    </span>
+
+                </div>
+
+                <strong class="icono-enlace-invitacion">
+                    Token activo
+                </strong>
+
+            </div>
+
+            <!-- ================================================
+                 ENLACE DE INVITACIÓN
+            ================================================ -->
+
+            <div class="panel-enlace-invitacion">
+
+                <!-- URL generada -->
+                <div class="dato-enlace-invitacion">
+
+                    <!-- Icono llave -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-copiar-enlace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        
+                        <circle cx="7.5" cy="15.5" r="5.5"/>
+                        <path d="m21 2-9.6 9.6"/>
+                        <path d="m15.5 7.5 3 3L22 7l-3-3"/>
+                    
+                    </svg>
+
+                    <!--
+                        LÓGICA ANGULAR:
+                        Esta URL se generará utilizando el token único
+                        asociado al participante recién creado.
+                    -->
+                    <span class="texto-enlace-invitacion">
+                        https://basatiak.eus/usuario/activar?token=bst_inv_84
+                    </span>
+
+                </div>
+
+
+                <!-- Botón copiar enlace -->
+                <button
+                    type="button"
+                    class="boton-copiar-invitacion"
+                >
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        
+                        <rect x="8" y="8" width="14" height="14" rx="2"/>
+                        <path d="M4 16V4a2 2 0 0 1 2-2h12"/>
+                    
+                    </svg>
+
+                    <span>Copiar enlace</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- Aviso sobre el uso del enlace -->
+            <div class="aviso-uso-invitacion">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-aviso-invitacion" viewBox="0 0 1024 1024">
+                    
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448s448-200.6 448-448S759.4 64 512 64m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372s372 166.6 372 372s-166.6 372-372 372" />
+                    <path fill="currentColor" d="M464 688a48 48 0 1 0 96 0a48 48 0 1 0-96 0m24-112h48c4.4 0 8-3.6 8-8V296c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8" />
+                
+                </svg>
+
+                <span class="leading-relaxed">
+                    Envía este enlace a la persona participante para que pueda activar su cuenta. El enlace no caduca hasta que se complete el registro
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================ -->
+
+        <button
+            type="button"
+            (click)="cerrarInvitacion.emit()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal"
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>

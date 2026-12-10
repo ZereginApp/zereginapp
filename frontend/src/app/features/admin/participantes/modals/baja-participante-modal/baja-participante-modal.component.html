@@ -1,0 +1,221 @@
+<!-- ======================== baja-participante-modal.component.html ======================= -->
+
+<!--Este componente muestra una ventana modal de confirmación cuando el administrador solicita 
+     dar de baja a un participante desde la ficha de participante.
+     Antes de realizar la eliminación se muestran los datos de la persona seleccionada y las 
+     consecuencias que tendrá su baja sobre las tareas que tiene asignadas.
+
+     El administrador podrá confirmar la baja o cancelar la operación.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información del participante organizada en tarjetas.
+     - Avisos de consecuencias destacados visualmente.
+     - Botones adaptados a los distintos tamaños de pantalla.                                    -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<div class="fondo-modal">
+
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <!-- Icono de eliminación de participante -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-rojo-con-fondo" viewBox="0 0 24 24">
+                
+                <path d="M0 0h24v24H0z" fill="none" />
+                
+                <g fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="7" r="5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 22H5.266a2 2 0 0 1-1.985-2.248l.39-3.124A3 3 0 0 1 6.649 14H7" />
+                    <path stroke-linecap="round" d="m21 18l-3-3m3 0l-3 3" />
+                </g>
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    Dar de baja
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    Dar de baja a una persona de la cuadrilla
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             CONFIRMACIÓN Y DATOS DEL PARTICIPANTE
+        ================================================ -->
+
+        <section class="bloque-datos-modal">
+
+            <!-- Pregunta de confirmación -->
+            <strong class="nombre-tarea-asignable">
+                ¿Seguro que quieres dar de baja a esta persona?
+            </strong>
+
+            <!-- ================================================
+                DATOS DEL PARTICIPANTE
+            ================================================ -->
+
+            <section class="bloque-datos-modal">
+
+                <app-cabecera-seccion-componente
+                    titulo="DATOS DE LA PERSONA PARTICIPANTE"
+                    class="text-gris-oscuro"
+                >
+                </app-cabecera-seccion-componente>
+
+                <app-cabecera-participante
+                    [participante]="participante"
+                    destino="ModalAsignar"
+                >
+                </app-cabecera-participante>
+
+            </section>
+
+            <!-- ================================================
+                 CONSECUENCIAS DE LA ELIMINACIÓN
+            ================================================ -->
+
+            <article class="panel-confirmacion-baja">
+
+                <!-- Cabecera del aviso -->
+                <div class="cabecera-confirmacion-baja">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 1024 1024">
+                        
+                        <path d="M0 0h1024v1024H0z" fill="none" />
+                        <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
+                    
+                    </svg>
+
+                    <strong class="texto-modal-adaptable">
+                        CONSECUENCIAS INMEDIATAS
+                    </strong>
+
+                </div>
+
+                <!-- Explicación de las consecuencias -->
+                <span class="descripcion-datos-modal">
+                    Esta persona quedará desasignada de todas sus tareas. Tendrás que revisarlas para asignar a otra persona en su lugar
+                </span>
+
+                <!-- ================================================
+                    LISTADO DE TAREAS AFECTADAS
+                ================================================ -->
+
+                <div class="detalle-confirmacion-baja">
+
+                    <!-- Número de tareas afectadas -->
+                    <strong class="text-red-800">
+
+                        {{ tareasConfirmadas.length }}
+                        {{ tareasConfirmadas.length === 1 ? 'tarea' : 'tareas' }}
+
+                    </strong>
+
+
+                    <!-- Si existen tareas confirmadas, mostramos sus tarjetas -->
+                    @if (tareasConfirmadas.length > 0) {
+
+                        @for (tarea of tareasConfirmadas; track tarea.id) {
+
+                            <app-tarjeta-asignar-tarea
+                                [tarea]="tarea"
+                                [participante]="participante"
+                                [mostrarBotonSeleccionar]="false"
+                            >
+                            </app-tarjeta-asignar-tarea>
+
+                        }
+
+                    } @else {
+
+                        <!-- Mensaje cuando no hay tareas confirmadas -->
+                        <p class="aviso-tarea-indisponible">
+                            Esta persona no tiene ninguna tarea confirmada asignada.
+                        </p>
+
+                    }
+
+                </div>
+
+                <!-- ================================================
+                    MOTIVO DE LA BAJA
+                ================================================ -->
+
+                <div class="bloque-texto-modal">
+
+                    <label for="motivoEliminacion" class="font-semibold">
+                        Motivo de la baja:
+                    </label>
+
+                    <textarea
+                        id="motivoEliminacion"
+                        [(ngModel)]="motivoBaja"
+                        rows="3"
+                        placeholder="Escribe el motivo por el que se va a dar de baja a esta persona..."
+                        class="campo-motivo-baja"
+                    ></textarea>
+
+                </div>
+
+                <!-- ================================================
+                    BOTÓN DE CONFIRMACIÓN
+                ================================================ -->
+
+                <button
+                    type="button"
+                    (click)="bajaConfirmada = true"
+                    [disabled]="!motivoBaja.trim() || bajaConfirmada"
+                    [ngClass]="{
+                        'boton-gris-intenso cursor-not-allowed': !motivoBaja.trim() && !bajaConfirmada,
+                        'boton-rojo-intenso': motivoBaja.trim() && !bajaConfirmada,
+                        'boton-verde cursor-default': bajaConfirmada
+                    }"
+                    class="boton-grande-sin-icono font-bold"
+                >
+                    @if (bajaConfirmada) {
+                        <span class="acciones-confirmacion-baja">
+                            <span>✓</span>
+                            Baja confirmada
+                        </span>
+                    } @else {
+                        Confirmar baja
+                    }
+                </button>
+
+            </article>
+
+            <!-- ================================================
+                CERRAR MODAL
+            ================================================= -->
+
+            <button
+                type="button"
+                (click)="cerrarBajaParticipante.emit()"
+                class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal" 
+            >
+                Cerrar
+            </button>
+
+        </section>
+
+    </div>
+
+</div>

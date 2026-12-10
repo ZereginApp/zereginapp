@@ -1,0 +1,233 @@
+<!-- ======================== desasignar-tarea-modal.component.html ======================= -->
+
+<!--Este componente muestra una ventana modal de confirmación cuando el administrador solicita 
+    desasignar una tarea a un participante o eliminarlo de la lista de espera de una tarea
+    completa
+
+    El administrador podrá confirmar la desvinculación o cancelar la operación.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información del participante y la tarea organizada en tarjetas.
+     - Botones adaptados a los distintos tamaños de pantalla.                                    -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<!-- Fondo oscuro que ocupa toda la pantalla y centra la ventana modal -->
+<div class="fondo-modal">
+
+    <!-- Ventana modal -->
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <!-- Icono de eliminación de participante -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-rojo-con-fondo" viewBox="0 0 24 24">
+                
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="currentColor" d="M3 20c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2h-2a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1H5c-1.103 0-2 .897-2 2zM5 5h2v2h10V5h2v15H5z" />
+                <path fill="currentColor" d="M14.292 10.295L12 12.587l-2.292-2.292l-1.414 1.414l2.292 2.292l-2.292 2.292l1.414 1.414L12 15.415l2.292 2.292l1.414-1.414l-2.292-2.292l2.292-2.292z" />
+           
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                @if (cometido == "desasignar") {
+
+                <h2 class="titulo-responsivo-grande">Desasignar una tarea</h2>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    ¿Seguro que quieres desvincular a esta persona de la tarea en la cual tiene plaza?</span>
+
+                } @else if(cometido == "sacar de lista") {
+
+                <h2 class="titulo-responsivo-grande">Sacar de la lista de espera</h2>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    ¿Seguro que quieres sacar a esta persona de la lista de espera?
+                </span>
+
+                }
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             CONFIRMACIÓN Y DATOS DEL PARTICIPANTE
+        ================================================ -->
+
+        <section class="bloque-datos-modal">
+
+            <app-cabecera-seccion-componente
+                titulo = "DATOS DE LA PERSONA PARTICIPANTE"
+                class="text-gris-oscuro"
+            >
+            </app-cabecera-seccion-componente>
+
+            <!-- ====================================================== -->
+            <!-- AVATAR Y DATOS PRINCIPALES                             -->
+            <!-- ====================================================== -->
+
+            <app-cabecera-participante
+                [participante]="participante"
+                destino="ModalAsignar"
+            >
+            </app-cabecera-participante>
+
+        </section>
+
+            <!-- ================================================
+                 INFORMACIÓN DE LA TAREA
+            ================================================ -->
+
+        <section class="contenedor-mensajes-sin-borde aviso-rojo-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <!-- Cabecera del aviso -->
+            <div class="etiqueta text-rojo-fuerte">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 1024 1024">
+                    
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
+                
+                </svg>
+
+                @if (cometido == "desasignar") {
+
+                    <span>TAREA QUE SE VA A DESASIGNAR</span>
+
+                } @else if(cometido == "sacar de lista") {
+
+                    <span>TAREA DE LA QUE SALE DE LA LISTA DE ESPERA</span>
+
+                }
+
+            </div>
+
+                @if (cometido == "desasignar") {
+
+                    <!-- Explicación de las consecuencias -->
+                    <span class="text-gris-fuerte">                    
+                        Esta persona quedará desvinculada de la tarea. Tendrás que asignar a otra persona en su lugar, a menos que hubiera lista de espera, en cuyo caso se asignará a la primera persona de la lista automáticamente.
+                    </span>
+
+                } @else if(cometido == "sacar de lista") {
+
+                    <!-- Explicación de las consecuencias -->
+                    <span class="text-gris-fuerte">                    
+                        Esta persona quedará fuera de la lista de espera. En caso de volver a incluirla, perderá su posición actual.
+                    </span>
+
+            }
+
+            <!-- ================================================
+                INFORMACIÓN DE LA TAREA
+            ================================================ -->
+
+            <app-tarjeta-asignar-tarea
+                [tarea]="tarea"
+                [participante]="participante"
+                [mostrarBotonSeleccionar]="false"
+            >
+            </app-tarjeta-asignar-tarea>
+
+            <!-- ================================================
+                MOTIVO DE LA DESASIGNACIÓN
+            ================================================ -->
+
+            <div class="resumen-resultado-modal">
+
+                @if (cometido == "desasignar") {
+
+                    <strong>Motivo de la desasignación:</strong>
+
+                } @else if(cometido == "sacar de lista") {
+
+                    <strong>Motivo de la eliminación:</strong>
+
+                }
+
+                <textarea
+                    [(ngModel)]="motivoDesasignacion"
+                    rows="3"
+                    placeholder="Introduce el motivo por el que desvinculas de esta tarea al participante..."
+                    class="campo-motivo-accion"
+                ></textarea>
+
+            </div>
+
+            <!-- ================================================
+                CONFIRMAR DESASIGNACIÓN
+            ================================================ -->
+
+            <div class="celda-contenido-centrado">
+
+                <button
+                    type="button"
+                    (click)="desasignarTarea()"
+                    [disabled]="tareaDesasignada || !motivoDesasignacion.trim()"
+                    [ngClass]="tareaDesasignada
+                        ? 'boton-accion-modal-completada'
+                        : !motivoDesasignacion.trim()
+                            ? 'boton-accion-modal-bloqueada'
+                            : 'boton-accion-modal-disponible'"
+                    class="boton-accion-modal"
+                >
+
+                    @if (tareaDesasignada) {
+
+                        @if (cometido == "desasignar") {
+
+                            Tarea desasignada correctamente
+
+                        } @else if(cometido == "sacar de lista") {
+
+                            Sacada de la lista de espera correctamente
+
+                        }
+
+                    } @else {
+
+                        @if (cometido == "desasignar") {
+
+                            Desasignar esta tarea
+
+                } @else if(cometido == "sacar de lista") {
+
+                            Sacar de la lista de espera
+
+                        }
+
+                    }
+
+                </button>
+
+            </div>
+            
+        </section>
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================ -->
+
+        <button
+            type="button"
+            (click)="cerrarDesasignarTarea.emit()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal" 
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>

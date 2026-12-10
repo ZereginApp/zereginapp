@@ -1,6 +1,7 @@
 export interface Participante {
 
     id: string;
+
     nombre: string;
     apellidos: string;
 
@@ -8,43 +9,46 @@ export interface Participante {
 
     email: string;
 
-    /* El teléfono es opcional. Lo introducirá o no el usuario desde la edición de su perfil */
-    telefono?: string;
+    // Se inicializa vacío y podrá modificarse desde el perfil.
+    telefono: string;
 
     fechaAlta: Date;
 
-    /* El avatar es opcional. Lo elegirá o no el usuario desde la edición de su perfil */    
+    // Se asignará cuando el participante elija un avatar.
     avatar?: number;
 
     cuadrilla: "Basatiak";
 
     rolInterno: "Usuario/a" | "Administrador/a";
 
-
-    /* Este estado se tendrá que actualizar en función de las acciones del usuario. 
-       - Cuando el administrador lo invita, se inicializará como "Invitación pendiente" 
-       - Cuando acepta la invitación, se modifica a Cuenta activa
-       - Cuando pida restablecer contraseña, se volverá a modificar
-       - Puede añadirse un cuarto estado, "Cuenta inactiva", cuando el usuario lleve más de 6 meses sin entrar, por ejemplo.
-    */    
-    estadoCuenta: "" | "Cuenta activa" | "Restablecer contraseña" | "Invitación pendiente";
+    estadoCuenta:
+        | ""
+        | "Cuenta activa"
+        | "Restablecer contraseña"
+        | "Invitación pendiente";
 
     cuota: "Al corriente" | "Pendiente pago";
 
-
-    /* Estos dos parámetros deben ser actualizados según las tareas asignadas y las horas de duración de cada tarea */
+    // Se actualizarán según las tareas asignadas.
     tareas: number;
-    
+
     numHorasCompromiso: number;
 
 }
 
+// Calcular la antigüedad del participante en años.
+export function calcularAntiguedad(
+    participante: { fechaAlta: Date | string },
+    fechaActual: Date = new Date()
+): number {
 
-// Calcula la antigüedad del participante en años.
-export function calcularAntiguedad(participante: Participante): number {
-
-    const fechaAlta = new Date(participante.fechaAlta);
-    const fechaActual = new Date();
+    // Convertir la fecha de alta evitando problemas de zona horaria.
+    const fechaAlta = participante.fechaAlta instanceof Date
+        ? participante.fechaAlta
+        : (() => {
+            const [anyo, mes, dia] = participante.fechaAlta.split('-').map(Number);
+            return new Date(anyo, mes - 1, dia);
+        })();
 
     let antiguedad = fechaActual.getFullYear() - fechaAlta.getFullYear();
 

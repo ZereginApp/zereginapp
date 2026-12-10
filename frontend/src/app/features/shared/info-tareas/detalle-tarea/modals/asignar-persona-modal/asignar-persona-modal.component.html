@@ -1,0 +1,220 @@
+<!-- ============================ asignar-persona-modal.component.html =========================== -->
+<!-- Este componente muestra una ventana modal mediante la cual se muestran los datos de una tarea
+     y una lista de personas participantes disponibles. Podrá seleccionarse una para asignársela
+     a la tarea.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Información de la tarea y de los participantes organizada en tarjetas.
+     - Botones adaptados a los distintos tamaños de pantalla.                                    -->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<div class="fondo-modal">
+
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================= -->
+
+        <section class="cabecera-modal">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 32 32">
+
+                <path d="M0 0h32v32H0z" fill="none" />
+                <path fill="currentColor" d="M31 24h-4v-4h-2v4h-4v2h4v4h2v-4h4z" />
+                <path fill="currentColor" d="M25 5h-3V4a2.006 2.006 0 0 0-2-2h-8a2.006 2.006 0 0 0-2 2v1H7a2.006 2.006 0 0 0-2 2v21a2.006 2.006 0 0 0 2 2h10v-2H7V7h3v3h12V7h3v9h2V7a2.006 2.006 0 0 0-2-2m-5 3h-8V4h8Z" />
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <span class="titulo-responsivo-grande">
+                    Asignar una persona a tarea
+                </span>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    Selecciona una persona participante para asignarla a esta tarea
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             DATOS DE LA TAREA
+        ================================================= -->
+
+        <section class="bloque-datos-modal">
+
+            <app-cabecera-seccion-componente
+                titulo="DATOS DE LA TAREA"
+                class="text-gris-oscuro"
+            >
+            </app-cabecera-seccion-componente>
+
+            <!-- Tarjeta con los datos de la tarea -->
+            <app-tarjeta-asignar-tarea
+                [tarea]="tarea"
+                [participante]="participanteSeleccionado"
+                [mostrarBotonSeleccionar]="false"
+            >
+            </app-tarjeta-asignar-tarea>
+
+        </section>
+
+        <!-- ================================================
+             LISTA DE PARTICIPANTES DISPONIBLES
+        ================================================= -->
+
+        <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <!-- Cabecera del aviso -->
+            <div class="etiqueta text-azul-fuerte">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="icono-pequeno"
+                    viewBox="0 0 1024 1024"
+                >
+                    <path d="M0 0h1024v1024H0z" fill="none" />
+                    <path fill="currentColor" d="M512 512a192 192 0 1 0 0-384a192 192 0 0 0 0 384m0 64c-128 0-384 64-384 192v64h768v-64c0-128-256-192-384-192" />
+                </svg>
+
+                <span>
+                    PERSONAS DISPONIBLES
+                </span>
+
+            </div>
+
+            <span class="text-gris-fuerte">
+                Estas son las personas que todavía no están inscritas en esta tarea.
+                Selecciona una de ellas para continuar.
+            </span>
+
+            <!-- Número de participantes disponibles -->
+            <div class="cabecera-lista-seleccion">
+
+                <span class="etiqueta etiqueta-gris">
+                    {{ participantesDisponibles.length }}
+                    {{ participantesDisponibles.length === 1 ? 'persona disponible' : 'personas disponibles' }}
+                </span>
+
+                <span class="etiqueta etiqueta-verde">
+                    ● Selección disponible
+                </span>
+
+            </div>
+
+            <!-- Lista de participantes con desplazamiento vertical -->
+            <div class="lista-opciones-desplazable">
+
+                @if (participantesDisponibles.length > 0) {
+
+                    @for (persona of participantesDisponibles; track persona.id) {
+
+                        <app-tarjeta-asignar-persona
+                            [participante]="persona"
+                            [tarea]="tarea"
+                            [seleccionada]="participanteSeleccionado?.id === persona.id"
+                            [bloqueada]="asignacionRealizada"
+                            (seleccionarParticipante)="seleccionarParticipante($event)"
+                        >
+                        </app-tarjeta-asignar-persona>
+
+                    }
+
+                } @else {
+
+                    <!-- Mensaje cuando no hay participantes disponibles -->
+                    <p class="mensaje-lista-vacia">
+                        No hay personas disponibles para asignar.
+                    </p>
+
+                }
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             MOTIVO DE LA ASIGNACIÓN
+        ================================================= -->
+
+        <section class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
+
+            <div class="etiqueta text-azul-fuerte">
+
+                <span>
+                    MOTIVO DE LA ASIGNACIÓN
+                </span>
+
+            </div>
+
+            <span class="text-gris-fuerte">
+                Indica el motivo por el que deseas asignar esta tarea a la persona participante.
+                Este campo es obligatorio aunque cumpla todos los requisitos.
+            </span>
+
+            <textarea
+                [(ngModel)]="motivoAsignacion"
+                rows="3"
+                [disabled]="asignacionRealizada"
+                placeholder="Introduce el motivo por el que deseas asignar esta tarea a la persona participante..."
+                class="campo-motivo-accion"
+            ></textarea>
+
+            <!-- ================================================
+                 CONFIRMAR ASIGNACIÓN
+            ================================================= -->
+
+            <div class="celda-contenido-centrado">
+
+                <button
+                    type="button"
+                    (click)="asignarParticipante()"
+                    [disabled]="!puedeAsignar"
+                    [ngClass]="asignacionRealizada
+                        ? 'boton-accion-modal-completada'
+                        : !puedeAsignar
+                            ? 'boton-accion-modal-bloqueada'
+                            : 'boton-accion-modal-disponible'"
+                    class="boton-accion-modal"
+                >
+
+                    @if (asignacionRealizada) {
+
+                        Persona asignada correctamente
+
+                    } @else {
+
+                        Confirmar asignación
+
+                    }
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================= -->
+
+        <button
+            type="button"
+            (click)="cerrarAsignarPersona.emit()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal"
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>

@@ -10,6 +10,10 @@
 
 <article class="tarjeta-grafico texto-responsivo-pequeno">
 
+    <!-- ======================================================
+        CABECERA                                               
+     ====================================================== -->
+
     <div class="cabecera-tarjeta">
 
         <p class="titulo-responsivo-base text-gris-oscuro">{{tituloTarjeta}}</p>
@@ -54,7 +58,7 @@
 
                         <!-- COLOR ASOCIADO A LA CATEGORÍA -->
                         <div
-                            class="icono-pequeno rounded-sm border border-gris-fuerte"
+                            class="icono-pequeno muestra-color-grafico"
                             [ngClass]="{
                                 'bg-azul-oscuro': categoria[1] == 'Azul oscuro',
                                 'bg-azul-fuerte': categoria[1] == 'Azul intenso',
@@ -82,7 +86,7 @@
 
                 <div class="etiqueta p-0">
 
-                    <div class="icono-pequeno rounded-sm border border-gris-fuerte bg-gris-suave-hover"></div>
+                    <div class="icono-pequeno muestra-color-grafico-inactiva"></div>
 
                     <strong>Libre</strong>
 
@@ -96,30 +100,33 @@
 
     </div>
 
+    <!-- ======================================================
+        GRÁFICO                                               
+     ====================================================== -->
+
     <!-- PROYECCIÓN DE CONTENIDO: Aquí se introducirán las tarjetas que envíe el componente padre. Podrá recibir tantas tarjetas como se necesiten. -->
     <ng-content></ng-content>
 
-                    <!-- RESUMEN DE OCUPACIÓN -->
+    <!-- ======================================================
+        RESUMEN - PIE DE GRÁFICO                                               
+     ====================================================== -->
 
-                <!--
-                    LÓGICA ANGULAR:
-                    - Sumar las plazas ocupadas de todas las tareas mostradas.
-                    - Obtener el número total de plazas ofertadas.
-                    - Calcular el porcentaje global de ocupación.
-                    - Actualizar los resultados cuando cambien las inscripciones o las plazas disponibles.
-                -->
+    <!-- RESUMEN DE OCUPACIÓN -->
+
+    <!-- LÓGICA ANGULAR:
+        - Sumar las plazas ocupadas de todas las tareas mostradas.
+        - Obtener el número total de plazas ofertadas.
+        - Calcular el porcentaje global de ocupación.
+        - Actualizar los resultados cuando cambien las inscripciones o las plazas disponibles.
+    -->
 
     <div class="pie-tarjeta texto-responsivo-muy-pequeno">
 
         <div>
 
-            <span>
-                {{resumenTarjeta}}
-            </span>
+            <span>{{resumenTarjeta}}</span>
 
-            <strong>
-                {{comentarioFinalTarjeta}}
-            </strong>
+            <strong>{{comentarioFinalTarjeta}}</strong>
 
         </div>
 

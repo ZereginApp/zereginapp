@@ -6,7 +6,9 @@ import { Component, Input} from '@angular/core';
   templateUrl: './mobile-footer.component.html',
   styleUrl: './mobile-footer.component.css',
 })
+
 export class MobileFooter {
+
 
   /*----------------- LÓGICA PARA RECIBIR EL MODO ----------------- */
 
@@ -14,6 +16,7 @@ export class MobileFooter {
        un contenido u otro en función de si es modo usuario o admin.
     */
     @Input() modo: 'admin' | 'usuario' = 'usuario';
+    
   /*----------------------------------------------------------------*/
 
 }

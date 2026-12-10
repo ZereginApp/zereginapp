@@ -9,7 +9,10 @@
 -->
 <!-- =========================================================================================== -->
 
-<!-- Nombre, icono y categoría -->
+<!-- ==================================================
+     NOMBRE, ICONO Y CATEGORÍA                           
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
@@ -25,17 +28,23 @@
 
 </td>
 
-<!-- Horario -->
+<!-- ==================================================
+     HORARIO                        
+ ================================================== -->
+ 
 <td 
     [ngClass]="{
         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
     }"
-    class="xl:w-[13%] whitespace-nowrap text-center"
+    class="celda-turno-dashboard"
 >
     {{tarea.horaInicio}} - {{tarea.horaFin}}
 </td>
 
-<!-- Ubicación -->
+<!-- ==================================================
+     UBICACIÓN                        
+ ================================================== -->
+
 <td 
     [ngClass]="{
         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
@@ -44,7 +53,9 @@
     {{tarea.ubicacion}}
 </td>
 
-<!-- Ocupación -->
+<!-- ==================================================
+     OCUPACIÓN                        
+ ================================================== -->
 <td class="xl:w-[12%] min-w-20">
 
     <div class="ocupacion">
@@ -116,13 +127,16 @@
 
 </td>
 
-<!-- Estado -->
+<!-- ==================================================
+     ESTADO                        
+ ================================================== -->
+
 <td class="xl:w-[12%]">
 
     <div class ="flex flex-col gap-2 justify-center items-center">
 
         <!-- ESTADO DE LA TAREA -->
-        <div class="flex justify-center">
+        <div class="celda-contenido-centrado">
 
             <span
                 class="etiqueta"
@@ -142,13 +156,13 @@
 
         @if (tarea.responsable == "") {
 
-            <div class="flex justify-center">
+            <div class="celda-contenido-centrado">
 
                 <span
                     [ngClass]="{
                         'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
                     }" 
-                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo px-2 py-1 rounded-xl whitespace-nowrap">
+                    class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-rojo etiqueta-tabla-compacta">
 
                     <strong>Sin responsable</strong>
 
@@ -162,16 +176,19 @@
 
 </td>
 
-<!-- Antigüedad -->
+<!-- ==================================================
+     ANTIGÜEDAD                        
+ ================================================== -->
+
 <td class="xl:w-[14%]">
 
-    <div class="flex justify-center">
+    <div class="celda-contenido-centrado">
 
         <span
             [ngClass]="{
                 'text-gris-fuerte line-through': tarea.estado === 'CANCELADA' || tarea.estado === 'FINALIZADA'
             }" 
-            class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-azul-claro text-gris-fuerte px-3 py-2 rounded-xl whitespace-nowrap">
+            class="contenedor-mensajes-sin-borde texto-responsivo-muy-pequeno aviso-azul-claro etiqueta-dato-dashboard">
 
             <strong>Antigüedad</strong>
 
@@ -183,10 +200,13 @@
 
 </td>
 
-<!-- Acción -->
+<!-- ==================================================
+     ACCIÓN                        
+ ================================================== -->
+ 
 <td class="xl:w-[10%] whitespace-nowrap">
 
-    <div class="flex flex-col justify-center">
+    <div class="acciones-verticales-centradas">
 
         <button
             (click)="gestionarTarea()"
@@ -195,7 +215,7 @@
                 'boton-gris-intenso cursor-not-allowed': tarea.estado === 'FINALIZADA',
                 'boton-azul-intenso': tarea.estado !== 'FINALIZADA'
             }"
-            class="boton-pequeno-sin-icono font-bold text-sm w-fit"
+            class="boton-pequeno-sin-icono titulo-accion-compacta"
         >
             Gestionar →
         </button>

@@ -1,0 +1,273 @@
+<!-- ========================= cambiar-contrasena-modal.component.html ========================= -->
+<!-- Este componente muestra una ventana modal a la que se accede desde el perfil. 
+     Permite a la persona usuaria cambiar su contraseña.
+
+     CRITERIOS DE DISEÑO:
+     - Diseño responsive para móviles, tablets y escritorio.
+     - Ventana modal centrada con altura máxima.
+     - Contenido desplazable verticalmente cuando sea necesario.
+     - Mostrará un mensaje de error si la contraseña actual es incorrecta o si la contraseña
+        nueva y su confirmación no coinciden
+     - Mostrará un mensaje de éxito cuando se haya podido cambiar la contraseña                                 
+-->
+<!-- =========================================================================================== -->
+
+<!-- ================================================
+     FONDO Y VENTANA MODAL
+================================================ -->
+
+<!-- Fondo oscuro que ocupa toda la pantalla y centra la ventana modal -->
+<div class="fondo-modal">
+
+    <!-- Ventana modal -->
+    <div class="tarjeta-modal">
+
+        <!-- ================================================
+             CABECERA DEL MODAL
+        ================================================ -->
+
+        <section class="cabecera-modal">
+
+            <!-- Icono de añadir participante -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icono-azul-con-fondo" viewBox="0 0 48 48">
+
+                <path d="M0 0h48v48H0z" fill="none" />
+                <path fill="currentColor" d="M10.25 7A6.25 6.25 0 0 0 4 13.25v15.5A6.25 6.25 0 0 0 10.25 35h16.154l-3.452-3.452a3.25 3.25 0 0 1 0-4.596l3.116-3.116L25 22.768l-1.866 1.866a1.25 1.25 0 0 1-1.768-1.768L23.232 21l-1.866-1.866a1.25 1.25 0 0 1 1.768-1.768L25 19.232l1.866-1.866a1.25 1.25 0 0 1 1.768 1.768L26.768 21l1.244 1.244a3.25 3.25 0 0 1 4.005 1.3A1.25 1.25 0 0 1 33.25 22.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5c-.301 0-.578-.107-.794-.285c.07.426.056.864-.043 1.285H37c2.66 0 5.098.944 7 2.514V13.25A6.25 6.25 0 0 0 37.75 7zm.116 10.366a1.25 1.25 0 0 1 1.768 0L14 19.232l1.866-1.866a1.25 1.25 0 0 1 1.768 1.768L15.768 21l1.866 1.866a1.25 1.25 0 0 1-1.768 1.768L14 22.768l-1.866 1.866a1.25 1.25 0 0 1-1.768-1.768L12.232 21l-1.866-1.866a1.25 1.25 0 0 1 0-1.768m19.768 8.768a1.25 1.25 0 0 0-1.768-1.768l-4 4a1.25 1.25 0 0 0 0 1.768l4 4a1.25 1.25 0 0 0 1.768-1.768L28.268 30.5H37a6.5 6.5 0 1 1-6.415 7.553a1.25 1.25 0 1 0-2.468.402C28.813 42.734 32.524 46 37 46a9 9 0 0 0 0-18h-8.732z" />
+            
+            </svg>
+
+            <div class="texto-cabecera-modal">
+
+                <strong class="titulo-responsivo-grande">Cambio de contraseña</strong>
+
+                <span class="texto-ayuda-modal texto-responsivo-pequeno">
+                    Cambia tu contraseña si crees que te la han podido robar o has solicitado el restablecimiento al administrador
+                </span>
+            
+            </div>
+
+        </section>
+
+        <p class="texto-ayuda-modal texto-responsivo-base">
+            Recuerda meter una contraseña robusta, con mayúsculas, minúsculas, números y símbolos
+        </p>
+
+        <!-- ================================================
+             FORMULARIO DE SOLICITUD
+        ================================================ -->
+
+        <form (submit)="cambiarContrasena($event)">
+
+            <!-- Contraseña actual -->
+            <div class="campo-escrito-label">
+
+                <label for="contrasena-actual">Contraseña actual</label>
+
+                <div class="campo-escrito w-full">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M14 15c0 1.11-.89 2-2 2a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 0 1 2 2m-.91 5c.12.72.37 1.39.72 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h1V6c0-2.76 2.24-5 5-5s5 2.24 5 5v2h1a2 2 0 0 1 2 2v3.09c-.33-.05-.66-.09-1-.09s-.67.04-1 .09V10H6v10zM9 8h6V6c0-1.66-1.34-3-3-3S9 4.34 9 6zm13.54 8.88l-1.42-1.41L19 17.59l-2.12-2.12l-1.41 1.41L17.59 19l-2.12 2.12l1.41 1.42L19 20.41l2.12 2.13l1.42-1.42L20.41 19z" />
+                    
+                    </svg>
+
+                    <input
+                        id="contrasena-actual"
+                        name="contrasena-actual"
+                        [type]="mostrarContrasenaActual ? 'text' : 'password'"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Introduce contraseña actual"
+                    >
+
+                    <!-- Botón para mostrar/ocultar contraseña -->
+                    <button
+                        type="button"
+                        (click)="alternarContrasenaActual()"
+                        [attr.aria-label]="mostrarContrasenaActual ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                        
+                    >
+                
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                            <!-- Línea que aparece cuando la contraseña está oculta -->
+                            <path d="M3 3l18 18" [attr.opacity]="mostrarContrasenaActual ? 0 : 1" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+            
+            </div>
+
+            <!-- Contraseña nueva-->
+            <div class="campo-escrito-label">
+
+                <label for="contrasena-nueva">Contraseña nueva</label>
+
+                <div class="campo-escrito w-full">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M6 20V10h12v3.09c.33-.05.66-.09 1-.09s.67.04 1 .09V10a2 2 0 0 0-2-2h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.11 0-2 .89-2 2v10a2 2 0 0 0 2 2h7.81c-.35-.61-.59-1.28-.72-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9zm5 9c0 1.11-.89 2-2 2a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 0 1 2 2m9 3v2h-3v3h-2v-3h-3v-2h3v-3h2v3z" />
+                   
+                    </svg>
+
+                    <input
+                        id="contrasena-nueva"
+                        name="contrasena-nueva"
+                        [type]="mostrarContrasenaNueva ? 'text' : 'password'"
+                        autocomplete="new-password"
+                        required
+                        (input)="comprobarCoincidenciaContrasenas()"
+                        placeholder="Introduce contraseña nueva"
+                    >
+
+                    <!-- Botón para mostrar/ocultar contraseña -->
+                    <button
+                        type="button"
+                        (click)="alternarContrasenaNueva()"
+                        [attr.aria-label]="mostrarContrasenaNueva ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                        
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                            <!-- Línea que aparece cuando la contraseña está oculta -->
+                            <path d="M3 3l18 18" [attr.opacity]="mostrarContrasenaNueva ? 0 : 1" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Confirmación de contraseña -->
+            <div class="campo-escrito-label">
+
+                <label for="confirmacion-contrasena">Confirmar contraseña nueva</label>
+
+                <div class="campo-escrito w-full">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M14 15c0 1.11-.89 2-2 2a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 0 1 2 2m-.91 5c.12.72.37 1.39.72 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h1V6c0-2.76 2.24-5 5-5s5 2.24 5 5v2h1a2 2 0 0 1 2 2v3.09c-.33-.05-.66-.09-1-.09s-.67.04-1 .09V10H6v10zM9 8h6V6c0-1.66-1.34-3-3-3S9 4.34 9 6zm12.34 7.84l-3.59 3.59l-1.59-1.59L15 19l2.75 3l4.75-4.75z" />
+                    
+                    </svg>
+
+                    <input
+                        id="confirmacion-contrasena"
+                        name="confirmacion-contrasena"
+                        [type]="mostrarConfirmarContrasena ? 'text' : 'password'"
+                        autocomplete="new-password"
+                        required
+                        placeholder="Repite la contraseña nueva"
+                        (input)="comprobarCoincidenciaContrasenas()"
+                    >
+
+                    <!-- Botón para mostrar/ocultar contraseña -->
+                    <button
+                        type="button"
+                        (click)="alternarConfirmarContrasena()"
+                        [attr.aria-label]="mostrarConfirmarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                        
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                            <!-- Línea que aparece cuando la contraseña está oculta -->
+                            <path d="M3 3l18 18" [attr.opacity]="mostrarConfirmarContrasena ? 0 : 1" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <div 
+                    *ngIf="contrasenasCoinciden"
+                    class="aviso-con-borde aviso-verde texto-responsivo-pequeno py-1"
+                >
+                    
+                    <svg xmlns="http://www.w3.org/2000/svg"  class="icono-pequeno"  viewBox="0 0 48 48">
+                        
+                        <path d="M0 0h48v48H0z" fill="none" />
+                        
+                        <defs>
+
+                            <mask id="SVGKkdZ2csA">
+
+                                <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+
+                                    <path fill="#fff" stroke="#fff" d="m24 4l5.253 3.832l6.503-.012l1.997 6.188l5.268 3.812L41 24l2.021 6.18l-5.268 3.812l-1.997 6.188l-6.503-.012L24 44l-5.253-3.832l-6.503.012l-1.997-6.188l-5.268-3.812L7 24l-2.021-6.18l5.268-3.812l1.997-6.188l6.503.012z" />
+                                    <path stroke="#000" d="m17 24l5 5l10-10" />
+                                
+                                </g>
+
+                            </mask>
+                            
+                        </defs>
+                        
+                        <path fill="currentColor" d="M0 0h48v48H0z" mask="url(#SVGKkdZ2csA)" />
+                    
+                    </svg>
+
+                    <span>La contraseña nueva y su confirmación coinciden</span>
+            
+                </div>
+
+            </div>
+
+            <!-- LÓGICA ANGULAR: Botón de solicitud de restablecimiento
+                 Comprueba que se ha introducido un e-mail y que este existe en la base de datos
+                 - Si no existe, mostrará un mensaje de error
+                 - Si existe, cambiará el estado de la cuenta de la persona participante
+                   a "Restablecer contraseña", tal y como se muestra en la tabla en el componente 
+                   Participantes del Modo Admin. 
+                   En este caso mostrará también un mensaje de éxito y otro de aviso
+                   -->
+            <button
+                type="submit"
+                [disabled]="mostrarResultado || !contrasenasCoinciden"
+                [ngClass]="mostrarResultado
+                    ? 'boton-verde cursor-none'
+                    : !contrasenasCoinciden
+                        ? 'boton-gris-suave cursor-not-allowed'
+                        : 'boton-azul-intenso'"
+                class="boton-base-sin-icono font-bold w-full"
+            >
+                {{ mostrarResultado
+                    ? '✓ Contraseña cambiada con éxito'
+                    : 'Cambiar contraseña' }}
+            </button>
+
+        </form>
+
+        <!-- ================================================
+             CERRAR MODAL
+        ================================================ -->
+
+        <button
+            type="button"
+            (click)="cerrarCambiarContrasena.emit()"
+            class="boton-base-sin-icono boton-rojo-intenso boton-cierre-modal"
+        >
+            Cerrar
+        </button>
+
+    </div>
+    
+</div>

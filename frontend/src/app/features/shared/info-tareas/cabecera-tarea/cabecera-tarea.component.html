@@ -9,22 +9,10 @@
 -->
 <!-- =========================================================================================== -->
 
-    <!-- LÓGICA ANGULAR: Recibe el nombre y la categoría. El icono lo selecciona automáticamente
-         de un banco de iconos creado en la carpeta public, en función de la categoría de la tarea
-                 
-            - Servicio de bebidas       ->  /icons/bebida.svg
-            - Servicio de comida        ->  /icons/comida.svg
-            - Compras                   ->  /icons/compras.svg
-            - Juegos y deportes         ->  /icons/juego.svg
-            - Orden y limpieza          ->  /icons/limpieza.svg
-            - Música y espectáculos     ->  /icons/musica.svg
-            - Infraestructuras y sonido ->  /icons/montaje.svg
-            - Seguridad                 ->  /icons/seguridad.svg
-            - Visitas institucionales   ->  /icons/visita.svg
-            - Asamblea                  ->  /icons/asamblea.svg
-    -->  
+<!-- ==================================================
+    NOMBRE, ICONO Y CATEGORÍA                              
+================================================== -->
 
-<!-- Nombre, icono y categoría -->
 <div class="cabecera-tarea" [ngClass]="'destino-' + destino">
 
     @if (tarea.categoria != "" && destino != "tabla-tareas"){

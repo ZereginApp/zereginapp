@@ -179,10 +179,24 @@
 
     </app-seccion-tabla>
 
+    <!-- ================================================
+        DECLARACIÓN DE COMPROMISO MÍNIMO
+    ================================================ -->
+
     <app-compromiso-minimo
         [compromisoMinimo]="5"
         tipoCompromiso="horas"
     >
     </app-compromiso-minimo>
+
+    <!-- ================================================
+        VENTANAS MODALES
+    ================================================ -->
+
+    <!-- Ventana modal para invitar a una persona participante -->
+    <app-invitar-participante-modal
+        *ngIf="mostrarInvitacionModal"
+        (cerrarInvitacion)="mostrarInvitacionModal = false">
+    </app-invitar-participante-modal>
 
 </div>

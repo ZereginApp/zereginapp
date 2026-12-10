@@ -7,12 +7,11 @@
     - Mantener una distribución coherente con el resto del panel de administración.              -->
 <!-- =========================================================================================== -->
 
-
 <div class="componente-principal">
 
-    <!-- ====================================================== -->
-    <!-- CABECERA                                               -->
-    <!-- ====================================================== -->
+    <!-- ====================================================== 
+         CABECERA                                               
+     ====================================================== -->
 
     <app-cabecera-principal-componente
         titulo = "Panel de administración"
@@ -20,15 +19,15 @@
     >
     </app-cabecera-principal-componente>
 
-    <!-- ====================================================== -->
-    <!-- CALENDARIO DE FIESTAS                                  -->
-    <!-- ====================================================== -->
+    <!-- ======================================================
+         CALENDARIO DE FIESTAS                                  
+     ====================================================== -->
 
     <app-calendario></app-calendario>
 
-    <!-- ====================================================== -->
-    <!-- RESUMEN DEL DÍA                                        -->
-    <!-- ====================================================== -->
+    <!-- ====================================================== 
+         RESUMEN DEL DÍA                                        
+     ====================================================== -->
     <app-seccion-resumen
         titulo = "RESUMEN DEL DÍA"
     >
@@ -111,9 +110,9 @@
 
     </app-seccion-resumen>
 
-    <!-- ====================================================== -->
-    <!-- TABLA CON INFORMACIÓN                                  -->
-    <!-- ====================================================== -->
+    <!-- ====================================================== 
+        TABLA CON INFORMACIÓN                                  
+     ====================================================== -->
 
     <app-seccion-tabla
         titulo = "TAREAS DE HOY"
@@ -160,9 +159,9 @@
 
             </tbody>
 
-            <!-- ====================================================== -->
-            <!-- PIE DE TABLA: INFORMACIÓN Y PAGINACIÓN                 -->
-            <!-- ====================================================== -->
+            <!-- ====================================================== 
+                PIE DE TABLA: INFORMACIÓN Y PAGINACIÓN                 
+             ====================================================== -->
 
             <div
                 appPieTabla
@@ -170,6 +169,7 @@
                 [numeroElementos]="6"
                 [maxElementosPagina]="7"
                 informacionEstado="Coordinación sincronizada hace 2 min. - 19 voluntarios activos registrados"
+                (accionPrincipal)="mostrarCrearTareaModal = true"
                 textoBotonPrincipal="Crear tarea"
                 (exportar)="exportarPDF()"
             >
@@ -179,30 +179,64 @@
 
     </app-seccion-tabla>
 
-    <section class="flex flex-col xl:flex-row gap-4 xl:gap-5 2xl:gap-6 min-w-0">
+    <section class="columna-panel-admin">
 
-        <!-- ====================================================== -->
-        <!-- MIEMBROS SIN TAREA                                     -->
-        <!-- ====================================================== -->
+        <!-- ====================================================== 
+             MIEMBROS SIN TAREA                                     
+         ====================================================== -->
         <article class="seccion-miembros-sin-tarea">
 
             <app-miembros-sin-tarea
                 [personasSinTarea]="personasSinTarea"
                 [maxPersonasPorPagina]="4"
                 [miembrosSinTarea]="miembrosSinTarea"
+                [tareas]="tareas"
             >
             </app-miembros-sin-tarea>
 
         </article>
-        <!-- ====================================================== -->
-        <!-- CANAL DE AVISOS                                        -->
-        <!-- ====================================================== -->
 
+        <!-- ====================================================== 
+            CANAL DE AVISOS                                        
+        ====================================================== -->
         <article class="seccion-notificacion-push">
+
             <app-notificacion-push></app-notificacion-push>
+
         </article>
 
     </section>
+
+    <!-- ====================================================== 
+         HISTORIAL DE ACTIVIDAD                                        
+     ====================================================== -->
+    <section class="seccion-componente">
+
+        <app-cabecera-seccion-componente
+            titulo="HISTORIAL DE ACTIVIDAD"
+            descripcion="Consulta el historial de acciones administrativas"
+        >
+        </app-cabecera-seccion-componente>
+
+        <a 
+            class="boton-pequeno-sin-icono boton-azul-intenso boton-panel-admin"
+            routerLink="/admin/historial">
+            Ver historial de actividad
+        </a>
+
+    </section>
+
+    <!-- ================================================
+        VENTANAS MODALES
+    ================================================ -->
+    
+    @if (mostrarCrearTareaModal) {
+
+        <app-crear-editar-tarea-modal
+            (cerrarCrearEditarTareaModal)="mostrarCrearTareaModal = false">
+        </app-crear-editar-tarea-modal>
+
+    }
 
 </div>
 

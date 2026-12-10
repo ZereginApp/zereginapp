@@ -10,13 +10,14 @@
 
 <div class="conjunto-barra-grafico">
 
+    <!-- ======================================================
+        CABECERA (ETIQUETA)                                               
+     ====================================================== -->
     <div class="cabecera-barra-grafico">
 
         <div class="titulo-barra-grafico texto-responsivo-pequeno">
 
-            <strong>
-                {{tituloBarra}}
-            </strong>
+            <strong>{{tituloBarra}}</strong>
 
             <span>{{comentarioBarra}}</span>
 
@@ -37,6 +38,9 @@
 
     </div>
 
+    <!-- ======================================================
+        BARRA DE GRÁFICO                                               
+     ====================================================== -->
     @if (configuracionValida) {
 
         <div class="barra-grafico-fondo">
@@ -72,7 +76,6 @@
                         }"
                     >
                         {{ segmento[1] }}
-
                     </div>
 
                 }
@@ -87,7 +90,6 @@
                     [style.width.%]="(plazasLibres / valorMaximoBarra) * 100"
                 >
                     {{ plazasLibres }} vacantes
-
                 </div>
 
             }

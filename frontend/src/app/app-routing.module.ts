@@ -1,6 +1,9 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+// Importar el componente de activación de cuenta
+import { ActivarCuenta } from './auth/activar-cuenta/activar-cuenta.component';
+
 // Importar el componente Login
 import {Login} from './auth/login/login.component';
 
@@ -12,6 +15,7 @@ import { Inicio } from './features/usuario/inicio/inicio.component';
 import { Tareas } from './features/usuario/tareas/tareas.component';
 import { MisTareas } from './features/usuario/mis-tareas/mis-tareas.component';
 import { Perfil } from './features/usuario/perfil/perfil.component';
+import { Historial } from './features/admin/historial/historial.component';
 
 //Importar los componentes de la parte de Administrador
 import { Dashboard } from './features/admin/dashboard/dashboard.component';
@@ -24,6 +28,9 @@ import { Estadisticas } from './features/admin/estadisticas/estadisticas.compone
 import { DetalleTarea } from './features/shared/info-tareas/detalle-tarea/detalle-tarea.component';
 
 const routes: Routes = [
+
+  //Activación de cuenta
+  {path:'activar-cuenta/:token', component:ActivarCuenta},
 
   //Login
   {path:'login', component:Login},
@@ -48,6 +55,7 @@ const routes: Routes = [
     data:{modo:'admin'},
     children:[
       {path:'dashboard', component:Dashboard},
+      {path:'historial', component:Historial},
       {path:'tareas-admin', component:TareasAdmin},
       {path:'participantes', component:Participantes},
       {path:'participantes/:id', component:FichaParticipante},

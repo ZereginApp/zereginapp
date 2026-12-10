@@ -167,6 +167,7 @@
                 [numeroElementos]="6"
                 [maxElementosPagina]="7"
                 informacionEstado="Coordinación sincronizada hace 2 min. - 19 voluntarios activos registrados"
+                (accionPrincipal)="mostrarCrearTareaModal = true"
                 textoBotonPrincipal="Crear tarea"
                 (exportar)="exportarPDF()"
             >
@@ -176,7 +177,7 @@
 
     </app-seccion-tabla>
 
-    <section class="flex flex-col md:flex-row gap-4 xl:gap-5 2xl:gap-6 min-w-0 ">
+    <section class="columnas-tareas-admin">
 
         <!-- ====================================================== -->
         <!-- PARTICIPACIÓN POR HORARIO                              -->
@@ -245,5 +246,17 @@
         </article>
 
     </section>
+
+    <!-- ================================================
+        VENTANAS MODALES
+    ================================================ -->
+    
+    @if (mostrarCrearTareaModal) {
+
+        <app-crear-editar-tarea-modal
+            (cerrarCrearEditarTareaModal)="mostrarCrearTareaModal = false">
+        </app-crear-editar-tarea-modal>
+
+    }
 
 </div>

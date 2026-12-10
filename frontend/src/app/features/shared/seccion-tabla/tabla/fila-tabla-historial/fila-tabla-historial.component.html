@@ -1,0 +1,224 @@
+<!-- ========================== fila-tabla-historial.component.html ========================== -->
+<!-- Sub-componente que genera la fila con la información de una acción del historial
+     administrativo.
+
+     Recibe una acción y los arrays de participantes y tareas para resolver sus identificadores.
+
+     CRITERIOS DE DISEÑO:
+     - Mantener los mismos estilos, márgenes, títulos y espaciados que el resto de componentes.
+     - Mostrar los datos de cada intervención administrativa.
+     - No permitir modificar ni eliminar los registros del historial.
+-->
+<!-- ========================================================================================== -->
+
+<!-- ==================================================
+    ID DE REGISTRO, FECHA Y HORA                                 
+================================================== -->
+
+<td class="whitespace-nowrap text-center">
+    
+    <div class="estado-accion-historial">
+
+        <!-- Identificador del registro -->
+        <strong class="texto-responsivo-pequeno text-gris-fuerte">
+            {{ accion.id }}
+        </strong>
+
+        <!-- Fecha -->
+        <span class="texto-responsivo-pequeno">
+            {{ obtenerFecha() }}
+        </span>
+
+        <!-- Hora -->
+        <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+            {{ obtenerHora() }}
+        </span>
+
+    </div>
+
+</td>
+
+<!-- ==================================================
+    ADMINISTRADOR QUE REALIZÓ LA ACCIÓN                                 
+================================================== -->
+
+<td>
+    
+    <div class="flex flex-col">
+        
+        @if (obtenerAdministrador(); as administrador) {
+        
+            <strong>
+                {{ administrador.nombre }} {{ administrador.apellidos }}
+            </strong>
+
+            <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                {{ administrador.id }}
+            </span>
+        
+        } @else {
+        
+            <span class="text-gris-fuerte">
+                Administrador no encontrado
+            </span>
+        
+        }
+    
+    </div>
+
+</td>
+
+<!-- ==================================================
+    TIPO DE ACCIÓN                                 
+================================================== -->
+
+<td>
+    
+    <div class="celda-contenido-centrado">
+        
+        <span
+            class="etiqueta"
+            [class]="obtenerClaseAccion()"
+        >
+            <span>●</span>
+            {{ obtenerTextoAccion() }}
+        </span>
+    
+    </div>
+
+</td>
+
+<!-- ==================================================
+    MIEMBROS AFECTADOS                                 
+================================================== -->
+
+<td>
+    
+    <div class="columna-datos-compacta">
+       
+        @for (participante of obtenerParticipantesAfectados(); track participante.id) {
+            
+            <div class="flex flex-col">
+                
+                <strong class="texto-responsivo-pequeno">
+                    {{ participante.nombre }} {{ participante.apellidos }}
+                </strong>
+
+                <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                    {{ participante.categoria }} · {{ participante.id }}
+                </span>
+            
+            </div>
+        
+        } @empty {
+
+            <span class="text-gris-fuerte text-center">—</span>
+        
+        }
+    
+    </div>
+
+</td>
+
+<!-- ==================================================
+    TAREA(S) AFECTADA(S) / ORIGEN                                 
+================================================== -->
+
+<td>
+
+    <div class="flex flex-col">
+
+        @if (obtenerTarea(accion.tareaId); as tarea) {
+
+            <strong class="texto-responsivo-pequeno">
+                {{ tarea.nombre }}
+            </strong>
+
+            <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                {{ tarea.id }}
+            </span>
+
+        } @else if (accion.tipoAccion === 'baja_miembro') {
+
+            <strong class="texto-responsivo-pequeno">
+                Baja del miembro
+            </strong>
+
+            @if (obtenerTareasAfectadas().length > 0) {
+
+                <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                    Tareas que tenía asignadas:
+                </span>
+
+                @for (tarea of obtenerTareasAfectadas(); track tarea.id) {
+
+                    <span class="texto-responsivo-muy-pequeno">
+                        {{ tarea.nombre }}
+                    </span>
+
+                }
+            
+            } @else {
+
+                <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                    Sin tareas asignadas
+                </span>
+
+            }
+        
+        } @else {
+
+            <span class="text-gris-fuerte">
+                Sin tarea asociada
+            </span>
+        
+        }
+    
+    </div>
+</td>
+
+<!-- ==================================================
+    TAREA DE DESTINO (ACCIÓN MOVER)                                 
+================================================== -->
+
+<td>
+
+    <div class="flex flex-col">
+
+        @if (accion.tipoAccion === 'mover') {
+
+            @if (obtenerTarea(accion.tareaDestinoId); as tareaDestino) {
+
+                <strong class="texto-responsivo-pequeno">
+                    {{ tareaDestino.nombre }}
+                </strong>
+
+                <span class="texto-responsivo-muy-pequeno text-gris-fuerte">
+                    {{ tareaDestino.id }}
+                </span>
+
+            } @else {
+
+                <span class="text-gris-fuerte text-center">—</span>
+            }
+
+        } @else {
+
+            <span class="text-gris-fuerte text-center">—</span>
+        
+        }
+    
+    </div>
+
+</td>
+
+<!-- ==================================================
+    MOTIVO                               
+================================================== -->
+<td class="min-w-52">
+
+    <p class="texto-responsivo-pequeno whitespace-normal break-words">
+        {{ accion.motivo || 'Sin motivo indicado' }}
+    </p>
+
+</td>

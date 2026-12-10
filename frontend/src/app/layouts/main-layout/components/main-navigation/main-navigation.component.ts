@@ -6,6 +6,7 @@ import { Component, Input} from '@angular/core';
   templateUrl: './main-navigation.component.html',
   styleUrl: './main-navigation.component.css',
 })
+
 export class MainNavigation {
 
   /*----------------- LÓGICA PARA RECIBIR EL MODO ----------------- */
@@ -14,6 +15,7 @@ export class MainNavigation {
        un contenido u otro en función de si es modo usuario o admin.
     */
     @Input() modo: 'admin' | 'usuario' = 'usuario';
+    
   /*----------------------------------------------------------------*/
 
 

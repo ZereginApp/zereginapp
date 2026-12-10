@@ -14,24 +14,21 @@
 <div 
     class="cabecera-participante"
     [ngClass]="{
-        'my-0 justify-start flex-row': destino === 'Tabla' || destino === 'Asignar',
+        'cabecera-participante-en-fila': destino === 'Tabla' || destino === 'Asignar',
         'flex-col md:flex-row': destino === 'Ficha' || destino === 'Perfil'
     }"
 >
 
-    <!--
-        LÓGICA ANGULAR:
-        - Cargar el avatar del usuario.
-        - Obtener el nombre completo y el correo electrónico desde la base de datos.
-        - Mostrar la condición de miembro censado según los datos del usuario.
-    -->
+    <!-- ======================================================
+        avatar                                               
+     ====================================================== -->
 
-    <!-- Avatar -->
     <div>
 
         <div 
             [ngClass]="{
                 'avatar-pequeno': destino === 'Tabla' || destino === 'Asignar',
+                'avatar-mediano':  destino === 'ModalAsignar',          
                 'avatar-grande': destino === 'Perfil' || destino === 'Ficha'
             }"
         >
@@ -70,11 +67,14 @@
 
     </div>
 
-    
+    <!-- ======================================================
+         DATOS GENERALES DE LA PERSONA PARTICIPANTE                                               
+     ====================================================== -->
+
     <div 
         class="datos-generales-participante"
         [ngClass]="{
-            'gap-0 items-start': destino === 'Tabla' || destino === 'Asignar'
+            'gap-0 items-start': destino === 'Tabla' || destino === 'Asignar' || destino === 'ModalAsignar'
         }"
     >
 
@@ -85,7 +85,7 @@
             <h1 
                 [ngClass]="{
                     'titulo-responsivo-muy-grande': destino === 'Perfil' || destino === 'Ficha',
-                    'titulo-responsivo-pequeno': destino === 'Tabla' || destino === 'Asignar'
+                    'titulo-responsivo-pequeno': destino === 'Tabla' || destino === 'Asignar' || destino === 'ModalAsignar'
                 }"
             >
                 {{participante.nombre}} {{participante.apellidos}}
@@ -104,7 +104,7 @@
         <div class="categoria-antiguedad-estado-participante texto-responsivo-muy-pequeno md:texto-responsivo-pequeno">
             
             <!-- Categoría (Sólo se muestra en la ficha) -->
-            @if (participante.categoria != "" && destino == 'Ficha' ){
+            @if (participante.categoria != "" && (destino == 'Ficha' ||  destino == 'ModalAsignar')){
                 
                 <div 
                     class="etiqueta font-bold"
@@ -128,7 +128,7 @@
             }
 
             <!-- Antigüedad (Sólo se muestra en la ficha y en Asignar) -->
-            @if (calcularAntiguedad() >0 && (destino == 'Ficha' || destino == 'Asignar')) {
+            @if (calcularAntiguedad() >0 && (destino == 'Ficha' || destino == 'Asignar' || destino == 'ModalAsignar')) {
                 
                 <div class="etiqueta etiqueta-gris">
                     
@@ -230,7 +230,7 @@
 
                     }
 
-                    @if (destino != "Tabla"){
+                    @if (destino !== "Tabla" && destino !== "ModalAsignar") {
 
                         @if (participante.email != "" && participante.telefono != "") {     
 

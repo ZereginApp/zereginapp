@@ -8,7 +8,9 @@ describe('OlvidoContrasenaModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [OlvidoContrasenaModal]
+      declarations: [
+        OlvidoContrasenaModal
+      ]
     })
     .compileComponents();
 

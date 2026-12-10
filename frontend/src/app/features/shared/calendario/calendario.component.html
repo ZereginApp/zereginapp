@@ -15,9 +15,17 @@
 
 <section class="seccion-componente">
 
+    <!-- ======================================================
+        CABECERA                                               
+     ====================================================== -->
+
     <app-cabecera-seccion-componente
         titulo="DIAS DE FIESTAS"
     ></app-cabecera-seccion-componente>
+
+    <!-- ======================================================
+        BOTONES DE SELECCIONAR FECHA                                               
+     ====================================================== -->
 
     <!--
         LÓGICA ANGULAR:
@@ -48,7 +56,7 @@
                 -->
                 @if (calendario.esHoy(fecha)) {
 
-                    <strong class="text-xs sm:text-sm xl:text-base 2xl:text-lg bg-green-600 px-2 rounded-full">HOY</strong>
+                    <strong class="leyenda-calendario-activa">HOY</strong>
 
                 } @else {
 

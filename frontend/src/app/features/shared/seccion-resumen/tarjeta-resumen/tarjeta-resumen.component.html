@@ -11,6 +11,10 @@
 
 <article class="tarjeta-resumen">
 
+    <!-- ==================================================
+        REBORDE SUPERIOR (COLOREADO)                               
+    ================================================== -->
+
     <div 
         class="reborde"
         [ngClass]="{
@@ -23,8 +27,16 @@
     >
     </div>
 
-    <!-- CABECERA DE LA TARJETA -->
+    <!-- ==================================================
+        TARJETA                               
+    ================================================== -->
+
     <div class="datos">
+
+        <!-- ==================================================
+            TÍTULO DE LA TARJETA                               
+        ================================================== -->
+
         <div class="titulo-tarjeta-resumen">
 
             <!-- LÓGICA ANGULAR:
@@ -61,7 +73,9 @@
             </div>
         </div>
 
-        <!-- CONTENIDO ESPECÍFICO DE LA TARJETA -->
+        <!-- ==================================================
+            DATOS DE LA TARJETA                               
+        ================================================== -->
         <div class="datos-tarjeta-resumen">
 
             <div class="fila-datos-tarjeta-resumen">
@@ -115,7 +129,7 @@
 
                 @if (dato2 != ""){
 
-                    <div class=" flex-col items-center border-s">
+                    <div class="columna-resumen-separada">
 
                         <span class="titulo-responsivo-gigante">{{dato2}}</span>
 

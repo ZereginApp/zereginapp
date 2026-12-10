@@ -7,7 +7,10 @@ import { Router } from '@angular/router';
   templateUrl: './user-actions.component.html',
   styleUrl: './user-actions.component.css',
 })
+
 export class UserActions {
+
+  constructor(private router: Router) {}
 
   /*----------------- LÓGICA PARA RECIBIR EL MODO ----------------- */
 
@@ -15,20 +18,23 @@ export class UserActions {
        un contenido u otro en función de si es modo usuario o admin.
     */
     @Input() modo: 'admin' | 'usuario' = 'usuario';
-    /*----------------------------------------------------------------*/
+    
+  /*----------------------------------------------------------------*/
+
 
   /*--------------- LÓGICA PARA EL CIERRE DE SESIÓN --------------- */
-  constructor(private router: Router) {}
 
-  cerrarSesion(): void {
+    cerrarSesion(): void {
 
-    /* Introducir aquí la lógica correspondiente para que el sistema olvide las credenciales
-       de la persona y, en caso de que haya marcado el check de Mantener sesión iniciada, que
-       esto también lo olvide*/
+      /* Introducir aquí la lógica correspondiente para que el sistema olvide las credenciales
+        de la persona y, en caso de que haya marcado el check de Mantener sesión iniciada, que
+        esto también lo olvide*/
 
-    // Redirigir al usuario a la página de login
-    this.router.navigate(['/login']);
+      // Redirigir al usuario a la página de login
+      this.router.navigate(['/login']);
+      
     }
+
   /*----------------------------------------------------------------*/
 
 }

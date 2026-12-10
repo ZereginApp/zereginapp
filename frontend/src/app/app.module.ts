@@ -1,5 +1,6 @@
 import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { App } from './app.component';
@@ -11,9 +12,14 @@ import localeEs from '@angular/common/locales/es';
 // Registrar idioma español
 registerLocaleData(localeEs);
 
+// Importar el componente de activación de cuenta
+import { ActivarCuenta } from './auth/activar-cuenta/activar-cuenta.component';
+
 // Importar el componente Login
 import { Login } from './auth/login/login.component';
-import { OlvidoContrasenaModal } from './auth/login/modals/olvido-contrasena-modal/olvido-contrasena-modal.component';
+
+  // Modales del componente Login
+  import { OlvidoContrasenaModal } from './auth/login/modals/olvido-contrasena-modal/olvido-contrasena-modal.component';
 
 //Componente capa principal y sus sub-componentes
 import { MainLayout } from './layouts/main-layout/main-layout.component';
@@ -27,6 +33,7 @@ import { MainLayout } from './layouts/main-layout/main-layout.component';
   import { MobileFooter } from './layouts/main-layout/components/mobile-footer/mobile-footer.component';
 
 //Componentes de Administrador
+import { Historial } from './features/admin/historial/historial.component';
 import { Dashboard } from './features/admin/dashboard/dashboard.component';
 
   //Sub-componentes de Dashboard
@@ -41,11 +48,23 @@ import { TareasAdmin } from './features/admin/tareas-admin/tareas-admin.componen
   //Sub-componentes de TareasAdmin
   import { CanalAvisos } from './features/admin/tareas-admin/canal-avisos/canal-avisos.component'
 
+  //Modales de TareasAdmin
+  import { CrearEditarTareaModal } from './features/admin/tareas-admin/modals/crear-editar-tarea-modal/crear-editar-tarea-modal.component';
+
 import { Participantes } from './features/admin/participantes/participantes.component';
 
   //Sub-componentes de Participantes
   import { FichaParticipante } from './features/admin/participantes/ficha-participante/ficha-participante.component';
   import { CompromisoMinimo } from './features/admin/participantes/compromiso-minimo/compromiso-minimo.component';
+
+  //Modales de Participantes
+  import { AsignarTareaModal } from './features/admin/participantes/modals/asignar-tarea-modal/asignar-tarea-modal.component';
+  import { TarjetaAsignarTarea } from './features/admin/participantes/modals/asignar-tarea-modal/tarjeta-asignar-tarea/tarjeta-asignar-tarea.component';
+  import { DesasignarTareaModal } from './features/admin/participantes/modals/desasignar-tarea-modal/desasignar-tarea-modal.component';
+  import { MoverTareaModal } from './features/admin/participantes/modals/mover-tarea-modal/mover-tarea-modal.component';
+  import { RestablecerContrasenaModal } from './features/admin/participantes/modals/restablecer-contrasena-modal/restablecer-contrasena-modal.component';
+  import { BajaParticipanteModal } from './features/admin/participantes/modals/baja-participante-modal/baja-participante-modal.component';
+  import { InvitarParticipanteModal } from './features/admin/participantes/modals/invitar-participante-modal/invitar-participante-modal.component';
 
 import { Estadisticas } from './features/admin/estadisticas/estadisticas.component';
 
@@ -68,15 +87,25 @@ import { Perfil } from './features/usuario/perfil/perfil.component';
   import { FichaCuadrilla } from './features/usuario/perfil/ficha-cuadrilla/ficha-cuadrilla.component';
   import { AjustesPerfil } from './features/usuario/perfil/ajustes-perfil/ajustes-perfil.component';
 
-//Componentes compartidos (Todos aquellos componentes que se utilizan transversalmente en más de un componente principal o sub-componente)
+  //Modales de Perfil
+  import { CambiarContrasenaModal } from './features/usuario/perfil/modals/cambiar-contrasena-modal/cambiar-contrasena-modal.component';
+  import { EditarPerfilModal } from './features/usuario/perfil/modals/editar-perfil-modal/editar-perfil-modal.component';
+
+  //Componentes compartidos (Todos aquellos componentes que se utilizan transversalmente en más de un componente principal o sub-componente)
 import { CabeceraPrincipalComponente } from './features/shared/cabecera-principal-componente/cabecera-principal-componente.component';
 import { Calendario } from './features/shared/calendario/calendario.component';
 import { CabeceraTarea } from './features/shared/info-tareas/cabecera-tarea/cabecera-tarea.component';
 import { CabeceraParticipante } from './features/shared/cabecera-participante/cabecera-participante.component';
 import { DetalleTarea } from './features/shared/info-tareas/detalle-tarea/detalle-tarea.component';
 
-//Sub-componentes de DetalleTarea  
+  //Sub-componentes de DetalleTarea  
   import { TarjetaParticipante } from './features/shared/info-tareas/detalle-tarea/tarjeta-participante/tarjeta-participante.component';
+
+  //Modales de DetalleTarea  
+  import { AsignarPersonaModal} from './features/shared/info-tareas/detalle-tarea/modals/asignar-persona-modal/asignar-persona-modal.component';
+  import { TarjetaAsignarPersona } from './features/shared/info-tareas/detalle-tarea/modals/asignar-persona-modal/tarjeta-asignar-persona/tarjeta-asignar-persona.component';
+  import { ConfirmarInscripcionTareaModal } from './features/shared/info-tareas/detalle-tarea/modals/confirmar-inscripcion-tarea-modal/confirmar-inscripcion-tarea-modal.component';
+  import { CancelarReactivarTareaModal } from './features/shared/info-tareas/detalle-tarea/modals/cancelar-reactivar-tarea-modal/cancelar-reactivar-tarea-modal.component';
 
 import { ListaTareas } from './features/shared/info-tareas/lista-tareas/lista-tareas.component';
 
@@ -100,6 +129,7 @@ import { SeccionTabla } from './features/shared/seccion-tabla/seccion-tabla.comp
     import { FilaTablaDashboard } from './features/shared/seccion-tabla/tabla/fila-tabla-dashboard/fila-tabla-dashboard.component';
     import { FilaTablaTareas } from './features/shared/seccion-tabla/tabla/fila-tabla-tareas/fila-tabla-tareas.component';
     import { FilaTablaParticipantes } from './features/shared/seccion-tabla/tabla/fila-tabla-participantes/fila-tabla-participantes.component';
+    import { FilaTablaHistorial } from './features/shared/seccion-tabla/tabla/fila-tabla-historial/fila-tabla-historial.component';
     import { PieTabla } from './features/shared/seccion-tabla/tabla/pie-tabla/pie-tabla.component';
 
 import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resumen.component';
@@ -147,6 +177,7 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
     FilaTablaDashboard,
     FilaTablaParticipantes,
     FilaTablaTareas,
+    FilaTablaHistorial,
     PieTabla,
     TarjetaGrafico,
     BarraGrafico,
@@ -160,11 +191,28 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
     DetalleTarea,
     FichaParticipante,
     CompromisoMinimo,
-    TarjetaParticipante
+    TarjetaParticipante,
+    CambiarContrasenaModal,
+    ConfirmarInscripcionTareaModal,
+    AsignarTareaModal,
+    TarjetaAsignarTarea,
+    DesasignarTareaModal,
+    MoverTareaModal,
+    RestablecerContrasenaModal,
+    BajaParticipanteModal,
+    InvitarParticipanteModal,
+    EditarPerfilModal,
+    AsignarPersonaModal,
+    TarjetaAsignarPersona,
+    CrearEditarTareaModal,
+    CancelarReactivarTareaModal,
+    ActivarCuenta,
+    Historial
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    FormsModule
   ],
   providers: [
     provideBrowserGlobalErrorListeners()
