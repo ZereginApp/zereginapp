@@ -78,6 +78,7 @@ paths:
         Primero se comprueban las credenciales. Si son incorrectas, el mensaje es siempre el mismo
         y no revela si el email existe (RF01.4). Solo con la contraseña correcta, si el miembro está
         dado de baja, responde 403 con `codigo: usuario_de_baja` y no abre la sesión (RF01.5).
+        Se admiten 5 intentos por minuto para cada combinación de email e IP; después, 429 (RF01.4).
       security: []
       requestBody:
         required: true
@@ -97,7 +98,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  data: { $ref: '#/components/schemas/UsuarioPropio' }
+                  data: { $ref: '#/components/schemas/UsuarioActual' }
         '403':
           description: Credenciales correctas, pero el miembro está dado de baja.
           content:
@@ -196,7 +197,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  data: { $ref: '#/components/schemas/UsuarioPropio' }
+                  data: { $ref: '#/components/schemas/UsuarioActual' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
     patch:
       operationId: modificarMiPerfil
@@ -221,7 +222,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  data: { $ref: '#/components/schemas/UsuarioPropio' }
+                  data: { $ref: '#/components/schemas/UsuarioActual' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ErrorValidacion' }
 
@@ -1354,7 +1355,7 @@ components:
         id: { type: integer }
         nombre: { type: string }
         apellidos: { type: string }
-    UsuarioPropio:
+    UsuarioActual:
       type: object
       properties:
         id: { type: integer }
@@ -1370,7 +1371,7 @@ components:
           examples: [11]
     Usuario:
       allOf:
-        - $ref: '#/components/schemas/UsuarioPropio'
+        - $ref: '#/components/schemas/UsuarioActual'
         - type: object
           properties:
             fecha_baja:
@@ -1648,25 +1649,34 @@ components:
 
   responses:
     NoAutenticado:
-      description: No hay sesión.
+      description: |
+        No hay sesión, o el miembro ha sido dado de baja con la sesión abierta: en ese caso,
+        la sesión se cierra en esa misma petición (RF01.5).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example: { message: "No has iniciado sesión." }
     Prohibido:
       description: El usuario no es administrador (RF01.6).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example: { message: "No tienes permiso para realizar esta acción." }
     NoEncontrado:
       description: El recurso no existe o está eliminado.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     DemasiadosIntentos:
-      description: Demasiados intentos de inicio de sesión.
+      description: Demasiados intentos en poco tiempo.
+      headers:
+        Retry-After:
+          description: Segundos que hay que esperar antes de volver a intentarlo.
+          schema: { type: integer }
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example: { message: "Demasiados intentos. Espera un minuto." }
     ErrorValidacion:
       description: Datos no válidos.
       content:
