@@ -145,7 +145,7 @@ class CuadrillaDemoSeeder extends Seeder
                 [
                     'tipo_tarea_id' => $tipos[$tipo]->id,
                     'creador_id' => $administradores[$indice % 2]->id,
-                    'responsable_id' => $miembros[$indice % count($miembros)]->id,
+                    'responsable_id' => null,
                     'descripcion' => $descripcion,
                     'inicio' => $inicio,
                     'fin' => $fin,
@@ -228,7 +228,7 @@ class CuadrillaDemoSeeder extends Seeder
                     'usuario_id' => $miembro->id,
                     'estado' => 'cancelada',
                     'origen' => 'usuario',
-                    'cancelada_at' => now()->subDays(2),
+                    'cancelada_at' => now(),
                 ]);
                 $canceladas[] = [$tarea, $miembro];
             }
@@ -236,8 +236,8 @@ class CuadrillaDemoSeeder extends Seeder
 
         // Dos miembros dados de baja: no se borran, se guarda la fecha de baja.
         $miembrosDeBaja = [$miembros[28], $miembros[29]];
-        foreach ($miembrosDeBaja as $posicion => $miembro) {
-            $miembro->update(['fecha_baja' => Carbon::parse('2026-10-10 10:00')->addDays($posicion * 7)]);
+        foreach ($miembrosDeBaja as $miembro) {
+            $miembro->update(['fecha_baja' => now()]);
         }
 
         $this->crearHistorial($administradores, $tareas, $inscritasPorAdmin, $canceladas, $miembrosDeBaja);
