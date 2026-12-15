@@ -19,7 +19,7 @@ class TareaFactory extends Factory
 
         return [
             'tipo_tarea_id' => TipoTarea::factory(),
-            'creador_id' => Usuario::factory(),
+            'creador_id' => Usuario::factory()->administrador(),
             'responsable_id' => null,
             'titulo' => fake()->sentence(4),
             'descripcion' => fake()->paragraph(),

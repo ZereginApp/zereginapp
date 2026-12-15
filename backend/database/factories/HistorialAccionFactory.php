@@ -18,7 +18,7 @@ class HistorialAccionFactory extends Factory
             'admin_id' => Usuario::factory()->administrador(),
             'tarea_id' => null,
             'tarea_destino_id' => null,
-            'tipo_accion' => fake()->randomElement(['anadir', 'baja', 'mover']),
+            'tipo_accion' => 'baja_miembro',
             'motivo' => fake()->sentence(),
         ];
     }
@@ -30,8 +30,20 @@ class HistorialAccionFactory extends Factory
         });
     }
 
-    public function sobreTarea(Tarea $tarea): static
+    public function sobreTarea(Tarea $tarea, string $tipo = 'anadir'): static
     {
-        return $this->state(fn () => ['tarea_id' => $tarea->id]);
+        return $this->state(fn () => [
+            'tarea_id' => $tarea->id,
+            'tipo_accion' => $tipo,
+        ]);
+    }
+
+    public function mover(Tarea $origen, Tarea $destino): static
+    {
+        return $this->state(fn () => [
+            'tarea_id' => $origen->id,
+            'tarea_destino_id' => $destino->id,
+            'tipo_accion' => 'mover',
+        ]);
     }
 }
