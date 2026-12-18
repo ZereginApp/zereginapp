@@ -1,0 +1,7 @@
+# http:
+#   middlewares:
+#     restricted:
+#       ipAllowList:
+#         sourceRange:
+#           - "109.255.164.180/32"
+
