@@ -67,10 +67,10 @@
             (input)="actualizarEstadoFormulario(formularioInvitacion)"
             (change)="actualizarEstadoFormulario(formularioInvitacion)"
             (submit)="generarInvitacion($event)"
-            class="formulario-invitacion"
+            class="flex flex-col gap-4 xl:gap-5"
         >
             <!-- Nombre y apellidos -->
-            <div class="fila-nombre-invitacion">
+            <div class="flex flex-col md:flex-row gap-3 w-full">
 
                 <div class="grupo-nombre-invitacion">
 
@@ -110,7 +110,7 @@
 
 
             <!-- Correo electrónico -->
-            <div class="grupo-campo-invitacion">
+            <div class="flex flex-col w-full min-w-0 gap-1">
 
                 <label for="correo" class="etiqueta-campo-modal">
                     Correo electrónico
@@ -132,13 +132,13 @@
                 CATEGORÍA, ROL Y FECHA DE ALTA
             ================================================ -->
 
-            <div class="campos-invitacion-apilados">
+            <div class="flex flex-col gap-3 w-full">
 
                 <!-- Categoría y rol -->
-                <div class="fila-campos-invitacion">
+                <div class="flex flex-col sm:flex-row gap-3 w-full">
 
                     <!-- Selección de categoría -->
-                    <div class="grupo-medio-campo-invitacion">
+                    <div class="flex flex-col w-full sm:w-1/2 min-w-0 gap-1">
 
                         <label class="etiqueta-campo-modal">
                             Categoría
@@ -159,7 +159,7 @@
 
                                 <div class="selector-categoria-invitacion">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-adaptable" viewBox="0 0 192 512">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 sm:size-5 xl:size-6 shrink-0" viewBox="0 0 192 512">
                                         
                                         <path d="M0 0h192v512H0z" fill="none" />
                                         <path fill="currentColor" d="M96 0c35.346 0 64 28.654 64 64s-28.654 64-64 64s-64-28.654-64-64S60.654 0 96 0m48 144h-11.36c-22.711 10.443-49.59 10.894-73.28 0H48c-26.51 0-48 21.49-48 48v136c0 13.255 10.745 24 24 24h16v136c0 13.255 10.745 24 24 24h64c13.255 0 24-10.745 24-24V352h16c13.255 0 24-10.745 24-24V192c0-26.51-21.49-48-48-48" />
@@ -185,7 +185,7 @@
 
                                 <div class="selector-categoria-invitacion">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-adaptable" viewBox="0 0 256 512">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 sm:size-5 xl:size-6 shrink-0" viewBox="0 0 256 512">
                                         
                                         <path d="M0 0h256v512H0z" fill="none" />
                                         <path fill="currentColor" d="M128 0c35.346 0 64 28.654 64 64s-28.654 64-64 64s-64-28.654-64-64S92.654 0 128 0m119.283 354.179l-48-192A24 24 0 0 0 176 144h-11.36c-22.711 10.443-49.59 10.894-73.28 0H80a24 24 0 0 0-23.283 18.179l-48 192C4.935 369.305 16.383 384 32 384h56v104c0 13.255 10.745 24 24 24h32c13.255 0 24-10.745 24-24V384h56c15.591 0 27.071-14.671 23.283-29.821" />
@@ -203,7 +203,7 @@
                     </div>
 
                     <!-- Selección de rol -->
-                    <div class="grupo-medio-campo-invitacion">
+                    <div class="flex flex-col w-full sm:w-1/2 min-w-0 gap-1">
 
                         <label for="rol" class="etiqueta-campo-modal">
                             Rol
@@ -222,7 +222,7 @@
                 </div>
 
                 <!-- Fecha de alta -->
-                <div class="grupo-campo-invitacion">
+                <div class="flex flex-col w-full min-w-0 gap-1">
 
                     <label for="fechaAlta" class="etiqueta-campo-modal">
                         Fecha de ingreso
@@ -249,7 +249,7 @@
             >
 
                 <!-- Icono enlace -->
-                <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 xl:size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     
                     <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                     <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 12 21.07l1.71-1.71"/>
@@ -280,11 +280,11 @@
         <div *ngIf="mostrarResultado" class="contenedor-mensajes-sin-borde aviso-azul-claro p-2 texto-responsivo-pequeno gap-2">
 
             <!-- Estado de la invitación -->
-            <div class="fila-datos-adaptable">
+            <div class="flex flex-col sm:flex-row gap-2 sm:justify-between sm:items-center min-w-0">
 
                 <div class="etiqueta etiqueta-verde">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 xl:size-6 shrink-0" viewBox="0 0 24 24">
                         
                         <path d="M0 0h24v24H0z" fill="none" />
                         <g fill="none" stroke="currentColor" stroke-width="2">
@@ -305,7 +305,7 @@
             </div>
 
             <!-- Datos del participante y estado del token -->
-            <div class="fila-datos-adaptable">
+            <div class="flex flex-col sm:flex-row gap-2 sm:justify-between sm:items-center min-w-0">
 
                 <div class="cabecera-invitacion-generada">
 
@@ -337,7 +337,7 @@
                 <div class="dato-enlace-invitacion">
 
                     <!-- Icono llave -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-copiar-enlace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 xl:size-6 shrink-0 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         
                         <circle cx="7.5" cy="15.5" r="5.5"/>
                         <path d="m21 2-9.6 9.6"/>
@@ -363,7 +363,7 @@
                     class="boton-copiar-invitacion"
                 >
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 xl:size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         
                         <rect x="8" y="8" width="14" height="14" rx="2"/>
                         <path d="M4 16V4a2 2 0 0 1 2-2h12"/>
@@ -380,7 +380,7 @@
             <!-- Aviso sobre el uso del enlace -->
             <div class="aviso-uso-invitacion">
 
-                <svg xmlns="http://www.w3.org/2000/svg" class="icono-aviso-invitacion" viewBox="0 0 1024 1024">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 sm:size-6 xl:size-7 shrink-0 mt-0.5" viewBox="0 0 1024 1024">
                     
                     <path d="M0 0h1024v1024H0z" fill="none" />
                     <path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448s448-200.6 448-448S759.4 64 512 64m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372s372 166.6 372 372s-166.6 372-372 372" />

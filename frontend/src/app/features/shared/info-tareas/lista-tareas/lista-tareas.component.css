@@ -1,0 +1,11 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .lista-tareas {
+
+        @apply  grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 
+                gap-4 xl:gap-5 2xl:gap-6
+
+    }
+
+}

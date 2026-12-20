@@ -1,0 +1,47 @@
+@reference "../../../../../styles.css";
+
+@layer base {
+    .fondo-menu-hamburguesa {
+
+        background-color: color-mix(
+            in srgb,
+            var(--color-fondo-modal) 40%,
+            transparent
+        );
+
+        @apply  fixed 
+                inset-0 
+                z-50
+        ;
+
+    }
+
+    .menu-hamburguesa {
+
+        background-color: var(--color-gris-claro);
+
+        @apply  absolute 
+                right-0 top-0 
+                flex flex-col 
+                gap-4 
+                w-80 md:w-85 
+                h-full 
+                p-5
+                shadow-2xl
+        ;
+
+        .cabecera-hamburguesa {
+
+            border-color: var(--color-claro);
+
+            @apply  flex 
+                    items-center justify-between 
+                    pb-4 
+                    border-b
+            ;
+
+        }
+
+    }
+
+}

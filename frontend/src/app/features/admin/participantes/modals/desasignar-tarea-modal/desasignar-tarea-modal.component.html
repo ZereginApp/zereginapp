@@ -66,7 +66,7 @@
              CONFIRMACIÓN Y DATOS DEL PARTICIPANTE
         ================================================ -->
 
-        <section class="bloque-datos-modal">
+        <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
             <app-cabecera-seccion-componente
                 titulo = "DATOS DE LA PERSONA PARTICIPANTE"
@@ -145,7 +145,7 @@
                 MOTIVO DE LA DESASIGNACIÓN
             ================================================ -->
 
-            <div class="resumen-resultado-modal">
+            <div class="flex flex-col gap-2 mt-2">
 
                 @if (cometido == "desasignar") {
 
@@ -170,7 +170,7 @@
                 CONFIRMAR DESASIGNACIÓN
             ================================================ -->
 
-            <div class="celda-contenido-centrado">
+            <div class="flex justify-center">
 
                 <button
                     type="button"

@@ -1,0 +1,72 @@
+@reference "../../../../styles.css";
+
+@layer components {
+    .tarjeta-grafico {
+
+        background-color: var(--color-fondo-secundario);
+        box-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
+        transition: box-shadow var(--default-transition-duration, 150ms) var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1));
+
+        @media (hover: hover) {
+            &:hover {
+                box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+            }
+        }
+
+        @apply  flex flex-col 
+                gap-4 xl:gap-5 
+                rounded-2xl 
+                 
+                p-3 xl:p-4 2xl:p-5 
+                min-w-0
+        ;
+
+        .cabecera-tarjeta {
+
+            color: var(--color-gris-fuerte);
+
+            @apply  grid grid-cols-1 md:grid-cols-[1fr_auto]
+                    gap-y-3
+                    justify-between items-center
+                    w-full
+            ;
+
+
+        }
+
+        .categorias-tarjeta-grafico {
+
+            background-color: var(--color-azul-suave);
+
+            @apply  flex flex-row flex-wrap 
+                    items-center 
+                    gap-3
+                    px-2 sm:px-3 py-2 
+                    rounded-xl 
+                    w-fit
+            ;          
+
+        }
+
+        .pie-tarjeta {
+
+            color: var(--color-gris-fuerte);
+
+            @apply  flex flex-col sm:flex-row 
+                    sm:justify-between sm:items-center 
+                    gap-2
+            ;
+
+            div {
+
+                @apply  flex flex-row flex-wrap 
+                        gap-1
+                ;
+
+            }
+
+        }
+
+    }
+
+}

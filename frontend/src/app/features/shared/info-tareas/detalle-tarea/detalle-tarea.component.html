@@ -17,7 +17,7 @@
          CABECERA                                               
     ====================================================== -->
 
-    <div class="cabecera-detalle-tarea">
+    <div class="flex flex-col-reverse md:flex-row justify-between items-start">
 
         <app-cabecera-principal-componente
             titulo = "Tareas > Detalle de la tarea"
@@ -413,7 +413,7 @@
 
             </div>
 
-            <p class="texto-descripcion-tarea">{{tarea.descripcionLarga}}</p>
+            <p class="ps-10 pe-4 leading-relaxed whitespace-pre-line">{{tarea.descripcionLarga}}</p>
 
         </div>
 
@@ -436,7 +436,7 @@
             
             </div>
             
-            <p class="texto-descripcion-tarea">{{tarea.instrucciones}}</p>
+            <p class="ps-10 pe-4 leading-relaxed whitespace-pre-line">{{tarea.instrucciones}}</p>
         
         </div>
 
@@ -960,7 +960,7 @@
                 class="tarjeta-aviso-detalle"
             >
 
-                <div class="fila-datos-entre-extremos">
+                <div class="flex flex-row items-center gap-2">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-sin-fondo" viewBox="0 0 24 24">
 
@@ -976,7 +976,7 @@
 
                 </div>
 
-                <p class="texto-sangrado-tarea">
+                <p class="ps-10 pe-4 leading-relaxed">
                     No hay personas en lista de espera porque la tarea aún dispone de plazas libres.
                     Si la tarea se completa, las solicitudes pasarán automáticamente a la cola de reserva
                     por estricto orden de inscripción y preferencia estatutaria.

@@ -1,0 +1,33 @@
+@reference "../../../../../../../../styles.css";
+
+@layer components {
+    .tarjeta-asignar-persona {
+
+        background-color: var(--color-fondo-secundario);
+
+        @apply  flex flex-col
+                gap-2
+                p-2
+                rounded-xl
+                w-full
+                min-w-0
+        ;
+
+    }
+
+    .tarjeta-asignar-persona-datos {
+
+        border-color: var(--color-gris-fuerte);
+
+        @apply  flex
+                flex-col
+                items-start
+                gap-3
+                w-full
+                min-w-0
+                pb-3
+        ;
+
+    }
+
+}
