@@ -13,6 +13,7 @@ Route::post('/login', [SesionController::class, 'iniciarSesion'])->middleware('t
 Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::post('/logout', [SesionController::class, 'cerrarSesion']);
     Route::get('/yo', [PerfilController::class, 'mostrar']);
+    Route::patch('/yo', [PerfilController::class, 'modificar']);
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
