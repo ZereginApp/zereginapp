@@ -15,6 +15,9 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::get('/yo', [PerfilController::class, 'mostrar']);
     Route::patch('/yo', [PerfilController::class, 'modificar']);
 
+    /* Limitador 'cambiar-contrasena' definido en AppServiceProvider: solo cuenta los fallos. */
+    Route::put('/yo/contrasena', [PerfilController::class, 'cambiarContrasena'])->middleware('throttle:cambiar-contrasena');
+
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
     });

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CambiarMiContrasenaRequest;
 use App\Http\Requests\ModificarMiPerfilRequest;
 use App\Http\Resources\UsuarioActualResource;
 use App\Models\Usuario;
+use App\Services\Sesiones;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Perfil del usuario de la sesión: sus propios datos, sin indicar ningún id.
@@ -38,5 +41,23 @@ class PerfilController extends Controller
         return new UsuarioActualResource($usuario->load('categoria'));
     }
 
+    /**
+     * PUT /api/yo/contrasena (cambiarMiContrasena). Responde 204 sin cuerpo (RF01.7).
+     */
+    public function cambiarContrasena(CambiarMiContrasenaRequest $request, Sesiones $sesiones): Response
+    {
+        /** @var Usuario $usuario */
+        $usuario = $request->user();
 
+        /* El contrato usa "contrasena"; la columna es "password", y el cast "hashed" del modelo
+        la guarda cifrada. */
+        $usuario->update(['password' => $request->validated('contrasena')]);
+
+        /* La sesión actual sigue abierta, pero con un id nuevo. Después se cierran todas las demás
+        del usuario, también la fila con el id antiguo. */
+        $request->session()->regenerate();
+        $sesiones->cerrarOtras($usuario, $request->session()->getId());
+
+        return response()->noContent();
+    }
 }
