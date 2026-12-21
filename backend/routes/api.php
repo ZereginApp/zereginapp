@@ -1,8 +1,20 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/* GET /sanctum/csrf-cookie lo registra Sanctum. */
+
+/* Inicio de sesión. Se utiliza el limitador 'login' definido en AppServiceProvider. */
+Route::post('/login', [SesionController::class, 'iniciarSesion'])->middleware('throttle:login');
+
+/* Rutas que exigen sesión y que el usuario no esté dado de baja. */
+Route::middleware(['auth:sanctum', 'activo'])->group(function () {
+    Route::post('/logout', [SesionController::class, 'cerrarSesion']);
+    Route::get('/yo', [PerfilController::class, 'mostrar']);
+
+    Route::middleware('admin')->prefix('/admin')->group(function () {
+        /* Rutas de administración /api/admin/... . */
+    });
+});

@@ -30,6 +30,17 @@ class Usuario extends Authenticatable
         return $this->fecha_baja === null;
     }
 
+    public function esAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
+
+    /** Años desde el ingreso, calculados a partir del año actual (RF02.3). */
+    public function antiguedad(): int
+    {
+        return max(0, now()->year - $this->anio_ingreso);
+    }
+
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);

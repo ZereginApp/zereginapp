@@ -1,0 +1,106 @@
+# Integración continua: comprueba el formato y las pruebas del backend y del frontend, y el
+# contrato de la API. Los nombres de los trabajos (Backend, Frontend, Contrato de la API) son
+# las comprobaciones obligatorias que exigen las reglas de develop y main: si se cambian aquí,
+# hay que cambiarlos también allí.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# El token de GitHub solo tiene permiso de lectura: ningún paso necesita escribir en el repositorio.
+permissions:
+  contents: read
+
+# En una PR, un push nuevo cancela la ejecución anterior, que ya no sirve (grupo por PR).
+# En develop y main cada commit tiene su propio grupo (por SHA), así que nunca se cancela ni se
+# descarta ninguno: cada commit integrado queda comprobado aunque se integren varios seguidos.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    # Si algo se queda colgado, falla a los 10 minutos en lugar de dejar la PR esperando 6 horas.
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # No deja el token de GitHub guardado en .git: ningún paso posterior lo necesita.
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+
+      # Instala exactamente lo que dice composer.lock y guarda las dependencias en caché.
+      - uses: ramsey/composer-install@v3
+        with:
+          working-directory: backend
+
+      # phpunit.xml fija SQLite en memoria, pero no la APP_KEY, y sin ella fallan las pruebas que
+      # cifran cookies (las de autenticación). Este .env solo existe en la máquina de GitHub.
+      - name: Preparar el entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Formato (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Pruebas
+        run: php artisan test
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci instala exactamente lo que dice package-lock.json, sin modificarlo.
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilación
+        run: npm run build
+
+      - name: Pruebas
+        run: npm test -- --watch=false
+
+  contrato:
+    name: Contrato de la API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Lint (Redocly)
+        run: npx --yes @redocly/cli@2 lint docs/api/openapi.yaml
