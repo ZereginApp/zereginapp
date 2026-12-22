@@ -308,6 +308,7 @@ paths:
       operationId: listarCategorias
       tags: [Catálogo]
       summary: Listar categorías
+      description: Ordenadas por nombre. Sin paginación, porque son listas cortas.
       responses:
         '200':
           description: Categorías.
@@ -326,6 +327,7 @@ paths:
       operationId: listarTiposTarea
       tags: [Catálogo]
       summary: Listar tipos de tarea
+      description: Ordenados por nombre. Sin paginación, porque son listas cortas.
       responses:
         '200':
           description: Tipos de tarea.
