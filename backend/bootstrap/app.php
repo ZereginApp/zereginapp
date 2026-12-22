@@ -8,6 +8,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,6 +36,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUsuarioAdmin::class,
         ]);
 
+        /* activo y admin, antes de SubstituteBindings, que busca el modelo de la ruta y va en el
+        grupo "api". Sin esto, un miembro que pide un id inexistente recibiría 404 en vez de 403,
+        y un administrador de baja, 404 en vez de 401. El orden queda: auth:sanctum, activo,
+        admin y bindings. */
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureUsuarioAdmin::class);
+        $middleware->prependToPriorityList(before: EnsureUsuarioAdmin::class, prepend: EnsureUsuarioActivo::class);
+
         /* TrimStrings quita los espacios del principio y del final de todos los campos de texto.
         Las contraseñas no se recortan, porque esos espacios forman parte de ellas. Laravel
         solo exceptúa los nombres en inglés (password...), así que se añaden los del contrato. */
@@ -58,5 +67,11 @@ return Application::configure(basePath: dirname(__DIR__))
         /* getHeaders() conserva Retry-After: los segundos que faltan para poder reintentar. */
         $exceptions->render(fn (ThrottleRequestsException $e, Request $request) => $request->is('api/*')
             ? response()->json(['message' => 'Demasiados intentos. Espera un minuto.'], 429, $e->getHeaders())
+            : null);
+
+        /* Laravel convierte un modelo no encontrado (route model binding) en esta excepción, con
+        un mensaje en inglés que revela la clase: "No query results for model [App\Models\...]". */
+        $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $request->is('api/*')
+            ? response()->json(['message' => 'No se ha encontrado el recurso.'], 404)
             : null);
     })->create();
