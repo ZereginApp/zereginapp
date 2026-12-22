@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TipoAccion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +20,8 @@ class HistorialAccion extends Model
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        /* Con el cast, un tipo que no es uno de los cinco lanza un ValueError al asignarlo. */
+        return ['created_at' => 'datetime', 'tipo_accion' => TipoAccion::class];
     }
 
     public function administrador(): BelongsTo
