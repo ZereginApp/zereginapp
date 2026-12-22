@@ -203,7 +203,11 @@ paths:
       operationId: modificarMiPerfil
       tags: [Perfil]
       summary: Modificar mis datos de contacto (RF02.8)
-      description: Solo nombre, apellidos y email. Categoría, año de ingreso y rol los cambia un administrador (RF02.4).
+      description: |
+        Solo nombre, apellidos y email. Categoría, año de ingreso y rol los cambia un administrador (RF02.4).
+        Los campos que no se envían no cambian, y cualquier otro campo (`rol`, `categoria_id`,
+        `anio_ingreso`, `fecha_baja`) se ignora. El email no puede ser el de otro usuario; reenviar
+        el propio no es un error.
       requestBody:
         required: true
         content:
@@ -231,6 +235,12 @@ paths:
       operationId: cambiarMiContrasena
       tags: [Perfil]
       summary: Cambiar mi contraseña (RF01.7)
+      description: |
+        La contraseña nueva tiene al menos 8 caracteres, coincide con `contrasena_confirmation` y es
+        distinta de la actual. Si la contraseña actual es incorrecta, el error va en `errors.contrasena_actual`.
+        La sesión con la que se hace el cambio sigue abierta, con un id nuevo; las demás sesiones del
+        usuario se cierran.
+        Se admiten 8 intentos fallidos (cualquier respuesta 422) por minuto para cada usuario; después, 429.
       requestBody:
         required: true
         content:
@@ -246,6 +256,7 @@ paths:
         '204': { description: Contraseña cambiada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
 
   /api/yo/inscripciones:
     get:
