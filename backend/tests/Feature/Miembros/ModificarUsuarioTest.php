@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\VariosNavegadores;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,7 @@ use Tests\TestCase;
  */
 class ModificarUsuarioTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, VariosNavegadores;
 
     /** Contraseña que asigna UsuarioFactory a todos los usuarios. */
     private const CONTRASENA = 'Demo2027!';
@@ -349,40 +350,5 @@ class ModificarUsuarioTest extends TestCase
         $inscripcion = Inscripcion::factory()->para($tarea, $miembro);
 
         return ($enEspera ? $inscripcion->enEspera() : $inscripcion)->create();
-    }
-
-    /** Inicia sesión desde un "navegador" nuevo y devuelve el id de su sesión. */
-    private function iniciarSesion(Usuario $usuario): string
-    {
-        $this->nuevaPeticion();
-
-        /* Sin la cookie de la sesión anterior, para que cada login abra una sesión distinta. */
-        $this->defaultCookies = [];
-
-        $respuesta = $this->postJson('/api/login', ['email' => $usuario->email, 'contrasena' => self::CONTRASENA]);
-        $respuesta->assertOk();
-
-        return $respuesta->getCookie(config('session.cookie'))->getValue();
-    }
-
-    /** La siguiente petición envía la cookie de esa sesión, como el navegador que la abrió. */
-    private function conSesion(string $id): static
-    {
-        $this->nuevaPeticion();
-
-        /* patchJson() y getJson() solo envían cookies con withCredentials(). */
-        return $this->withCredentials()->withCookie(config('session.cookie'), $id);
-    }
-
-    /**
-     * En producción cada petición empieza de cero. En las pruebas, la aplicación conserva entre
-     * peticiones el usuario de los guards y los datos del almacén de sesión: sin olvidarlos, la
-     * petición se haría con el usuario de la anterior.
-     */
-    private function nuevaPeticion(): void
-    {
-        $this->app['auth']->forgetGuards();
-        $this->app['session']->forgetDrivers();
-        $this->app->forgetInstance('session.store');
     }
 }
