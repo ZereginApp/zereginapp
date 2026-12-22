@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
+use App\Http\Controllers\TipoTareaController;
 use Illuminate\Support\Facades\Route;
 
 /* GET /sanctum/csrf-cookie lo registra Sanctum. */
@@ -17,6 +19,10 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
     /* Limitador 'cambiar-contrasena' definido en AppServiceProvider: solo cuenta los fallos. */
     Route::put('/yo/contrasena', [PerfilController::class, 'cambiarContrasena'])->middleware('throttle:cambiar-contrasena');
+
+    /* Catálogos de solo lectura, para filtros y formularios. */
+    Route::get('/categorias', [CategoriaController::class, 'listar']);
+    Route::get('/tipos-tarea', [TipoTareaController::class, 'listar']);
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
