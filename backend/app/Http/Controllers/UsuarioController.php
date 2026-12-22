@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CodigoOperacion;
+use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\ListarUsuariosRequest;
+use App\Http\Requests\ModificarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,6 +57,28 @@ class UsuarioController extends Controller
      */
     public function mostrar(Usuario $usuario): UsuarioResource
     {
+        return new UsuarioResource($usuario->load('categoria'));
+    }
+
+    /**
+     * PATCH /api/admin/usuarios/{usuario} (modificarUsuario). También a un miembro de baja.
+     * Las inscripciones que ya tenía no cambian, aunque deje de cumplir sus requisitos.
+     */
+    public function modificar(ModificarUsuarioRequest $request, Usuario $usuario): UsuarioResource
+    {
+        /* Se comprueba después de validar, así que los errores de datos se devuelven antes. Al
+        rechazar la petición entera, tampoco se guarda ningún otro campo. Quien quita el rol a otro
+        administrador siempre conserva el suyo. */
+        if ($usuario->is($request->user()) && $request->validated('rol') === 'miembro') {
+            throw new OperacionNoPermitida(
+                CodigoOperacion::AccionSobreUnoMismo,
+                'No puedes quitarte tu propio rol de administrador.',
+            );
+        }
+
+        $usuario->update($request->validated());
+
+        /* load() vuelve a leer la categoría, por si ha cambiado categoria_id. */
         return new UsuarioResource($usuario->load('categoria'));
     }
 }
