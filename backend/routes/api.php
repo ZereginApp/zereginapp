@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\TipoTareaController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 /* GET /sanctum/csrf-cookie lo registra Sanctum. */
@@ -35,5 +36,8 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/tipos-tarea', [TipoTareaController::class, 'crear']);
         Route::patch('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'modificar']);
         Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'eliminar']);
+
+        Route::get('/usuarios', [UsuarioController::class, 'listar']);
+        Route::get('/usuarios/{usuario}', [UsuarioController::class, 'mostrar']);
     });
 });
