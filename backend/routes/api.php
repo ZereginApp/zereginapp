@@ -32,5 +32,8 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/categorias', [CategoriaController::class, 'crear']);
         Route::patch('/categorias/{categoria}', [CategoriaController::class, 'modificar']);
         Route::delete('/categorias/{categoria}', [CategoriaController::class, 'eliminar']);
+        Route::post('/tipos-tarea', [TipoTareaController::class, 'crear']);
+        Route::patch('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'modificar']);
+        Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'eliminar']);
     });
 });
