@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TipoAccion;
+use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class HistorialAccion extends Model
 {
-    use HasFactory;
+    use ConvencionesApi, HasFactory;
 
     const UPDATED_AT = null;
 
