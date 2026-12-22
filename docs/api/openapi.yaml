@@ -16,7 +16,8 @@ info:
     ## Convenciones
     - Rutas bajo `/api`; las de administración, bajo `/api/admin` (403 si el usuario no es administrador).
     - Nombres de campo en castellano y `snake_case`, como las columnas de la base de datos.
-    - Las respuestas de un recurso van dentro de `data`. Las listas paginadas añaden `links` y `meta`.
+    - Las respuestas de un recurso van dentro de `data`. Las listas paginadas añaden `links` y `meta`,
+      con 20 elementos por página.
     - Fechas en ISO 8601 con el desfase de Madrid: `2027-08-05T10:00:00+02:00`.
       Fechas sin hora: `2027-08-05`.
     - Errores de validación: formato estándar de Laravel (422 con `message` y `errors`).
@@ -1624,7 +1625,7 @@ components:
           properties:
             current_page: { type: integer }
             last_page: { type: integer }
-            per_page: { type: integer }
+            per_page: { type: integer, examples: [20] }
             total: { type: integer }
     Error:
       type: object
