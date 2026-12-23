@@ -89,7 +89,7 @@ paths:
               type: object
               required: [email, contrasena]
               properties:
-                email: { type: string, format: email }
+                email: { type: string, format: email, description: No distingue mayúsculas. }
                 contrasena: { type: string, format: password }
       responses:
         '200':
@@ -218,7 +218,11 @@ paths:
               properties:
                 nombre: { type: string, maxLength: 100 }
                 apellidos: { type: string, maxLength: 150 }
-                email: { type: string, format: email, maxLength: 190 }
+                email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                  description: Se guarda en minúsculas; único sin distinguir mayúsculas.
       responses:
         '200':
           description: Datos actualizados.
@@ -506,6 +510,12 @@ paths:
       operationId: crearUsuario
       tags: [Admin · Miembros]
       summary: Dar de alta un miembro (RF02.1)
+      description: |
+        Todos los campos son obligatorios. El email no puede estar registrado, tampoco por un miembro
+        de baja ni con otras mayúsculas.
+        La contraseña provisional la comunica el administrador en persona, fuera de la aplicación, y
+        el miembro puede cambiarla después (`PUT /api/yo/contrasena`). Se guarda cifrada y no aparece
+        en la respuesta.
       requestBody:
         required: true
         content:
@@ -594,8 +604,16 @@ paths:
       tags: [Admin · Miembros]
       summary: Dar de baja a un miembro (RF02.5)
       description: |
-        Impide su acceso y cancela sus inscripciones en tareas futuras. Las cancelaciones quedan
-        en el historial con el motivo. No se borra el usuario: se rellena `fecha_baja`.
+        No se borra el usuario: se rellena `fecha_baja`. Se cierran todas sus sesiones, así que su
+        siguiente petición recibe 401.
+
+        Cancela sus inscripciones confirmadas y en espera en las tareas que aún no han empezado; las
+        de tareas empezadas o pasadas se quedan como estaban. En el historial quedan una entrada
+        `baja_miembro` con el motivo y, por cada tarea afectada, una entrada `baja` con el mismo motivo.
+        Todo ocurre a la vez: si algo falla, el miembro sigue activo y sus inscripciones, intactas.
+
+        Responde 422 con `codigo: usuario_ya_de_baja` si ya estaba de baja, y con
+        `codigo: accion_sobre_uno_mismo` si el administrador intenta darse de baja a sí mismo.
       requestBody:
         required: true
         content:
@@ -613,7 +631,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorOperacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/reactivar:
     parameters:
@@ -1356,7 +1374,8 @@ components:
         - `cupo_inferior_a_confirmados`: el nuevo `plazas_maximas` es menor que los confirmados actuales.
         - `categoria_en_uso`: la categoría la usa algún miembro o alguna tarea.
         - `tipo_tarea_en_uso`: el tipo lo usa alguna tarea.
-        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador.
+        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador
+          ni darse de baja a sí mismo.
       enum:
         - tarea_publicada
         - tarea_cancelada
@@ -1430,7 +1449,13 @@ components:
       properties:
         nombre: { type: string, maxLength: 100 }
         apellidos: { type: string, maxLength: 150 }
-        email: { type: string, format: email, maxLength: 190 }
+        email:
+          type: string
+          format: email
+          maxLength: 190
+          description: |
+            Se guarda en minúsculas. Único sin distinguir mayúsculas, también frente a los miembros
+            de baja; al modificar, se puede reenviar el propio.
         rol: { $ref: '#/components/schemas/Rol' }
         categoria_id: { type: integer, description: Debe existir en el catálogo de categorías. }
         anio_ingreso:
@@ -1626,6 +1651,7 @@ components:
         motivo:
           type: string
           minLength: 1
+          maxLength: 1000
           description: Obligatorio. Queda en el historial; no debe incluir datos personales ni de salud.
     ConConfirmacion:
       type: object
