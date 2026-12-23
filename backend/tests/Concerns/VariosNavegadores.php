@@ -46,6 +46,10 @@ trait VariosNavegadores
     protected function nuevaPeticion(): void
     {
         $this->app['auth']->forgetGuards();
+        /* auth.driver es un singleton con el guard de la primera petición, y forgetGuards() no lo
+        vacía. Con él, el driver database guardaría en user_id el usuario de esa petición en todas
+        las sesiones, también en las de otros usuarios. */
+        $this->app->forgetInstance('auth.driver');
         $this->app['session']->forgetDrivers();
         $this->app->forgetInstance('session.store');
     }

@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 /**
- * Servicio Sesiones::cerrarOtras(): qué sesiones cierra y el aviso cuando el driver de sesión
- * no es database.
+ * Servicio Sesiones, cerrarOtras() y cerrarTodas(): qué sesiones cierra y el aviso cuando el
+ * driver de sesión no es database.
  */
 class CerrarOtrasSesionesTest extends TestCase
 {
@@ -43,17 +43,21 @@ class CerrarOtrasSesionesTest extends TestCase
     }
 
     /**
-     * Lo que harán la contraseña provisional (F3.5) y la recuperación por email (F9.1).
+     * Lo que hacen la baja (F3.4), la contraseña provisional (F3.5) y la recuperación por
+     * email (F9.1).
      */
-    public function test_sin_excepcion_las_cierra_todas(): void
+    public function test_cerrar_todas_no_deja_ninguna_del_usuario(): void
     {
         $usuario = Usuario::factory()->create();
+        $otro = Usuario::factory()->create();
         $this->crearSesion('actual', $usuario);
         $this->crearSesion('movil', $usuario);
+        $this->crearSesion('ajena', $otro);
 
-        (new Sesiones)->cerrarOtras($usuario);
+        (new Sesiones)->cerrarTodas($usuario);
 
-        $this->assertDatabaseCount('sessions', 0);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $usuario->id]);
+        $this->assertDatabaseHas('sessions', ['id' => 'ajena']);
     }
 
     /**
