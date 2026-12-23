@@ -149,6 +149,28 @@ class ModificarUsuarioTest extends TestCase
         $this->assertDatabaseHas('usuarios', ['id' => $miembro->id, 'email' => $miembro->email]);
     }
 
+    public function test_guarda_el_email_en_minusculas(): void
+    {
+        $miembro = Usuario::factory()->create();
+
+        $this->actingAs($this->administrador)
+            ->patchJson("/api/admin/usuarios/{$miembro->id}", ['email' => 'Ane@Cuadrilla.TEST'])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'ane@cuadrilla.test');
+        $this->assertDatabaseHas('usuarios', ['id' => $miembro->id, 'email' => 'ane@cuadrilla.test']);
+    }
+
+    public function test_rechaza_el_email_de_otro_usuario_aunque_cambien_las_mayusculas(): void
+    {
+        $miembro = Usuario::factory()->create();
+        Usuario::factory()->create(['email' => 'ane@cuadrilla.test']);
+
+        $this->actingAs($this->administrador)
+            ->patchJson("/api/admin/usuarios/{$miembro->id}", ['email' => 'Ane@Cuadrilla.test'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+    }
+
     /** @param array<string, mixed> $datos */
     #[DataProvider('datosNoValidos')]
     public function test_valida_los_datos(array $datos, string $campo): void

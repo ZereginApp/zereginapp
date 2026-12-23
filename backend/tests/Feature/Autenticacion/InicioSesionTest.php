@@ -50,6 +50,16 @@ class InicioSesionTest extends TestCase
         $this->assertAuthenticatedAs($usuario);
     }
 
+    /** El email se pasa a minúsculas antes de buscarlo: en SQLite, si no, no lo encontraría. */
+    public function test_el_email_no_distingue_mayusculas(): void
+    {
+        $usuario = Usuario::factory()->create(['email' => 'ane@cuadrilla.test']);
+
+        $this->postJson('/api/login', ['email' => 'Ane@Cuadrilla.TEST', 'contrasena' => self::CONTRASENA])
+            ->assertOk()
+            ->assertJsonPath('data.id', $usuario->id);
+    }
+
     /**
      * El Resource es una lista blanca: ni datos sensibles ni los que solo ve el administrador
      * (fecha_baja y created_at son del esquema Usuario).
