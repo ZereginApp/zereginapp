@@ -42,5 +42,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::get('/usuarios/{usuario}', [UsuarioController::class, 'mostrar']);
         Route::patch('/usuarios/{usuario}', [UsuarioController::class, 'modificar']);
         Route::post('/usuarios/{usuario}/baja', [UsuarioController::class, 'darDeBaja']);
+        Route::post('/usuarios/{usuario}/reactivar', [UsuarioController::class, 'reactivar']);
     });
 });

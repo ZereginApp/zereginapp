@@ -169,4 +169,34 @@ class UsuarioController extends Controller
 
         return new UsuarioResource($miembro->load('categoria'));
     }
+
+    /**
+     * POST /api/admin/usuarios/{usuario}/reactivar (reactivarUsuario). Vacía fecha_baja y lo
+     * registra en el historial, en una transacción. Las inscripciones canceladas por la baja no
+     * se recuperan, y las sesiones de antes de la baja tampoco: la baja las cerró.
+     */
+    public function reactivar(ReactivarUsuarioRequest $request, Usuario $usuario, Historial $historial): UsuarioResource
+    {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+        $motivo = $request->validated('motivo');
+
+        /* No hace falta comprobar si es el propio administrador: el middleware activo garantiza que
+        está activo, así que ese caso ya da usuario_activo. */
+        $miembro = DB::transaction(function () use ($usuario, $administrador, $motivo, $historial) {
+            /* Como en la baja: dos reactivaciones a la vez no dejan dos entradas en el historial. */
+            $miembro = Usuario::query()->lockForUpdate()->findOrFail($usuario->getKey());
+
+            if ($miembro->estaActivo()) {
+                throw new OperacionNoPermitida(CodigoOperacion::UsuarioActivo, 'El miembro no está dado de baja.');
+            }
+
+            $miembro->update(['fecha_baja' => null]);
+            $historial->registrar($administrador, TipoAccion::ReactivarMiembro, $motivo, [$miembro]);
+
+            return $miembro;
+        });
+
+        return new UsuarioResource($miembro->load('categoria'));
+    }
 }
