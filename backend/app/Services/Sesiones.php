@@ -13,24 +13,39 @@ use Illuminate\Support\Facades\Log;
  * así las sesiones están en una tabla con el user_id de su usuario. Con otro driver (array en
  * las pruebas, file...) no hay forma de encontrarlas, así que no se cierra ninguna y queda un
  * aviso en el log.
+ *
+ * Las sesiones se cierran borrando sus filas: la siguiente petición con esa cookie llega sin
+ * sesión y recibe 401. La tabla está en la conexión por defecto, así que el borrado se deshace
+ * si falla la transacción en la que se hace.
  */
 class Sesiones
 {
     /**
-     * Cierra las sesiones del usuario en otros dispositivos borrando sus filas de la tabla de
-     * sesiones. Su siguiente petición llega sin sesión y recibe 401.
+     * Cierra las sesiones del usuario en otros dispositivos y conserva la actual. La usa el
+     * cambio de contraseña. Conviene regenerar antes el id de la sesión actual y pasar el nuevo:
+     * así también se borra la fila con el id antiguo.
      *
-     * La usan el cambio de contraseña, que conserva la sesión actual ($excepto), y la usarán
-     * la contraseña provisional y la recuperación por email, que las cierran todas.
-     * Si se conserva la sesión actual, conviene regenerar antes su id y pasar el nuevo: así
-     * también se borra la fila con el id antiguo.
-     *
-     * @param  string|null  $excepto  Id de la sesión que se conserva; null para cerrarlas todas.
+     * @param  string  $excepto  Id de la sesión que se conserva.
      */
-    public function cerrarOtras(Usuario $usuario, ?string $excepto = null): void
+    public function cerrarOtras(Usuario $usuario, string $excepto): void
+    {
+        $this->cerrar($usuario, $excepto);
+    }
+
+    /**
+     * Cierra todas las sesiones del usuario. La usa la baja, para que una cookie antigua no
+     * vuelva a servir si el miembro se reactiva, y la usarán la contraseña provisional y la
+     * recuperación por email.
+     */
+    public function cerrarTodas(Usuario $usuario): void
+    {
+        $this->cerrar($usuario, null);
+    }
+
+    private function cerrar(Usuario $usuario, ?string $excepto): void
     {
         if (config('session.driver') !== 'database') {
-            Log::warning('No se han cerrado las otras sesiones del usuario: el driver de sesión no es "database".', [
+            Log::warning('No se han cerrado las sesiones del usuario: el driver de sesión no es "database".', [
                 'usuario_id' => $usuario->id,
                 'driver' => config('session.driver'),
             ]);
