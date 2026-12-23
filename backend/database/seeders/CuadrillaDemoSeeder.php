@@ -259,10 +259,15 @@ class CuadrillaDemoSeeder extends Seeder
             })
             ->get();
 
-        foreach ($acciones as $accion) {
-            $accion->usuariosAfectados()->detach();
-            $accion->delete();
-        }
+        /* Excepción deliberada a la protección del historial solo para los datos de
+        demostración: HistorialAccion lanza una excepción al borrar, y withoutEvents() la desactiva
+        mientras se vacían los registros de una ejecución anterior del seeder. */
+        HistorialAccion::withoutEvents(function () use ($acciones) {
+            foreach ($acciones as $accion) {
+                $accion->usuariosAfectados()->detach();
+                $accion->delete();
+            }
+        });
 
         // Inscripciones hechas por un administrador.
         foreach ($inscritasPorAdmin as [$tarea, $miembro]) {

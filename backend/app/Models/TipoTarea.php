@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TipoTarea extends Model
 {
-    use HasFactory;
+    use ConvencionesApi, HasFactory;
 
     public $timestamps = false;
 

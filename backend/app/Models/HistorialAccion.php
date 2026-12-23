@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Enums\TipoAccion;
+use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use LogicException;
 
 class HistorialAccion extends Model
 {
-    use HasFactory;
+    use ConvencionesApi, HasFactory;
 
     const UPDATED_AT = null;
 
@@ -19,7 +22,19 @@ class HistorialAccion extends Model
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        /* Con el cast, un tipo que no es uno de los cinco lanza un ValueError al asignarlo. */
+        return ['created_at' => 'datetime', 'tipo_accion' => TipoAccion::class];
+    }
+
+    /**
+     * Los registros del historial no se modifican ni se borran. Solo protege las
+     * operaciones con el modelo: las consultas directas (query()->update(), DB::table(),
+     * detach()) no lanzan eventos.
+     */
+    protected static function booted(): void
+    {
+        static::updating(fn () => throw new LogicException('Las entradas del historial no se pueden modificar.'));
+        static::deleting(fn () => throw new LogicException('Las entradas del historial no se pueden borrar.'));
     }
 
     public function administrador(): BelongsTo
