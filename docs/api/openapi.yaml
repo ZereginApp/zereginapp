@@ -571,8 +571,8 @@ paths:
         el propio no es un error.
 
         Cambiar la categoría o el año de ingreso no modifica las inscripciones que ya tenía, aunque
-        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que solo
-        recoge acciones sobre inscripciones.
+        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que recoge
+        las acciones sobre inscripciones y las bajas y reactivaciones de miembros.
 
         Un administrador no puede quitarse su propio rol de administrador (`accion_sobre_uno_mismo`):
         la petición entera se rechaza, sin cambiar ningún campo. Los errores de validación se
@@ -641,9 +641,16 @@ paths:
       tags: [Admin · Miembros]
       summary: Reactivar a un miembro dado de baja (RF02.10)
       description: |
-        Vacía `fecha_baja` y le devuelve el acceso. Sus inscripciones canceladas por la baja no se recuperan.
-        Si sus datos se anonimizaron, hay que corregirlos después con `PATCH /api/admin/usuarios/{usuario}`.
+        Vacía `fecha_baja` y le devuelve el acceso: puede volver a iniciar sesión. Las sesiones que
+        tenía abiertas antes de la baja no vuelven a servir, porque la baja las cerró. Sus inscripciones
+        canceladas por la baja no se recuperan.
+        Queda en el historial una entrada `reactivar_miembro` con el motivo y el miembro como afectado.
         Responde 422 con `codigo: usuario_activo` si el miembro no estaba dado de baja.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConMotivo' }
       responses:
         '200':
           description: Miembro reactivado.
@@ -656,7 +663,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorOperacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/contrasena-provisional:
     parameters:
@@ -665,7 +672,14 @@ paths:
       operationId: asignarContrasenaProvisional
       tags: [Admin · Miembros]
       summary: Asignar una contraseña provisional nueva (RF02.9)
-      description: Alternativa a la recuperación por email. El miembro puede cambiarla después (RF01.7).
+      description: |
+        Alternativa a la recuperación por email. El miembro puede cambiarla después (RF01.7). La anterior
+        deja de servir y se cierran todas sus sesiones abiertas, así que su siguiente petición recibe 401.
+        No queda en el historial.
+
+        También se admite un miembro de baja: el inicio de sesión le sigue respondiendo 403 hasta que se
+        le reactive. Un administrador no puede asignársela a sí mismo (`accion_sobre_uno_mismo`): para su
+        propia contraseña está `PUT /api/yo/contrasena`, que exige la actual.
       requestBody:
         required: true
         content:
@@ -680,7 +694,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   # ---------------------------------------------------------------- Admin · Catálogos (CU15)
   /api/admin/categorias:
@@ -1329,7 +1343,7 @@ components:
       enum: [usuario, admin]
     TipoAccion:
       type: string
-      enum: [anadir, mover, baja, cancelar_tarea, baja_miembro]
+      enum: [anadir, mover, baja, cancelar_tarea, baja_miembro, reactivar_miembro]
     CodigoRegla:
       type: string
       description: |
@@ -1374,8 +1388,9 @@ components:
         - `cupo_inferior_a_confirmados`: el nuevo `plazas_maximas` es menor que los confirmados actuales.
         - `categoria_en_uso`: la categoría la usa algún miembro o alguna tarea.
         - `tipo_tarea_en_uso`: el tipo lo usa alguna tarea.
-        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador
-          ni darse de baja a sí mismo.
+        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador,
+          darse de baja a sí mismo ni asignarse una contraseña provisional (para la suya está
+          `PUT /api/yo/contrasena`, que exige la actual).
       enum:
         - tarea_publicada
         - tarea_cancelada
@@ -1606,7 +1621,9 @@ components:
           type: array
           items: { $ref: '#/components/schemas/UsuarioResumen' }
         tarea:
-          description: Tarea de origen. Se muestra aunque esté eliminada.
+          description: |
+            Tarea de origen. Se muestra aunque esté eliminada. Null en `baja_miembro` y
+            `reactivar_miembro`, que no son sobre una tarea.
           oneOf:
             - $ref: '#/components/schemas/TareaReferencia'
             - type: 'null'
