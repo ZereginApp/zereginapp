@@ -38,6 +38,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'eliminar']);
 
         Route::get('/usuarios', [UsuarioController::class, 'listar']);
+        Route::post('/usuarios', [UsuarioController::class, 'crear']);
         Route::get('/usuarios/{usuario}', [UsuarioController::class, 'mostrar']);
         Route::patch('/usuarios/{usuario}', [UsuarioController::class, 'modificar']);
     });
