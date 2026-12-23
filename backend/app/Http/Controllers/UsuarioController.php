@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
 use App\Exceptions\OperacionNoPermitida;
+use App\Http\Requests\CrearUsuarioRequest;
 use App\Http\Requests\ListarUsuariosRequest;
 use App\Http\Requests\ModificarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
@@ -49,6 +50,22 @@ class UsuarioController extends Controller
             ->withQueryString();
 
         return UsuarioResource::collection($usuarios);
+    }
+
+    /**
+     * POST /api/admin/usuarios (crearUsuario). Responde 201: JsonResource lo pone solo cuando el
+     * modelo se acaba de crear.
+     */
+    public function crear(CrearUsuarioRequest $request): UsuarioResource
+    {
+        /* El contrato usa "contrasena_provisional"; la columna es "password", y el cast "hashed"
+        del modelo la guarda cifrada. $hidden la deja fuera de cualquier conversión a JSON. */
+        $usuario = Usuario::create([
+            ...$request->safe()->except('contrasena_provisional'),
+            'password' => $request->validated('contrasena_provisional'),
+        ]);
+
+        return new UsuarioResource($usuario->load('categoria'));
     }
 
     /**
