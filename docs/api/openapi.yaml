@@ -699,7 +699,9 @@ paths:
       operationId: eliminarCategoria
       tags: [Admin · Catálogos]
       summary: Eliminar una categoría (RF11.2)
-      description: "Solo si ningún miembro ni ninguna tarea la usa; si no, 422 con `codigo: categoria_en_uso`."
+      description: |
+        Solo si ningún miembro (tampoco uno de baja) ni ninguna tarea (tampoco una eliminada) la usa;
+        si no, 422 con `codigo: categoria_en_uso`.
       responses:
         '204': { description: Categoría eliminada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -762,7 +764,9 @@ paths:
       operationId: eliminarTipoTarea
       tags: [Admin · Catálogos]
       summary: Eliminar un tipo de tarea (RF11.2)
-      description: "Solo si ninguna tarea lo usa, incluidas las eliminadas; si no, 422 con `codigo: tipo_tarea_en_uso`."
+      description: |
+        Solo si ninguna tarea (tampoco una eliminada) lo usa;
+        si no, 422 con `codigo: tipo_tarea_en_uso`.
       responses:
         '204': { description: Tipo de tarea eliminado. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -1360,7 +1364,12 @@ components:
       type: object
       required: [nombre]
       properties:
-        nombre: { type: string, maxLength: 100, description: Único en su catálogo. }
+        nombre:
+          type: string
+          maxLength: 100
+          description: |
+            Único en su catálogo, sin distinguir mayúsculas ni los espacios del principio y del final.
+            Al renombrar, se puede repetir el propio.
 
     # ------------------------------------------------ Usuarios
     UsuarioResumen:
@@ -1681,6 +1690,7 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example: { message: "No se ha encontrado el recurso." }
     DemasiadosIntentos:
       description: Demasiados intentos en poco tiempo.
       headers:
