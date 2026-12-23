@@ -26,5 +26,14 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
+
+        /* El nombre del parámetro coincide con el del método del controlador
+        para que route model binding cargue el modelo, o responda 404 si no existe. */
+        Route::post('/categorias', [CategoriaController::class, 'crear']);
+        Route::patch('/categorias/{categoria}', [CategoriaController::class, 'modificar']);
+        Route::delete('/categorias/{categoria}', [CategoriaController::class, 'eliminar']);
+        Route::post('/tipos-tarea', [TipoTareaController::class, 'crear']);
+        Route::patch('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'modificar']);
+        Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'eliminar']);
     });
 });
