@@ -5,16 +5,19 @@ namespace App\Http\Controllers;
 use App\Enums\CodigoOperacion;
 use App\Enums\TipoAccion;
 use App\Exceptions\OperacionNoPermitida;
+use App\Http\Requests\AsignarContrasenaProvisionalRequest;
 use App\Http\Requests\CrearUsuarioRequest;
 use App\Http\Requests\DarDeBajaUsuarioRequest;
 use App\Http\Requests\ListarUsuariosRequest;
 use App\Http\Requests\ModificarUsuarioRequest;
+use App\Http\Requests\ReactivarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use App\Services\Historial;
 use App\Services\Sesiones;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -198,5 +201,32 @@ class UsuarioController extends Controller
         });
 
         return new UsuarioResource($miembro->load('categoria'));
+    }
+
+    /**
+     * PUT /api/admin/usuarios/{usuario}/contrasena-provisional (asignarContrasenaProvisional).
+     * Responde 204 sin cuerpo. También a un miembro de baja: el login le sigue respondiendo 403.
+     * No queda en el historial.
+     */
+    public function asignarContrasenaProvisional(AsignarContrasenaProvisionalRequest $request, Usuario $usuario, Sesiones $sesiones): Response
+    {
+        /* Esta operación no pide la contraseña actual. Si un administrador pudiera usarla sobre sí
+        mismo, quien le robara la sesión podría quedarse con la cuenta. Para la suya está
+        cambiarMiContrasena, que sí la pide. */
+        if ($usuario->is($request->user())) {
+            throw new OperacionNoPermitida(
+                CodigoOperacion::AccionSobreUnoMismo,
+                'No puedes asignarte una contraseña provisional. Cambia la tuya desde tu perfil.',
+            );
+        }
+
+        /* En una transacción, para que no quede la contraseña nueva con las sesiones antiguas
+        abiertas. El cast "hashed" del modelo la guarda cifrada. */
+        DB::transaction(function () use ($usuario, $request, $sesiones) {
+            $usuario->update(['password' => $request->validated('contrasena_provisional')]);
+            $sesiones->cerrarTodas($usuario);
+        });
+
+        return response()->noContent();
     }
 }
