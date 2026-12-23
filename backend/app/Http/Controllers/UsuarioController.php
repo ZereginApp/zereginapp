@@ -3,14 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
+use App\Enums\TipoAccion;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\CrearUsuarioRequest;
+use App\Http\Requests\DarDeBajaUsuarioRequest;
 use App\Http\Requests\ListarUsuariosRequest;
 use App\Http\Requests\ModificarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
+use App\Services\Historial;
+use App\Services\Sesiones;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Gestión de los miembros por parte del administrador. Todas las rutas van en el grupo admin.
@@ -97,5 +102,71 @@ class UsuarioController extends Controller
 
         /* load() vuelve a leer la categoría, por si ha cambiado categoria_id. */
         return new UsuarioResource($usuario->load('categoria'));
+    }
+
+    /**
+     * POST /api/admin/usuarios/{usuario}/baja (darDeBajaUsuario). No borra el usuario: rellena
+     * fecha_baja, cancela sus inscripciones en tareas que aún no han empezado, cierra sus
+     * sesiones y lo registra en el historial, todo en una transacción.
+     */
+    public function darDeBaja(DarDeBajaUsuarioRequest $request, Usuario $usuario, Historial $historial, Sesiones $sesiones): UsuarioResource
+    {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+        $motivo = $request->validated('motivo');
+
+        /* El middleware activo garantiza que quien hace la petición está activo, así que este caso
+        nunca coincide con el de un miembro ya de baja. */
+        if ($usuario->is($administrador)) {
+            throw new OperacionNoPermitida(
+                CodigoOperacion::AccionSobreUnoMismo,
+                'No puedes dar de baja tu propia cuenta.',
+            );
+        }
+
+        $miembro = DB::transaction(function () use ($usuario, $administrador, $motivo, $historial, $sesiones) {
+            /* Se bloquea la fila y se vuelve a leer: si llegan dos bajas a la vez, la segunda espera
+            a la primera, ve la fecha_baja y responde usuario_ya_de_baja, en vez de dejar dos
+            entradas en el historial. SQLite no bloquea filas, pero tampoco atiende peticiones
+            simultáneas. */
+            $miembro = Usuario::query()->lockForUpdate()->findOrFail($usuario->getKey());
+
+            if (! $miembro->estaActivo()) {
+                throw new OperacionNoPermitida(CodigoOperacion::UsuarioYaDeBaja, 'El miembro ya está dado de baja.');
+            }
+
+            $miembro->update(['fecha_baja' => now()]);
+
+            /* Solo las tareas que aún no han empezado: las empezadas y las pasadas conservan su
+            historia. whereHas() deja fuera las tareas eliminadas. Una tarea cancelada no tiene
+            inscripciones activas, porque cancelarla las cancela todas. */
+            $inscripciones = $miembro->inscripciones()
+                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->whereHas('tarea', fn (Builder $tarea) => $tarea->where('inicio', '>', now()))
+                ->with('tarea')
+                ->orderBy('id')
+                ->get();
+
+            foreach ($inscripciones as $inscripcion) {
+                $inscripcion->cancelar();
+            }
+
+            /* Aquí se promoverá al primero de la lista de espera de cada tarea en la que se
+            libera una plaza confirmada. */
+
+            /* Antes del historial: si el historial falla, la transacción también deshace el cierre
+            de las sesiones. Cerrarlas impide que una cookie antigua vuelva a servir si el miembro
+            se reactiva. */
+            $sesiones->cerrarTodas($miembro);
+
+            $historial->registrar($administrador, TipoAccion::BajaMiembro, $motivo, [$miembro]);
+            foreach ($inscripciones as $inscripcion) {
+                $historial->registrar($administrador, TipoAccion::Baja, $motivo, [$miembro], $inscripcion->tarea);
+            }
+
+            return $miembro;
+        });
+
+        return new UsuarioResource($miembro->load('categoria'));
     }
 }
