@@ -46,6 +46,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/usuarios/{usuario}/reactivar', [UsuarioController::class, 'reactivar']);
         Route::put('/usuarios/{usuario}/contrasena-provisional', [UsuarioController::class, 'asignarContrasenaProvisional']);
 
+        Route::get('/tareas', [TareaController::class, 'listar']);
         Route::post('/tareas', [TareaController::class, 'crear']);
         Route::get('/tareas/{tarea}', [TareaController::class, 'mostrar']);
     });

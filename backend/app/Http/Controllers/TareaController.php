@@ -3,8 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CrearTareaRequest;
+use App\Http\Requests\ListarTareasAdminRequest;
 use App\Http\Resources\TareaDetalleResource;
+use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -13,6 +18,37 @@ use Illuminate\Support\Facades\DB;
  */
 class TareaController extends Controller
 {
+    /**
+     * GET /api/admin/tareas (listarTareasAdmin). Las tareas de cualquier estado, por inicio y sin
+     * paginar. SoftDeletes deja fuera las eliminadas.
+     */
+    public function listar(ListarTareasAdminRequest $request): AnonymousResourceCollection
+    {
+        $estado = $request->validated('estado');
+        $dia = $request->validated('dia');
+        $tipoTareaId = $request->validated('tipo_tarea_id');
+
+        $tareas = Tarea::query()
+            ->with($this->relacionesDeTarea())
+            ->conOcupacion()
+            ->when($estado !== null, fn (Builder $consulta) => $consulta->where('estado', $estado))
+            ->when($tipoTareaId !== null, fn (Builder $consulta) => $consulta->where('tipo_tarea_id', $tipoTareaId))
+            ->when($dia !== null, function (Builder $consulta) use ($dia) {
+                /* El día entero en hora de Madrid, que es como se guardan las fechas. Un rango usa el
+                índice de inicio; whereDate(), no. El "!" pone la hora a 00:00, y addDay() suma un día
+                del calendario, no 24 horas: también vale para los cambios de hora. */
+                $desde = Carbon::createFromFormat('!Y-m-d', $dia, config('app.timezone'));
+
+                $consulta->where('inicio', '>=', $desde)->where('inicio', '<', $desde->copy()->addDay());
+            })
+            ->orderBy('inicio')
+            /* Desempata las que empiezan a la vez, para que el orden no cambie entre peticiones. */
+            ->orderBy('id')
+            ->get();
+
+        return TareaListadoAdminResource::collection($tareas);
+    }
+
     /**
      * POST /api/admin/tareas (crearTarea). La tarea nace en borrador, con el administrador de la
      * sesión como creador. Responde 201: JsonResource lo pone solo cuando el modelo se acaba de
@@ -57,13 +93,21 @@ class TareaController extends Controller
      */
     private function cargarDetalle(Tarea $tarea): Tarea
     {
-        return $tarea
-            ->load([
-                'tipoTarea',
-                /* El mismo orden que GET /api/categorias. Los nombres son únicos: no hace falta
-                desempatar. */
-                'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
-            ])
-            ->cargarOcupacion();
+        return $tarea->load($this->relacionesDeTarea())->cargarOcupacion();
+    }
+
+    /**
+     * Las relaciones que usan los resources de tarea, las mismas en el listado y en el detalle.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function relacionesDeTarea(): array
+    {
+        return [
+            'tipoTarea',
+            /* El mismo orden que GET /api/categorias. Los nombres son únicos: no hace falta
+            desempatar. */
+            'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
+        ];
     }
 }

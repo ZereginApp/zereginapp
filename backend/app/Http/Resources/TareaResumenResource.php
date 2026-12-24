@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Esquema TareaResumen del contrato: un elemento del catálogo de tareas (RF03.3).
+ * Esquema TareaResumen del contrato: un elemento del catálogo de tareas.
  *
  * Conviene cargar antes tipoTarea, categoriasPermitidas y la ocupación (cargarOcupacion() o el
  * scope conOcupacion()). Si falta algo, se consulta aquí, para que ningún campo desaparezca de
  * la respuesta, pero en un listado serían varias consultas por tarea.
  *
- * mi_inscripcion no se devuelve todavía: llegará con las inscripciones (RF05).
+ * mi_inscripcion no se devuelve todavía: llegará con las inscripciones. La excepción es
+ * TareaListadoAdminResource, que la devuelve siempre null: habrá que revisarla entonces.
  *
  * @mixin Tarea
  */
