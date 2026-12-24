@@ -833,16 +833,24 @@ paths:
       operationId: listarTareasAdmin
       tags: [Admin · Tareas]
       summary: Listar tareas, incluidos los borradores
-      description: En este listado `mi_inscripcion` siempre es null.
+      description: |
+        Las tareas no eliminadas de cualquier estado, ordenadas por `inicio` y sin paginar. Los filtros
+        se pueden combinar. En este listado `mi_inscripcion` siempre es null.
       parameters:
         - name: estado
           in: query
           schema: { $ref: '#/components/schemas/EstadoTarea' }
         - name: dia
           in: query
-          schema: { type: string, format: date }
+          description: |
+            Tareas que empiezan ese día, en hora de Madrid. Una que cruza la medianoche solo aparece en
+            el día en que empieza.
+          schema: { type: string, format: date, examples: ['2027-08-05'] }
         - name: tipo_tarea_id
           in: query
+          description: |
+            Un tipo que no existe da 200 con la lista vacía, no un error: un tipo solo se puede eliminar
+            si ninguna tarea lo usa.
           schema: { type: integer }
       responses:
         '200':
@@ -857,6 +865,7 @@ paths:
                     items: { $ref: '#/components/schemas/TareaResumen' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
     post:
       operationId: crearTarea
       tags: [Admin · Tareas]
