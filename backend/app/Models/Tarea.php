@@ -13,8 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class Tarea extends Model
 {
@@ -47,6 +49,15 @@ class Tarea extends Model
     public function inscripciones(): HasMany
     {
         return $this->hasMany(Inscripcion::class);
+    }
+
+    /**
+     * La inscripción de un único usuario. Se carga siempre con conInscripcionDe(), que indica de
+     * quién: sin ese filtro, sería la de cualquier inscrito.
+     */
+    public function inscripcionPropia(): HasOne
+    {
+        return $this->hasOne(Inscripcion::class);
     }
 
     public function categoriasPermitidas(): BelongsToMany
@@ -88,6 +99,49 @@ class Tarea extends Model
             desempatar. */
             'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
         ];
+    }
+
+    /**
+     * Las tareas que un usuario ve fuera de la administración: las publicadas y las
+     * canceladas en las que tiene inscripción, aunque la cancelara él antes. Nunca los borradores,
+     * tampoco si el usuario es administrador. SoftDeletes deja fuera las eliminadas.
+     */
+    #[Scope]
+    protected function visiblesPara(Builder $consulta, Usuario $usuario): void
+    {
+        /* Agrupado, para que el orWhere no anule los demás filtros de la consulta. */
+        $consulta->where(fn (Builder $visibles) => $visibles
+            ->where('estado', EstadoTarea::Publicada)
+            ->orWhere(fn (Builder $canceladas) => $canceladas
+                ->where('estado', EstadoTarea::Cancelada)
+                ->whereHas('inscripciones', fn (Builder $inscripciones) => $inscripciones->whereBelongsTo($usuario))));
+    }
+
+    /**
+     * Las publicadas con plazas libres. Una cancelada también las tiene, porque cancelarla libera
+     * todas, pero nadie puede ocuparlas. No mira el plazo de inscripción, que es una regla.
+     */
+    #[Scope]
+    protected function publicadasConPlazas(Builder $consulta): void
+    {
+        $consulta->where('estado', EstadoTarea::Publicada)->whereHas(
+            'inscripciones',
+            fn (Builder $inscripciones) => $inscripciones->where('estado', EstadoInscripcion::Confirmada),
+            '<',
+            DB::raw('tareas.plazas_maximas'),
+        );
+    }
+
+    /**
+     * Carga en inscripcionPropia la inscripción del usuario indicado, en cualquier estado y con su
+     * posición en la lista de espera: una consulta para todas las tareas.
+     */
+    #[Scope]
+    protected function conInscripcionDe(Builder $consulta, Usuario $usuario): void
+    {
+        $consulta->with(['inscripcionPropia' => fn ($inscripcion) => $inscripcion
+            ->whereBelongsTo($usuario)
+            ->conPosicionEspera()]);
     }
 
     /**

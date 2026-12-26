@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogoTareasController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
@@ -25,6 +26,9 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     /* Catálogos de solo lectura, para filtros y formularios. */
     Route::get('/categorias', [CategoriaController::class, 'listar']);
     Route::get('/tipos-tarea', [TipoTareaController::class, 'listar']);
+
+    /* Tareas que ven los miembros, sin borradores. */
+    Route::get('/tareas', [CatalogoTareasController::class, 'listar']);
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */

@@ -7,11 +7,9 @@ use Illuminate\Http\Request;
 
 /**
  * Un elemento de GET /api/admin/tareas (listarTareasAdmin): TareaResumen con mi_inscripcion
- * siempre null. El campo no se añade en TareaResumenResource porque TareaDetalleResource lo
- * heredaría, y el detalle no lo devuelve hasta que existan las inscripciones.
- *
- * Cuando mi_inscripcion se calcule en TareaResumenResource, esta clase tendrá que seguir
- * forzando el null, o desaparecer si el contrato deja de pedirlo.
+ * siempre null, como define el contrato para esta operación. Hay que ponerlo aquí porque el
+ * listado no carga la inscripción del administrador, y sin ella TareaResumenResource omite el
+ * campo.
  *
  * @mixin Tarea
  */
