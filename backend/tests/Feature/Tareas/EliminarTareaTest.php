@@ -143,6 +143,7 @@ class EliminarTareaTest extends TestCase
             'modificar' => ['PATCH', ''],
             'eliminar otra vez' => ['DELETE', ''],
             'publicar' => ['POST', '/publicar'],
+            'cancelar' => ['POST', '/cancelar'],
         ];
     }
 
