@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ListarTareasRequest;
+use App\Http\Requests\ObtenerOcupacionRequest;
+use App\Http\Resources\OcupacionResource;
 use App\Http\Resources\TareaResumenResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
@@ -41,5 +43,26 @@ class CatalogoTareasController extends Controller
             ->get();
 
         return TareaResumenResource::collection($tareas);
+    }
+
+    /**
+     * GET /api/tareas/ocupacion?ids=1,2,3 (obtenerOcupacion). Una petición ligera para refrescar
+     * el catálogo. Los ids que el usuario no puede ver se omiten, igual que los que no existen: así
+     * la respuesta no revela que hay un borrador.
+     */
+    public function ocupacion(ObtenerOcupacionRequest $request): AnonymousResourceCollection
+    {
+        /** @var Usuario $usuario */
+        $usuario = $request->user();
+
+        $tareas = Tarea::query()
+            ->select(['id', 'plazas_maximas'])
+            ->visiblesPara($usuario)
+            ->conOcupacion()
+            ->whereKey($request->ids())
+            ->orderBy('id')
+            ->get();
+
+        return OcupacionResource::collection($tareas);
     }
 }

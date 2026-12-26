@@ -29,6 +29,10 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
     /* Tareas que ven los miembros, sin borradores. */
     Route::get('/tareas', [CatalogoTareasController::class, 'listar']);
+    /* Va antes que /tareas/{tarea}: si no, Laravel buscaría una tarea con id "ocupacion" y
+    respondería 404. Al añadir esa ruta (F5.2), restringir {tarea} con whereNumber('tarea'), para
+    que el orden deje de importar. */
+    Route::get('/tareas/ocupacion', [CatalogoTareasController::class, 'ocupacion']);
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
