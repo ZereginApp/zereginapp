@@ -1021,8 +1021,15 @@ paths:
       tags: [Admin · Tareas]
       summary: Cancelar una tarea (RF04.7)
       description: |
-        Definitivo: no se puede volver a publicar. Cancela todas las inscripciones confirmadas y en
-        espera, y crea una entrada en el historial (`cancelar_tarea`) con todos los afectados.
+        Se puede cancelar un borrador o una tarea publicada, también si ya ha empezado o terminado.
+        Es irreversible: una tarea cancelada no se puede volver a publicar ni modificar, y sus
+        inscripciones no se recuperan.
+
+        Cancela todas las inscripciones confirmadas y en espera, y crea una sola entrada en el
+        historial (`cancelar_tarea`) con el motivo y todos los afectados; si no había inscritos, la
+        entrada queda sin afectados. Todo ocurre a la vez: si algo falla, no cambia nada.
+
+        Responde 422 con `codigo: tarea_cancelada` si ya estaba cancelada.
       requestBody:
         required: true
         content:
@@ -1417,7 +1424,8 @@ components:
       description: |
         Operaciones no permitidas por el estado actual.
         - `tarea_publicada`: una tarea publicada no se puede eliminar; hay que cancelarla antes.
-        - `tarea_cancelada`: una tarea cancelada no se puede publicar, modificar ni recibir participantes.
+        - `tarea_cancelada`: una tarea cancelada no se puede publicar, modificar, volver a cancelar ni
+          recibir participantes.
         - `tarea_no_borrador`: solo se publican tareas en borrador, y esta ya está publicada.
         - `tarea_pasada`: el inicio del borrador ya ha pasado; hay que cambiarlo antes de publicarlo.
         - `tarea_con_participantes`: un borrador con inscripciones confirmadas o en espera no se puede
