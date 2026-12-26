@@ -1,0 +1,58 @@
+@reference "../../../../../../styles.css";
+
+@layer components {
+    .tarjeta-tarea {
+
+        background-color: var(--color-fondo-secundario);
+        box-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
+        transition: box-shadow var(--default-transition-duration, 150ms) var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1));
+
+        @media (hover: hover) {
+            &:hover {
+                box-shadow: var(--shadow-xl, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1));
+            }
+        }
+
+        @apply  flex flex-col 
+                min-w-0 
+                h-full
+                overflow-hidden 
+                rounded-2xl 
+                 
+                bg-cover bg-center 
+        ;
+
+        .capa-fondo-tarjeta{
+        /* Es una capa que se pone encima de la imagen de fondo y le da un aspecto de transparencia */
+
+            background-color: color-mix(
+                in srgb,
+                var(--color-fondo-secundario) 50%,
+                transparent
+            );                
+
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+
+            @apply  relative 
+                    flex flex-col flex-1 
+                    justify-between
+                    gap-3 
+                    p-3 xl:p-4 2xl:p-5 
+                    
+            ;
+        }
+
+    }
+
+    .seccion-botones-tarjeta{
+
+        @apply  flex flex-row flex-wrap
+                gap-2 
+                w-full 
+                p-2 xl:p-2 2xl:p-4
+        ;
+
+    }
+
+}

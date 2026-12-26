@@ -55,7 +55,7 @@
 
         <form
             #formulario
-            class="formulario-modal-espaciado"
+            class="flex flex-col gap-5"
             (input)="reiniciarResultado($event)"
             (change)="reiniciarResultado($event)"
             (submit)="$event.preventDefault()"
@@ -208,7 +208,7 @@
                             (click)="seleccionarImagen(imagen)"
                         >
 
-                            <img [src]="obtenerRutaImagen(imagen)" [alt]="'Imagen de tarea ' + imagen" class="imagen-tarea-selector" >
+                            <img [src]="obtenerRutaImagen(imagen)" [alt]="'Imagen de tarea ' + imagen" class="w-full aspect-square object-cover rounded-lg" >
 
                             <!-- Indicador de selección -->
                             <span
@@ -270,7 +270,7 @@
 
                 <!-- Horario -->
 
-                <div class="cuadricula-opciones-formulario">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
 
                     <div class="campo-escrito-label w-full">
 
@@ -397,7 +397,7 @@
                 >
                 </app-cabecera-seccion-componente>
 
-                <div class="cuadricula-opciones-formulario">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
 
                     <!-- Plazas mínimas -->
 
@@ -584,7 +584,7 @@
                         type="checkbox"
                         name="listaEsperaPosible"
                         [(ngModel)]="listaEsperaPosible"
-                        class="casilla-publicacion-tarea"
+                        class="size-5 accent-blue-600 shrink-0"
                     >
 
                     <span class="texto-responsivo-pequeno">
@@ -606,9 +606,9 @@
                 class="aviso-publicacion-tarea"
             >
 
-                <div class="cabecera-aviso-publicacion">
+                <div class="flex items-center gap-2 font-bold">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-aviso-edicion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         
                         <path d="m10.29 3.86-8.1 14.14A2 2 0 0 0 3.92 21h16.16a2 2 0 0 0 1.73-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
                         <path d="M12 9v4"/>
@@ -647,7 +647,7 @@
 
                 <div
                     *ngFor="let aviso of avisosEdicion"
-                    class="fila-icono-aviso texto-responsivo-pequeno"
+                    class="flex gap-2 items-start texto-responsivo-pequeno"
                 >
 
                     <span class="font-bold shrink-0">•</span>
@@ -669,7 +669,7 @@
                         type="checkbox"
                         name="avisosLeidos"
                         [(ngModel)]="avisosLeidos"
-                        class="casilla-confirmacion-publicacion"
+                        class="size-5 mt-0.5 accent-blue-600 shrink-0"
                     >
 
                     <span>He leído los avisos y acepto las consecuencias de estos cambios.</span>

@@ -1,0 +1,36 @@
+@reference "../../../styles.css";
+
+@layer components {
+    .marca-login{
+
+        @apply  flex flex-col items-center 
+                mb-6 2xl:mb-10
+        ;
+
+        img{
+
+            @apply  w-28 sm:w-32 2xl:w-44 
+                    mb-3 2xl:mb-5
+            ;
+        }
+
+        h1{ 
+
+            color: var(--color-gris-oscuro);
+            @apply  font-bold
+                    text-3xl 2xl:text-5xl
+            ;
+        }
+
+        p {
+
+            color: var(--color-gris-fuerte);
+            @apply  text-center 
+                    mt-2 2xl:mt-3 text-sm sm:text-base 2xl:text-xl
+            ;
+
+        }
+
+    }
+
+}

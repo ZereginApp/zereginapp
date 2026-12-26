@@ -1,0 +1,19 @@
+@reference "../../../../styles.css";
+
+@layer components {
+    .seccion-miembros-sin-tarea{
+
+        background-color: var(--color-fondo-secundario);
+
+        @apply  flex flex-col 
+                shadow-md hover:shadow-lg 
+                transition-shadow 
+                p-3 xl:p-4 2xl:p-5 
+                rounded-2xl 
+                min-w-0
+                xl:col-span-3
+                shrink-0
+        ;
+    }
+
+}
