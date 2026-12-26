@@ -37,9 +37,7 @@ class TareaResumenResource extends JsonResource
             'plazas_minimas' => $this->plazas_minimas,
             'plazas_maximas' => $this->plazas_maximas,
             'plazas_ocupadas' => $this->plazas_ocupadas,
-            /* Las reglas nunca dejan más confirmados que plazas; max() es una salvaguarda, porque el
-            contrato promete que nunca es negativo. */
-            'plazas_disponibles' => max(0, $this->plazas_maximas - $this->plazas_ocupadas),
+            'plazas_disponibles' => $this->plazasDisponibles(),
             'admite_lista_espera' => $this->admite_lista_espera,
             'antiguedad_minima' => $this->antiguedad_minima,
             /* Vacía significa abierta a todas las categorías. */

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class Tarea extends Model
 {
@@ -71,6 +72,46 @@ class Tarea extends Model
     public static function fechaComoSeGuarda(DateTimeInterface|string $fecha): string
     {
         return (new static)->fromDateTime($fecha);
+    }
+
+    /**
+     * Las relaciones que usan los resources de tarea, las mismas en los listados y en el detalle.
+     * Se pasan a with() o a load().
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function relacionesDeResumen(): array
+    {
+        return [
+            'tipoTarea',
+            /* El mismo orden que GET /api/categorias. Los nombres son únicos: no hace falta
+            desempatar. */
+            'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
+        ];
+    }
+
+    /**
+     * Las tareas que empiezan un día del calendario ($dia, como Y-m-d), en hora de Madrid, que es
+     * como se guardan las fechas. Una que cruza la medianoche solo cuenta el día en que empieza.
+     */
+    #[Scope]
+    protected function queEmpiezanEl(Builder $consulta, string $dia): void
+    {
+        /* Un rango usa el índice de inicio; whereDate(), no. El "!" pone la hora a 00:00, y addDay()
+        suma un día del calendario, no 24 horas: también vale para los cambios de hora. */
+        $desde = Carbon::createFromFormat('!Y-m-d', $dia, config('app.timezone'));
+
+        $consulta->where('inicio', '>=', $desde)->where('inicio', '<', $desde->copy()->addDay());
+    }
+
+    /**
+     * Plazas libres según la ocupación, que debe estar cargada (cargarOcupacion() o
+     * conOcupacion()). Las reglas nunca dejan más confirmados que plazas; max() es una
+     * salvaguarda, porque el contrato promete que nunca es negativo.
+     */
+    public function plazasDisponibles(): int
+    {
+        return max(0, $this->plazas_maximas - $this->plazas_ocupadas);
     }
 
     /**
