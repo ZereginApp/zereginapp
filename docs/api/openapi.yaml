@@ -554,6 +554,19 @@ paths:
       operationId: modificarUsuario
       tags: [Admin · Miembros]
       summary: Modificar un miembro (RF02.7)
+      description: |
+        Todos los campos son opcionales: los que no se envían no cambian. `fecha_baja` y cualquier
+        otro campo se ignoran: la baja y la reactivación tienen sus propias operaciones. También se
+        puede modificar a un miembro dado de baja. El email no puede ser el de otro usuario; reenviar
+        el propio no es un error.
+
+        Cambiar la categoría o el año de ingreso no modifica las inscripciones que ya tenía, aunque
+        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que solo
+        recoge acciones sobre inscripciones.
+
+        Un administrador no puede quitarse su propio rol de administrador (`accion_sobre_uno_mismo`):
+        la petición entera se rechaza, sin cambiar ningún campo. Los errores de validación se
+        comprueban antes.
       requestBody:
         required: true
         content:
@@ -571,7 +584,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/baja:
     parameters:
@@ -1343,6 +1356,7 @@ components:
         - `cupo_inferior_a_confirmados`: el nuevo `plazas_maximas` es menor que los confirmados actuales.
         - `categoria_en_uso`: la categoría la usa algún miembro o alguna tarea.
         - `tipo_tarea_en_uso`: el tipo lo usa alguna tarea.
+        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador.
       enum:
         - tarea_publicada
         - tarea_cancelada
@@ -1355,6 +1369,7 @@ components:
         - cupo_inferior_a_confirmados
         - categoria_en_uso
         - tipo_tarea_en_uso
+        - accion_sobre_uno_mismo
 
     # ------------------------------------------------ Catálogos
     Categoria:
@@ -1417,8 +1432,11 @@ components:
         apellidos: { type: string, maxLength: 150 }
         email: { type: string, format: email, maxLength: 190 }
         rol: { $ref: '#/components/schemas/Rol' }
-        categoria_id: { type: integer }
-        anio_ingreso: { type: integer, minimum: 1901 }
+        categoria_id: { type: integer, description: Debe existir en el catálogo de categorías. }
+        anio_ingreso:
+          type: integer
+          minimum: 1901
+          description: Entre 1901 y el año actual.
 
     # ------------------------------------------------ Tareas
     Ocupacion:
