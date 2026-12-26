@@ -1,0 +1,41 @@
+global:
+  # Send anonymous usage data
+  sendAnonymousUsage: true
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network:  frontend-network
+  file:
+    filename: /etc/traefik/config-dynamic.yml
+
+log:
+  level: INFO
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+#      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      email: zbalantzategi@ikaslea.birt.eus
+      storage: /certs/letsencrypt.json
+#      tlsChallenge: {}
+      dnsChallenge:
+        provider: duckdns
+        propagation:
+          disableChecks: true
+entryPoints:
+  http:
+    address: ":80"
+    http:
+      aliasHeadersStrategy: delete  # Default: keep
+      redirections:
+        entryPoint:
+          to: https
+          scheme: https
+  https:
+    address: ":443"
+    http:
+      aliasHeadersStrategy: delete  # Default: keep
+      tls:
+        certresolver: letsencrypt
