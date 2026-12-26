@@ -16,6 +16,7 @@ use App\Models\Usuario;
 use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -149,6 +150,74 @@ class TareaController extends Controller
         });
 
         return new TareaDetalleResource($this->cargarDetalle($modificada));
+    }
+
+    /**
+     * POST /api/admin/tareas/{tarea}/publicar (publicarTarea). Solo un borrador que aún no ha
+     * empezado. Se puede publicar con el plazo de inscripción vencido: los miembros la ven, y el
+     * administrador todavía puede añadir participantes.
+     */
+    public function publicar(Tarea $tarea): TareaDetalleResource
+    {
+        $publicada = DB::transaction(function () use ($tarea) {
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
+
+            if ($tarea->estado === 'cancelada') {
+                throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no se puede volver a publicar.');
+            }
+
+            if ($tarea->estado !== 'borrador') {
+                throw new OperacionNoPermitida(CodigoOperacion::TareaNoBorrador, 'La tarea ya está publicada.');
+            }
+
+            /* El mismo criterio que al crear: inicio debe ser posterior al momento actual. */
+            if ($tarea->inicio->lessThanOrEqualTo(now())) {
+                throw new OperacionNoPermitida(
+                    CodigoOperacion::TareaPasada,
+                    'El inicio de la tarea ya ha pasado. Cámbialo antes de publicarla.',
+                );
+            }
+
+            $tarea->update(['estado' => 'publicada']);
+
+            return $tarea;
+        });
+
+        return new TareaDetalleResource($this->cargarDetalle($publicada));
+    }
+
+    /**
+     * DELETE /api/admin/tareas/{tarea} (eliminarTarea). Responde 204 sin cuerpo. La eliminación es
+     * lógica (SoftDeletes): conserva las inscripciones, las categorías y el historial. No pide
+     * motivo ni queda en el historial.
+     */
+    public function eliminar(Tarea $tarea): Response
+    {
+        DB::transaction(function () use ($tarea) {
+            /* Con la fila bloqueada, nadie la publica entre la comprobación y el borrado. */
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
+
+            if ($tarea->estado === 'publicada') {
+                throw new OperacionNoPermitida(
+                    CodigoOperacion::TareaPublicada,
+                    'Una tarea publicada no se puede eliminar. Cancélala antes.',
+                );
+            }
+
+            /* El administrador puede haber añadido participantes a un borrador. Cancelarlo antes hace
+            que lo vean y que quede en el historial. Una tarea cancelada no tiene inscripciones
+            activas, porque cancelarla las cancela todas. */
+            if ($tarea->estado === 'borrador' && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
+                throw new OperacionNoPermitida(
+                    CodigoOperacion::TareaConParticipantes,
+                    'El borrador tiene participantes, así que no se puede eliminar. Cancélalo antes.',
+                );
+            }
+
+            $tarea->delete();
+        });
+
+        return response()->noContent();
     }
 
     /**
