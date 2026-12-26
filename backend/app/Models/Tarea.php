@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoInscripcion;
 use App\Enums\EstadoTarea;
 use App\Models\Concerns\ConvencionesApi;
 use DateTimeInterface;
@@ -99,8 +100,8 @@ class Tarea extends Model
     private static function recuentosDeOcupacion(): array
     {
         return [
-            'inscripciones as plazas_ocupadas' => fn (Builder $inscripciones) => $inscripciones->where('estado', 'confirmada'),
-            'inscripciones as en_espera' => fn (Builder $inscripciones) => $inscripciones->where('estado', 'en_espera'),
+            'inscripciones as plazas_ocupadas' => fn (Builder $inscripciones) => $inscripciones->where('estado', EstadoInscripcion::Confirmada),
+            'inscripciones as en_espera' => fn (Builder $inscripciones) => $inscripciones->where('estado', EstadoInscripcion::EnEspera),
         ];
     }
 }

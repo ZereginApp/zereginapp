@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoInscripcion;
 use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ class Inscripcion extends Model
 
     protected function casts(): array
     {
-        return ['en_espera_desde' => 'datetime', 'cancelada_at' => 'datetime'];
+        return ['estado' => EstadoInscripcion::class, 'en_espera_desde' => 'datetime', 'cancelada_at' => 'datetime'];
     }
 
     /**
@@ -28,7 +29,7 @@ class Inscripcion extends Model
      */
     public function cancelar(): void
     {
-        $this->update(['estado' => 'cancelada', 'cancelada_at' => now(), 'en_espera_desde' => null]);
+        $this->update(['estado' => EstadoInscripcion::Cancelada, 'cancelada_at' => now(), 'en_espera_desde' => null]);
     }
 
     public function tarea(): BelongsTo

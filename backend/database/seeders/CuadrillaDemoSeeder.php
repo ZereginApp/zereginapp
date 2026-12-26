@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EstadoInscripcion;
 use App\Enums\EstadoTarea;
 use App\Models\Categoria;
 use App\Models\HistorialAccion;
@@ -179,7 +180,7 @@ class CuadrillaDemoSeeder extends Seeder
             Inscripcion::create([
                 'tarea_id' => $tareaCompleta->id,
                 'usuario_id' => $miembro->id,
-                'estado' => 'confirmada',
+                'estado' => EstadoInscripcion::Confirmada,
                 'origen' => 'usuario',
             ]);
         }
@@ -189,7 +190,7 @@ class CuadrillaDemoSeeder extends Seeder
             Inscripcion::create([
                 'tarea_id' => $tareaCompleta->id,
                 'usuario_id' => $miembro->id,
-                'estado' => 'en_espera',
+                'estado' => EstadoInscripcion::EnEspera,
                 'origen' => 'usuario',
                 'en_espera_desde' => now()->addMinutes($posicion), // orden de llegada a la lista
             ]);
@@ -212,7 +213,7 @@ class CuadrillaDemoSeeder extends Seeder
                 Inscripcion::create([
                     'tarea_id' => $tarea->id,
                     'usuario_id' => $miembro->id,
-                    'estado' => 'confirmada',
+                    'estado' => EstadoInscripcion::Confirmada,
                     'origen' => $porAdmin ? 'admin' : 'usuario',
                     'creada_por_id' => $porAdmin ? $administradores[0]->id : null,
                 ]);
@@ -227,7 +228,7 @@ class CuadrillaDemoSeeder extends Seeder
                 Inscripcion::create([
                     'tarea_id' => $tarea->id,
                     'usuario_id' => $miembro->id,
-                    'estado' => 'cancelada',
+                    'estado' => EstadoInscripcion::Cancelada,
                     'origen' => 'usuario',
                     'cancelada_at' => now(),
                 ]);
@@ -302,7 +303,7 @@ class CuadrillaDemoSeeder extends Seeder
             Inscripcion::create([
                 'tarea_id' => $tareaDestino->id,
                 'usuario_id' => $miembroMovido->id,
-                'estado' => 'confirmada',
+                'estado' => EstadoInscripcion::Confirmada,
                 'origen' => 'admin',
                 'creada_por_id' => $administradores[0]->id,
             ]);

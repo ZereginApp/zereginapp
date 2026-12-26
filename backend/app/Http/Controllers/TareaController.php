@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
 use App\Enums\CodigoRegla;
+use App\Enums\EstadoInscripcion;
 use App\Enums\EstadoTarea;
 use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
@@ -125,7 +126,7 @@ class TareaController extends Controller
 
             /* Antes que los avisos: el cupo no se puede saltar, tampoco con confirmar. */
             if ($tarea->isDirty('plazas_maximas')) {
-                $confirmados = $tarea->inscripciones()->where('estado', 'confirmada')->count();
+                $confirmados = $tarea->inscripciones()->where('estado', EstadoInscripcion::Confirmada)->count();
 
                 if ($tarea->plazas_maximas < $confirmados) {
                     throw new OperacionNoPermitida(
@@ -214,7 +215,7 @@ class TareaController extends Controller
 
             /* También se cancela la lista de espera, así que no hay nadie a quien promocionar. */
             $inscripciones = $tarea->inscripciones()
-                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->with('usuario')
                 ->orderBy('id')
                 ->get();
@@ -253,7 +254,7 @@ class TareaController extends Controller
             /* El administrador puede haber añadido participantes a un borrador. Cancelarlo antes hace
             que lo vean y que quede en el historial. Una tarea cancelada no tiene inscripciones
             activas, porque cancelarla las cancela todas. */
-            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
+            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])->exists()) {
                 throw new OperacionNoPermitida(
                     CodigoOperacion::TareaConParticipantes,
                     'El borrador tiene participantes, así que no se puede eliminar. Cancélalo antes.',
@@ -284,7 +285,7 @@ class TareaController extends Controller
         $permitida = fn (Usuario $usuario, array $categorias) => $categorias === [] || in_array($usuario->categoria_id, $categorias);
 
         $inscripciones = $tarea->inscripciones()
-            ->whereIn('estado', ['confirmada', 'en_espera'])
+            ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
             ->with('usuario')
             ->orderBy('id')
             ->get();
