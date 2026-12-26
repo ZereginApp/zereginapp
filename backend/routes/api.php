@@ -52,5 +52,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::patch('/tareas/{tarea}', [TareaController::class, 'modificar']);
         Route::delete('/tareas/{tarea}', [TareaController::class, 'eliminar']);
         Route::post('/tareas/{tarea}/publicar', [TareaController::class, 'publicar']);
+        Route::post('/tareas/{tarea}/cancelar', [TareaController::class, 'cancelar']);
     });
 });

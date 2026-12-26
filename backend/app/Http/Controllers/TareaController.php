@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\CodigoOperacion;
 use App\Enums\CodigoRegla;
 use App\Enums\EstadoTarea;
+use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
 use App\Exceptions\OperacionNoPermitida;
+use App\Http\Requests\CancelarTareaRequest;
 use App\Http\Requests\CrearTareaRequest;
 use App\Http\Requests\ListarTareasAdminRequest;
 use App\Http\Requests\ModificarTareaRequest;
@@ -14,6 +16,7 @@ use App\Http\Resources\TareaDetalleResource;
 use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
+use App\Services\Historial;
 use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -185,6 +188,48 @@ class TareaController extends Controller
         });
 
         return new TareaDetalleResource($this->cargarDetalle($publicada));
+    }
+
+    /**
+     * POST /api/admin/tareas/{tarea}/cancelar (cancelarTarea). Un borrador o una publicada,
+     * también si ya ha empezado o terminado. Es definitivo: cancela sus inscripciones y lo
+     * registra en el historial, todo en una transacción.
+     */
+    public function cancelar(CancelarTareaRequest $request, Tarea $tarea, Historial $historial): TareaDetalleResource
+    {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+        $motivo = $request->validated('motivo');
+
+        $cancelada = DB::transaction(function () use ($tarea, $administrador, $motivo, $historial) {
+            /* Con la fila bloqueada, dos cancelaciones a la vez no dejan dos entradas en el
+            historial. */
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
+
+            if ($tarea->estado === EstadoTarea::Cancelada) {
+                throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'La tarea ya está cancelada.');
+            }
+
+            $tarea->update(['estado' => EstadoTarea::Cancelada]);
+
+            /* También se cancela la lista de espera, así que no hay nadie a quien promocionar. */
+            $inscripciones = $tarea->inscripciones()
+                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->with('usuario')
+                ->orderBy('id')
+                ->get();
+
+            foreach ($inscripciones as $inscripcion) {
+                $inscripcion->cancelar();
+            }
+
+            /* Una sola entrada con todos los afectados; sin inscritos, se crea sin afectados. */
+            $historial->registrar($administrador, TipoAccion::CancelarTarea, $motivo, $inscripciones->pluck('usuario'), $tarea);
+
+            return $tarea;
+        });
+
+        return new TareaDetalleResource($this->cargarDetalle($cancelada));
     }
 
     /**
