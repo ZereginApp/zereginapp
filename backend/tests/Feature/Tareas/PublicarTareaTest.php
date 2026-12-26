@@ -61,7 +61,7 @@ class PublicarTareaTest extends TestCase
 
         $this->publicar($tarea)->assertUnprocessable()->assertExactJson(['message' => $mensaje, 'codigo' => $codigo]);
 
-        $this->assertSame($estado, $tarea->fresh()->estado);
+        $this->assertSame($estado, $tarea->fresh()->estado->value);
     }
 
     /** @return array<string, array{string, string, string}> */
@@ -83,7 +83,7 @@ class PublicarTareaTest extends TestCase
             'codigo' => 'tarea_pasada',
         ]);
 
-        $this->assertSame('borrador', $tarea->fresh()->estado);
+        $this->assertSame('borrador', $tarea->fresh()->estado->value);
     }
 
     /** @return array<string, array{string}> */
@@ -116,7 +116,7 @@ class PublicarTareaTest extends TestCase
             ->postJson("/api/admin/tareas/{$tarea->id}/publicar")
             ->assertForbidden();
 
-        $this->assertSame('borrador', $tarea->fresh()->estado);
+        $this->assertSame('borrador', $tarea->fresh()->estado->value);
     }
 
     public function test_sin_sesion_responde_401(): void

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
 use App\Enums\CodigoRegla;
+use App\Enums\EstadoTarea;
 use App\Exceptions\AvisosPendientes;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\CrearTareaRequest;
@@ -72,7 +73,7 @@ class TareaController extends Controller
                 /* Si no llega, el valor por defecto de la columna (false) estaría en la fila pero no
                 en el modelo, y la respuesta lo devolvería como null. */
                 'admite_lista_espera' => $request->validated('admite_lista_espera', false),
-                'estado' => 'borrador',
+                'estado' => EstadoTarea::Borrador,
                 'creador_id' => $request->user()->id,
                 /* El responsable de tarea es una mejora. */
                 'responsable_id' => null,
@@ -113,7 +114,7 @@ class TareaController extends Controller
             el guardado. */
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
-            if ($tarea->estado === 'cancelada') {
+            if ($tarea->estado === EstadoTarea::Cancelada) {
                 throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no se puede modificar.');
             }
 
@@ -162,11 +163,11 @@ class TareaController extends Controller
         $publicada = DB::transaction(function () use ($tarea) {
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
-            if ($tarea->estado === 'cancelada') {
+            if ($tarea->estado === EstadoTarea::Cancelada) {
                 throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no se puede volver a publicar.');
             }
 
-            if ($tarea->estado !== 'borrador') {
+            if ($tarea->estado !== EstadoTarea::Borrador) {
                 throw new OperacionNoPermitida(CodigoOperacion::TareaNoBorrador, 'La tarea ya está publicada.');
             }
 
@@ -178,7 +179,7 @@ class TareaController extends Controller
                 );
             }
 
-            $tarea->update(['estado' => 'publicada']);
+            $tarea->update(['estado' => EstadoTarea::Publicada]);
 
             return $tarea;
         });
@@ -197,7 +198,7 @@ class TareaController extends Controller
             /* Con la fila bloqueada, nadie la publica entre la comprobación y el borrado. */
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
-            if ($tarea->estado === 'publicada') {
+            if ($tarea->estado === EstadoTarea::Publicada) {
                 throw new OperacionNoPermitida(
                     CodigoOperacion::TareaPublicada,
                     'Una tarea publicada no se puede eliminar. Cancélala antes.',
@@ -207,7 +208,7 @@ class TareaController extends Controller
             /* El administrador puede haber añadido participantes a un borrador. Cancelarlo antes hace
             que lo vean y que quede en el historial. Una tarea cancelada no tiene inscripciones
             activas, porque cancelarla las cancela todas. */
-            if ($tarea->estado === 'borrador' && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
+            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
                 throw new OperacionNoPermitida(
                     CodigoOperacion::TareaConParticipantes,
                     'El borrador tiene participantes, así que no se puede eliminar. Cancélalo antes.',

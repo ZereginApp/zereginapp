@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoTarea;
 use App\Models\Concerns\ConvencionesApi;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -23,7 +24,7 @@ class Tarea extends Model
 
     protected function casts(): array
     {
-        return ['inicio' => 'datetime', 'fin' => 'datetime', 'limite_inscripcion' => 'datetime', 'limite_cancelacion' => 'datetime', 'admite_lista_espera' => 'boolean', 'plazas_minimas' => 'integer', 'plazas_maximas' => 'integer', 'antiguedad_minima' => 'integer'];
+        return ['estado' => EstadoTarea::class, 'inicio' => 'datetime', 'fin' => 'datetime', 'limite_inscripcion' => 'datetime', 'limite_cancelacion' => 'datetime', 'admite_lista_espera' => 'boolean', 'plazas_minimas' => 'integer', 'plazas_maximas' => 'integer', 'antiguedad_minima' => 'integer'];
     }
 
     public function tipoTarea(): BelongsTo

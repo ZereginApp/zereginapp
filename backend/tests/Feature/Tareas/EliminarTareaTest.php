@@ -42,7 +42,7 @@ class EliminarTareaTest extends TestCase
         $this->eliminar($tarea)->assertNoContent();
 
         $this->assertSoftDeleted($tarea);
-        $this->assertSame($estado, $tarea->fresh()->estado);
+        $this->assertSame($estado, $tarea->fresh()->estado->value);
         $this->assertDatabaseCount('historial_acciones', 0);
     }
 

@@ -66,7 +66,7 @@ class CrearTareaTest extends TestCase
             'responsable' => null,
         ]]);
 
-        $this->assertSame('borrador', $tarea->estado);
+        $this->assertSame('borrador', $tarea->estado->value);
         $this->assertSame($this->administrador->id, $tarea->creador_id);
         $this->assertNull($tarea->responsable_id);
     }
@@ -83,7 +83,7 @@ class CrearTareaTest extends TestCase
         ])->assertCreated()->assertJsonPath('data.estado', 'borrador');
 
         $tarea = Tarea::sole();
-        $this->assertSame('borrador', $tarea->estado);
+        $this->assertSame('borrador', $tarea->estado->value);
         $this->assertSame($this->administrador->id, $tarea->creador_id);
         $this->assertNull($tarea->responsable_id);
     }

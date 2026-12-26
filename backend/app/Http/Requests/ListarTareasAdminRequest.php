@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EstadoTarea;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,7 @@ class ListarTareasAdminRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado' => ['nullable', Rule::in(['borrador', 'publicada', 'cancelada'])],
+            'estado' => ['nullable', Rule::in(EstadoTarea::cases())],
             /* Un día del calendario, sin hora ni desfase. */
             'dia' => ['nullable', 'date_format:Y-m-d'],
             /* Sin exists: es un filtro, y un tipo que no existe da una lista vacía. */
