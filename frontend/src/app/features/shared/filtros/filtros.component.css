@@ -1,0 +1,14 @@
+@reference "../../../../styles.css";
+
+@layer components {
+    .seccion-filtros {
+
+        @apply  flex flex-col xl:flex-row 
+                xl:justify-between xl:items-center 
+                gap-3
+                my-4 
+        ;
+
+    }
+
+}

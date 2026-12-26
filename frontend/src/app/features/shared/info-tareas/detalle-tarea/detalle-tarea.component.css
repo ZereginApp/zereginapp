@@ -1,0 +1,40 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .datos-detalle-tarea {
+
+        @apply  flex flex-col md:flex-row 
+                md:justify-between 
+                gap-2 2xl:gap-3 
+                min-w-0
+        ;
+
+        .datos-principales-acciones {
+
+            @apply  flex flex-col 
+                    gap-4
+            ;
+
+            .responsable-tarea{
+
+                @apply  flex-row  
+                        gap-3 py-2 
+                        px-4
+                ;
+
+            }
+
+        }
+
+        .imagen-tarea{
+
+            @apply  w-full md:max-w-2/5 xl:max-w-1/3 
+                    2xl:max-h-100 
+                    rounded-xl
+            ;
+
+        }
+
+    }
+
+}

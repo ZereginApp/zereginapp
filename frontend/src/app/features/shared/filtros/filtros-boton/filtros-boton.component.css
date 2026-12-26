@@ -1,0 +1,25 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .filtros-boton {
+
+        @apply  inline-flex flex-wrap 
+                gap-1
+                p-1 
+                rounded-xl 
+                w-fit 
+                xl:justify-end 
+        ;
+
+        button {
+
+            border-color: var(--color-gris-suave-hover);
+
+            @apply  border
+                    py-2 px-4
+
+        }
+
+    }
+
+}

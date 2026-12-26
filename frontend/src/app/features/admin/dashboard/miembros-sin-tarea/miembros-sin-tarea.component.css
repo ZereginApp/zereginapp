@@ -1,0 +1,21 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .pie-miembros-sin-tarea {
+
+        @apply  flex flex-col sm:flex-row 
+                sm:justify-between sm:items-center 
+                gap-2 
+                mt-4
+        ;
+
+        span {
+
+            color: var(--color-gris-fuerte);
+
+
+        }
+
+    }
+
+}

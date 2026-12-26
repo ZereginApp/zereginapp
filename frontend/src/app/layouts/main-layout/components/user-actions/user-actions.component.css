@@ -1,0 +1,17 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .acciones-usuario{
+
+        border-color: var(--color-borde-gris);
+
+        @apply  flex flex-col 
+                gap-2 2xl:gap-3 
+                lg:mt-6 2xl:mt-8 
+                pt-4 2xl:pt-6 
+                lg:border-t
+        ;
+
+    }
+
+}
