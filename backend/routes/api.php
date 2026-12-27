@@ -39,5 +39,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
         Route::get('/usuarios', [UsuarioController::class, 'listar']);
         Route::get('/usuarios/{usuario}', [UsuarioController::class, 'mostrar']);
+        Route::patch('/usuarios/{usuario}', [UsuarioController::class, 'modificar']);
     });
 });
