@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\EmailEnMinusculas;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
  */
 class ModificarMiPerfilRequest extends FormRequest
 {
+    use EmailEnMinusculas;
+
     /**
      * La ruta va detrás de auth:sanctum y activo, y cada usuario solo modifica sus datos.
      */
