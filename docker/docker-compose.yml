@@ -28,8 +28,9 @@ services:
       - frontend-network
     labels:
       traefik.enable: 'true'
-      traefik.http.routers.nginx.rule: "Host(zereginapp.duckdns.org)"
+      traefik.http.routers.nginx.rule: "Host(`zereginapp.duckdns.org`)"
       traefik.http.routers.nginx.entrypoints: https
+      traefik.http.routers.nginx.priority: 10
       traefik.http.routers.nginx.tls.certresolver: letsencrypt
       traefik.http.services.nginx.loadbalancer.server.port: 80
     volumes:
@@ -47,8 +48,9 @@ services:
       - backend-network
     labels:
       traefik.enable: 'true'
-      traefik.http.routers.nginx-php.rule: "Host(zereginapp.duckdns.org) && PathPrefix(/api)"
+      traefik.http.routers.nginx-php.rule: "Host(`zereginapp.duckdns.org`) && (Path(`/api`) || Path(`/sanctum`) || PathPrefix(`/api/`) || PathPrefix(`/sanctum/`))"
       traefik.http.routers.nginx-php.entrypoints: https
+      traefik.http.routers.nginx-php.priority: 100
       traefik.http.routers.nginx-php.tls.certresolver: letsencrypt
       traefik.http.services.nginx-php.loadbalancer.server.port: 80
     volumes:
@@ -57,25 +59,35 @@ services:
 
   php:
     container_name: php
-    image: "php:8-fpm"
+    image: "php:8.5-fpm"
     environment:
       - TZ=Europe/Madrid
       # Variables de entorno para la conexion a DB
+      - DB_CONNECTION=mysql
       - DB_HOST=mysql
-      - DB_USER=${MYSQL_USER}
+      - DB_USERNAME=${MYSQL_USER}
       - DB_PASSWORD=${MYSQL_PASSWORD}
-      - DB_NAME=zereginapp
+      - DB_DATABASE=zereginapp
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if ! php -m | grep -qi '^pdo_mysql$$'; then
+          docker-php-ext-install pdo_mysql
+        fi
+        exec php-fpm
     restart: unless-stopped
     volumes:
       - /opt/docker/zereginapp/nginx-php/html:/var/www/html
     networks:
       - backend-network
       - database-network
-
+    depends_on:
+      - mysql
 
   mysql:
     container_name: mysql
-    image: "mysql:26"
+    image: "mysql:8.4"
     environment:
       - TZ=Europe/Madrid
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
