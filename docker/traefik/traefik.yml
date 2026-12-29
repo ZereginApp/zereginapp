@@ -1,6 +1,6 @@
 global:
   # Send anonymous usage data
-  sendAnonymousUsage: true
+  sendAnonymousUsage: false
 
 providers:
   docker:
