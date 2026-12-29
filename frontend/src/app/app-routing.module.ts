@@ -27,16 +27,22 @@ import { Estadisticas } from './features/admin/estadisticas/estadisticas.compone
 //Importar los componentes compartidos
 import { DetalleTarea } from './features/shared/info-tareas/detalle-tarea/detalle-tarea.component';
 
+// Guards de autenticación y roles
+import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
+import { guestGuard } from './guards/guest.guard';
+
 const routes: Routes = [
 
   //Activación de cuenta
   {path:'activar-cuenta/:token', component:ActivarCuenta},
 
   //Login
-  {path:'login', component:Login},
+  {path:'login', component:Login, canActivate:[guestGuard]},
 
   //Rutas de la capa de Usuario
   {path:'usuario', component:MainLayout,
+    canActivate:[authGuard],
     data:{modo:'usuario'},
     children:[
       {path:'inicio/:id', component:Inicio},
@@ -46,12 +52,13 @@ const routes: Routes = [
       {path:'tareas/:id', component: DetalleTarea, data:{modo:'usuario'} },
 
       //Ruta predeterminada del usuario
-      {path:'', redirectTo: 'inicio' ,pathMatch: 'full'}
+      {path:'', redirectTo: 'tareas' ,pathMatch: 'full'}
     ]
   },
 
-  //Rutas de la capa de Usuario
+  //Rutas de la capa de Administrador
   {path:'admin', component:MainLayout,
+    canActivate:[adminGuard],
     data:{modo:'admin'},
     children:[
       {path:'dashboard', component:Dashboard},

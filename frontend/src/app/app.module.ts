@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { App } from './app.component';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './interceptors/auth.interceptor';
 
 //Importamos esto para registrar el idioma español y poder usar funciones de calendario
 import { registerLocaleData } from '@angular/common';
@@ -207,7 +209,7 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
     CrearEditarTareaModal,
     CancelarReactivarTareaModal,
     ActivarCuenta,
-    Historial
+    Historial,
   ],
   imports: [
     BrowserModule,
@@ -215,7 +217,8 @@ import { SeccionResumen } from './features/shared/seccion-resumen/seccion-resume
     FormsModule
   ],
   providers: [
-    provideBrowserGlobalErrorListeners()
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withInterceptors([authInterceptor]))
   ],
   bootstrap: [App]
 })

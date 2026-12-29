@@ -1,5 +1,6 @@
 import { Component, Input} from '@angular/core';
 import { Router } from '@angular/router';
+import { Auth } from '../../../../services/auth/auth.service';
 
 @Component({
   selector: 'app-user-actions',
@@ -10,7 +11,7 @@ import { Router } from '@angular/router';
 
 export class UserActions {
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, public auth: Auth) {}
 
   /*----------------- LÓGICA PARA RECIBIR EL MODO ----------------- */
 
@@ -26,12 +27,14 @@ export class UserActions {
 
     cerrarSesion(): void {
 
-      /* Introducir aquí la lógica correspondiente para que el sistema olvide las credenciales
-        de la persona y, en caso de que haya marcado el check de Mantener sesión iniciada, que
-        esto también lo olvide*/
-
-      // Redirigir al usuario a la página de login
-      this.router.navigate(['/login']);
+      this.auth.cerrarSesion().subscribe({
+        next:() => {
+          this.router.navigate(['/login'])
+        },
+        error: () => {
+          this.router.navigate(['/login'])
+        },
+      })
       
     }
 
