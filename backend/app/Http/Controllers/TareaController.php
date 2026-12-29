@@ -273,6 +273,9 @@ class TareaController extends Controller
     {
         $antiguedadAntes = $tarea->getOriginal('antiguedad_minima') ?? 0;
         $antiguedadDespues = $tarea->antiguedad_minima ?? 0;
+        /* La antigüedad se mide en el año de la tarea, que también puede cambiar. */
+        $anioAntes = $tarea->getOriginal('inicio')->year;
+        $anioDespues = $tarea->inicio->year;
         /* Sin categorías, la tarea está abierta a todas. */
         $permitida = fn (Usuario $usuario, array $categorias) => $categorias === [] || in_array($usuario->categoria_id, $categorias);
 
@@ -286,7 +289,7 @@ class TareaController extends Controller
         foreach ($inscripciones as $inscripcion) {
             $usuario = $inscripcion->usuario;
             $pierde = array_keys(array_filter([
-                'la antigüedad mínima' => $usuario->antiguedad() >= $antiguedadAntes && $usuario->antiguedad() < $antiguedadDespues,
+                'la antigüedad mínima' => $usuario->antiguedad($anioAntes) >= $antiguedadAntes && $usuario->antiguedad($anioDespues) < $antiguedadDespues,
                 'la categoría' => $permitida($usuario, $categoriasAntes) && ! $permitida($usuario, $categoriasDespues),
             ]));
 
