@@ -12,6 +12,7 @@ services:
       - /opt/docker/zereginapp/traefik/traefik.yml:/etc/traefik/traefik.yml #Config estática de traefik
       - /opt/docker/zereginapp/traefik/config-dynamic.yml:/etc/traefik/config-dynamic.yml #Config dinámica
       - /opt/docker/zereginapp/traefik/certs:/certs #Donde se guardan los certificados que se generan para los servicios que tenemos expuestos
+      - /opt/docker/zereginapp/traefik/usuarios.htpasswd :/etc/traefik/usuarios.htpasswd
     ports:
       - 80:80
       - 443:443
