@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Inscripcion extends Model
 {
-    use HasFactory;
+    use ConvencionesApi, HasFactory;
 
     protected $table = 'inscripciones';
 
@@ -17,6 +18,17 @@ class Inscripcion extends Model
     protected function casts(): array
     {
         return ['en_espera_desde' => 'datetime', 'cancelada_at' => 'datetime'];
+    }
+
+    /**
+     * Cancela la inscripción. Se hace siempre con este método, porque las restricciones CHECK de
+     * MySQL exigen cambiar las tres columnas a la vez: una cancelada tiene cancelada_at, y solo
+     * una en espera tiene en_espera_desde. SQLite no comprueba esas restricciones, así que las
+     * pruebas no lo detectarían.
+     */
+    public function cancelar(): void
+    {
+        $this->update(['estado' => 'cancelada', 'cancelada_at' => now(), 'en_espera_desde' => null]);
     }
 
     public function tarea(): BelongsTo

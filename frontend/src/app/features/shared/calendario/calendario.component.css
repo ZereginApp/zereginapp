@@ -1,0 +1,26 @@
+@reference "../../../../styles.css";
+
+@layer components {
+
+    .calendario {
+
+        @apply flex flex-row
+               justify-start md:justify-center
+               overflow-x-auto
+               gap-2 md:gap-3 xl:gap-4
+               py-2;
+
+        .contenedor-dia {
+
+            @apply flex flex-col
+                   shrink-0
+                   items-center justify-center
+                   gap-1
+                   min-w-16 xl:min-w-20
+                   px-4 py-3
+                   rounded-xl
+                   cursor-pointer
+                   transition-colors;
+        }
+    }
+}

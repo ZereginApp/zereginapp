@@ -62,7 +62,7 @@
              DATOS DEL PARTICIPANTE
         ================================================ -->
 
-        <section class="bloque-datos-modal">
+        <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
             <app-cabecera-seccion-componente
                 titulo="DATOS DE LA PERSONA PARTICIPANTE"
@@ -116,30 +116,30 @@
 
                     <div class="tarjeta-asignar-tarea-distribucion">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icono-dato-destacado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-10 xl:size-12 bg-indigo-100 p-2 rounded-xl shrink-0 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" >
                             
                             <rect x="4" y="3" width="16" height="18" rx="2" />
                             <path d="M9 3V2h6v1M8 9h8M8 13h8M8 17h5" />
                         
                         </svg>
 
-                        <div class="datos-turno-compactos">
+                        <div class="flex flex-col gap-1 text-xs sm:text-sm xl:text-base 2xl:text-lg">
 
-                            <strong class="nombre-tarea-asignable">
+                            <strong class="text-stone-800 text-sm sm:text-base xl:text-lg 2xl:text-xl">
                                 {{ tareaOrigen.nombre }}
                             </strong>
 
-                            <span class="etiqueta-turno-disponible">
+                            <span class="text-green-600 bg-green-200 font-bold px-2 rounded-full leading-relaxed w-fit">
                                 {{ plazasDisponibles(tareaOrigen) }} plazas disponibles
                             </span>
 
-                            <div class="columna-datos-no-reducible">
+                            <div class="flex flex-col gap-2 shrink-0">
 
                                 <!-- Fecha -->
 
-                                <div class="fila-datos-entre-extremos">
+                                <div class="flex flex-row items-center gap-2">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 shrink-0 text-blue-600" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -158,9 +158,9 @@
 
                                 <!-- Horario -->
 
-                                <div class="fila-datos-entre-extremos">
+                                <div class="flex flex-row items-center gap-2">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-info-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 shrink-0 text-blue-600" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -188,13 +188,13 @@
 
                     <div class="datos-ocupacion-turno">
 
-                        <div class="bloque-datos-compacto">
+                        <div class="flex flex-col justify-start gap-1">
 
                             <strong>Requisitos:</strong>
 
                             <!-- Categoría -->
 
-                            <div class="fila-ocupacion-turno">
+                            <div class="flex flex-row justify-between gap-2 w-full ps-2 items-center">
 
                                 <span>
                                     ● {{ tareaOrigen.requisito_categoria }}
@@ -202,7 +202,7 @@
 
                                 @if (cumpleCategoria(tareaOrigen)) {
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 text-green-600 shrink-0" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -215,7 +215,7 @@
 
                                 } @else {
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 text-red-600 shrink-0" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -232,7 +232,7 @@
 
                             <!-- Antigüedad -->
 
-                            <div class="fila-ocupacion-turno">
+                            <div class="flex flex-row justify-between gap-2 w-full ps-2 items-center">
 
                                 <span>
                                     ● Antigüedad min: {{ tareaOrigen.antiguedad_min }} años
@@ -240,7 +240,7 @@
 
                                 @if (cumpleAntiguedad(tareaOrigen)) {
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-exito-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 text-green-600 shrink-0" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -255,7 +255,7 @@
 
                                 } @else {
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-error-modal" viewBox="0 0 24 24" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 xl:size-5 text-red-600 shrink-0" viewBox="0 0 24 24" >
                                         
                                         <path d="M0 0h24v24H0z" fill="none" />
                                         
@@ -276,13 +276,13 @@
 
                         <!-- Ocupación -->
 
-                        <div class="bloque-datos-compacto">
+                        <div class="flex flex-col justify-start gap-1">
 
                             <strong>Ocupación:</strong>
 
-                            <div class="columna-datos-compacta">
+                            <div class="flex flex-col gap-1">
 
-                                <div class="fila-extremos-compacta">
+                                <div class="flex justify-between gap-2">
 
                                     <span>
                                         {{ tareaOrigen.plazasOcupadas }}/{{ tareaOrigen.plazasMaximas }}
@@ -294,10 +294,10 @@
 
                                 </div>
 
-                                <div class="pista-ocupacion-turno">
+                                <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
 
                                     <div
-                                        class="avance-ocupacion-turno"
+                                        class="bg-green-600 h-full rounded-full"
                                         [style.width.%]="porcentajeOcupacion(tareaOrigen)"
                                     >
                                     </div>
@@ -348,7 +348,7 @@
 
             <!-- Información sobre las opciones disponibles -->
 
-            <div class="fila-datos-extremos">
+            <div class="flex flex-row justify-between items-center gap-2">
 
                 <span class="etiqueta etiqueta-gris">
                     {{ tareasDestino.length }} opciones
@@ -395,7 +395,7 @@
 
             } @else {
 
-                <p class="mensaje-lista-vacia">
+                <p class="text-gris-fuerte text-center p-3">
                     No hay otras tareas disponibles a las que se pueda mover a este participante.
                 </p>
 
@@ -435,7 +435,7 @@
                      CONFIRMAR MOVIMIENTO
                 ================================================ -->
 
-                <div class="celda-contenido-centrado">
+                <div class="flex justify-center">
 
                     <button
                         type="button"

@@ -1,7 +1,7 @@
-# Integración continua: comprueba el formato y las pruebas del backend y del frontend, y el
-# contrato de la API. Los nombres de los trabajos (Backend, Frontend, Contrato de la API) son
-# las comprobaciones obligatorias que exigen las reglas de develop y main: si se cambian aquí,
-# hay que cambiarlos también allí.
+# Integración continua: comprueba el formato y las pruebas del backend (en SQLite y en MySQL) y
+# del frontend, y el contrato de la API. Los nombres de los trabajos (Backend, Backend (MySQL),
+# Frontend, Contrato de la API) son las comprobaciones obligatorias que exigen las reglas de
+# develop y main: si se cambian aquí, hay que cambiarlos también allí.
 name: CI
 
 on:
@@ -60,6 +60,61 @@ jobs:
 
       - name: Pruebas
         run: php artisan test
+
+  # Las mismas pruebas contra MySQL, que tiene lo que a SQLite le falta (las restricciones CHECK) y
+  # compara los textos de otra forma. El formato (Pint) ya lo comprueba el trabajo Backend.
+  backend-mysql:
+    name: Backend (MySQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # La misma versión que producción. La contraseña no es un secreto: el servicio solo existe
+    # en la máquina de GitHub mientras dura el trabajo.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: zereginapp_test
+          MYSQL_ROOT_PASSWORD: ci_root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    # Sustituyen a las de phpunit.xml (sqlite y :memory:), que no usan force="true".
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: zereginapp_test
+      DB_USERNAME: root
+      DB_PASSWORD: ci_root
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - uses: ramsey/composer-install@v3
+        with:
+          working-directory: backend
+
+      - name: Preparar el entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # --fail-on-skipped: aquí no debe saltarse ninguna prueba. Si el trabajo acabara usando
+      # SQLite, la prueba de las restricciones CHECK se saltaría y el trabajo fallaría.
+      - name: Pruebas
+        run: php artisan test --fail-on-skipped
 
   frontend:
     name: Frontend

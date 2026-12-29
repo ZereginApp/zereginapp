@@ -54,7 +54,7 @@
              DATOS DEL PARTICIPANTE
         ================================================= -->
 
-        <section class="bloque-datos-modal">
+        <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
             <app-cabecera-seccion-componente
                 titulo="DATOS DE LA PERSONA PARTICIPANTE"
@@ -107,7 +107,7 @@
             </span>
 
             <!-- Número de tareas disponibles -->
-            <div class="cabecera-lista-seleccion">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-1">
 
                 <span class="etiqueta etiqueta-gris">
                     {{ numeroTareasDisponibles }} opciones
@@ -121,7 +121,7 @@
 
 
             <!-- Si hay tareas disponibles, mostramos sus tarjetas -->
-            <div class="lista-opciones-desplazable">
+            <div class="flex flex-col gap-2 h-80 xl:h-96 overflow-y-auto overscroll-contain pr-1">
 
                 @if (numeroTareasDisponibles > 0) {
 
@@ -142,7 +142,7 @@
                 } @else {
 
                     <!-- Mensaje cuando no hay tareas disponibles -->
-                    <p class="mensaje-lista-vacia">
+                    <p class="text-gris-fuerte text-center p-3">
                         No hay tareas disponibles.
                     </p>
 
@@ -183,7 +183,7 @@
                  CONFIRMAR ASIGNACIÓN
             ================================================= -->
 
-            <div class="celda-contenido-centrado">
+            <div class="flex justify-center">
 
                 <button
                     type="button"

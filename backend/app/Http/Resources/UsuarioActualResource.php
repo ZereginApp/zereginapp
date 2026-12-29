@@ -29,11 +29,9 @@ class UsuarioActualResource extends JsonResource
 
             /* Objeto completo para que el frontend muestre el nombre sin otra petición.
             Conviene cargarla antes con load('categoria'); nunca es null, porque la
-            columna categoria_id es obligatoria. */
-            'categoria' => [
-                'id' => $this->categoria->id,
-                'nombre' => $this->categoria->nombre,
-            ],
+            columna categoria_id es obligatoria. Sin whenLoaded(): si no se ha cargado, se
+            consulta, para que el campo no desaparezca de la respuesta. */
+            'categoria' => new CategoriaResource($this->categoria),
             'anio_ingreso' => $this->anio_ingreso,
             /* No se guarda en la base de datos: se calcula a partir de anio_ingreso. */
             'antiguedad' => $this->antiguedad(),

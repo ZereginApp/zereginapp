@@ -1,0 +1,16 @@
+@reference "../../../../../../styles.css";
+
+@layer components {
+    .tarjeta-participante-inscrito {
+
+        background-color: var(--color-fondo-secundario);
+
+        @apply  flex flex-col md:grid md:grid-cols-[5fr_2fr_3fr_4fr_2fr]
+                gap-3 
+                justify-between items-center 
+                p-2 rounded-xl
+        ;
+
+    }
+
+}

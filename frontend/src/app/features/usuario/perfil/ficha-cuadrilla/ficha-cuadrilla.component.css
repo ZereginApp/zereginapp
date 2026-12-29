@@ -1,0 +1,45 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .ficha-cuadrilla {
+
+        @apply w-full max-w-2xl 
+                mx-auto mt-3
+                border-separate border-spacing-y-2
+        ;
+
+        tr {
+            background-color: var(--color-azul-suave);
+        }
+
+        /* PRIMERA CELDA: redondear esquina superior e inferior izquierda */
+        td:first-child {
+            @apply rounded-l-xl;
+        }
+
+        /* ÚLTIMA CELDA: redondear esquina superior e inferior derecha */
+        td:last-child {
+            @apply rounded-r-xl;
+        }
+
+        .icono-ficha-perfil {
+
+            @apply py-3 ps-3 md:px-3 w-12;
+        }
+
+        .titulo-ficha-perfil {
+
+            color: var(--color-gris-fuerte);
+
+            @apply py-3 ps-3 md:px-4 w-full;
+        }
+
+        .dato-ficha-perfil {
+
+            color: var(--color-azul-fuerte);
+
+            @apply py-3 pe-4 md:pe-8 text-right font-bold whitespace-nowrap;
+        }
+
+    }
+}
