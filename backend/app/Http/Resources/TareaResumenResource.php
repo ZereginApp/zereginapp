@@ -13,8 +13,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * scope conOcupacion()). Si falta algo, se consulta aquí, para que ningún campo desaparezca de
  * la respuesta, pero en un listado serían varias consultas por tarea.
  *
- * mi_inscripcion solo se devuelve si se ha cargado con Tarea::conInscripcionDe(). A diferencia de
- * lo anterior, no se consulta aquí si falta: podría salir la inscripción de otra persona.
+ * mi_inscripcion solo se devuelve si se ha cargado con Tarea::conInscripcionDe() o
+ * cargarInscripcionDe(). A diferencia de lo anterior, no se consulta aquí si falta: podría salir la
+ * inscripción de otra persona.
  *
  * @mixin Tarea
  */

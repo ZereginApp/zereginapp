@@ -52,8 +52,8 @@ class Tarea extends Model
     }
 
     /**
-     * La inscripción de un único usuario. Se carga siempre con conInscripcionDe(), que indica de
-     * quién: sin ese filtro, sería la de cualquier inscrito.
+     * La inscripción de un único usuario. Se carga siempre con conInscripcionDe() o
+     * cargarInscripcionDe(), que indican de quién: sin ese filtro, sería la de cualquier inscrito.
      */
     public function inscripcionPropia(): HasOne
     {
@@ -139,9 +139,34 @@ class Tarea extends Model
     #[Scope]
     protected function conInscripcionDe(Builder $consulta, Usuario $usuario): void
     {
-        $consulta->with(['inscripcionPropia' => fn ($inscripcion) => $inscripcion
+        $consulta->with(self::inscripcionDe($usuario));
+    }
+
+    /** Lo mismo que conInscripcionDe() para una tarea ya cargada. */
+    public function cargarInscripcionDe(Usuario $usuario): static
+    {
+        return $this->load(self::inscripcionDe($usuario));
+    }
+
+    /**
+     * Las dos formas de cargar la inscripción propia filtran por el mismo usuario.
+     *
+     * @return array<string, \Closure>
+     */
+    private static function inscripcionDe(Usuario $usuario): array
+    {
+        return ['inscripcionPropia' => fn ($inscripcion) => $inscripcion
             ->whereBelongsTo($usuario)
-            ->conPosicionEspera()]);
+            ->conPosicionEspera()];
+    }
+
+    /**
+     * Carga todo lo que TareaDetalleResource necesita de la tarea para un usuario, en un número fijo
+     * de consultas: no depende de cuántas inscripciones o categorías tenga.
+     */
+    public function cargarDetallePara(Usuario $usuario): static
+    {
+        return $this->load(self::relacionesDeResumen())->cargarOcupacion()->cargarInscripcionDe($usuario);
     }
 
     /**

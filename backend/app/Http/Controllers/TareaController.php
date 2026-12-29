@@ -18,8 +18,10 @@ use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\Historial;
+use App\Services\ReglasInscripcion;
 use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -59,18 +61,21 @@ class TareaController extends Controller
      * sesión como creador. Responde 201: JsonResource lo pone solo cuando el modelo se acaba de
      * crear.
      */
-    public function crear(CrearTareaRequest $request): TareaDetalleResource
+    public function crear(CrearTareaRequest $request, ReglasInscripcion $reglas): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
         /* La tarea y sus categorías, juntas o ninguna: sin la transacción, un fallo al guardar las
         categorías dejaría una tarea abierta a todas. */
-        $tarea = DB::transaction(function () use ($request) {
+        $tarea = DB::transaction(function () use ($request, $administrador) {
             $tarea = Tarea::create([
                 ...$request->safe()->except('categoria_ids'),
                 /* Si no llega, el valor por defecto de la columna (false) estaría en la fila pero no
                 en el modelo, y la respuesta lo devolvería como null. */
                 'admite_lista_espera' => $request->validated('admite_lista_espera', false),
                 'estado' => EstadoTarea::Borrador,
-                'creador_id' => $request->user()->id,
+                'creador_id' => $administrador->id,
                 /* El responsable de tarea es una mejora. */
                 'responsable_id' => null,
             ]);
@@ -80,16 +85,19 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($tarea));
+        return $this->detalle($tarea, $administrador, $reglas);
     }
 
     /**
      * GET /api/admin/tareas/{tarea} (obtenerTareaAdmin). Cualquier estado, también los
      * borradores. Route model binding excluye las tareas eliminadas (SoftDeletes), que dan 404.
      */
-    public function mostrar(Tarea $tarea): TareaDetalleResource
+    public function mostrar(Request $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
     {
-        return new TareaDetalleResource($this->cargarDetalle($tarea));
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
+        return $this->detalle($tarea, $administrador, $reglas);
     }
 
     /**
@@ -97,8 +105,10 @@ class TareaController extends Controller
      * requisitos, responde 409 con los avisos y no guarda nada hasta que llega confirmar: true.
      * Las inscripciones no cambian. No pide motivo ni queda en el historial.
      */
-    public function modificar(ModificarTareaRequest $request, Tarea $tarea): TareaDetalleResource
+    public function modificar(ModificarTareaRequest $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
         $datos = $request->safe()->except(['categoria_ids', 'confirmar']);
         /* Si no se envía, las categorías no cambian; null equivale a la lista vacía, como al crear. */
         $cambiaCategorias = $request->has('categoria_ids');
@@ -146,7 +156,7 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($modificada));
+        return $this->detalle($modificada, $administrador, $reglas);
     }
 
     /**
@@ -154,8 +164,11 @@ class TareaController extends Controller
      * empezado. Se puede publicar con el plazo de inscripción vencido: los miembros la ven, y el
      * administrador todavía puede añadir participantes.
      */
-    public function publicar(Tarea $tarea): TareaDetalleResource
+    public function publicar(Request $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
         $publicada = DB::transaction(function () use ($tarea) {
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
@@ -180,7 +193,7 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($publicada));
+        return $this->detalle($publicada, $administrador, $reglas);
     }
 
     /**
@@ -188,7 +201,7 @@ class TareaController extends Controller
      * también si ya ha empezado o terminado. Es definitivo: cancela sus inscripciones y lo
      * registra en el historial, todo en una transacción.
      */
-    public function cancelar(CancelarTareaRequest $request, Tarea $tarea, Historial $historial): TareaDetalleResource
+    public function cancelar(CancelarTareaRequest $request, Tarea $tarea, Historial $historial, ReglasInscripcion $reglas): TareaDetalleResource
     {
         /** @var Usuario $administrador */
         $administrador = $request->user();
@@ -222,7 +235,7 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($cancelada));
+        return $this->detalle($cancelada, $administrador, $reglas);
     }
 
     /**
@@ -306,11 +319,11 @@ class TareaController extends Controller
     }
 
     /**
-     * Las relaciones y la ocupación que necesita TareaDetalleResource, en consultas fijas: no
-     * depende de cuántas inscripciones o categorías tenga la tarea.
+     * El detalle que devuelven todas las operaciones, con mi_inscripcion, puede_inscribirse y motivos
+     * calculados para el administrador de la sesión, que también es miembro de la cuadrilla.
      */
-    private function cargarDetalle(Tarea $tarea): Tarea
+    private function detalle(Tarea $tarea, Usuario $administrador, ReglasInscripcion $reglas): TareaDetalleResource
     {
-        return $tarea->load(Tarea::relacionesDeResumen())->cargarOcupacion();
+        return new TareaDetalleResource($tarea->cargarDetallePara($administrador), $reglas->incumplidas($tarea, $administrador));
     }
 }
