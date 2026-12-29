@@ -1,0 +1,49 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .filtros-campo-texto {
+
+        background-color: var(--color-fondo-secundario);
+        border-color: var(--color-gris-suave-hover);
+        color: var(--color-gris-oscuro);
+
+        &:focus-within {
+            border-color: var(--color-azul-fuerte);
+            box-shadow: 0 0 0 2px var(--color-azul-suave);       
+        }
+
+        @apply  flex flex-row items-center 
+                gap-3 2xl:gap-4 
+                rounded-xl 2xl:rounded-2xl 
+                px-3 2xl:px-5 
+                border 
+                transition
+        ;
+
+        svg{
+            @apply w-5 h-5 2xl:w-7 2xl:h-7;
+        }
+
+        /* Input*/
+        input {
+
+            @apply  w-full min-w-0 xl:min-w-85
+                    bg-transparent 
+                    py-2 
+                    outline-none 
+                    placeholder:text-gris-fuerte 
+                    text-sm md:text-base 2xl:text-lg
+
+            ;
+
+
+            &::placeholder {
+                color: var(--color-gris-fuerte);
+
+           }
+
+        }
+
+    }
+
+}

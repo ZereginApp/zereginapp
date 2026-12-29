@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConvencionesApi;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class Usuario extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use ConvencionesApi, HasFactory, Notifiable;
 
     protected $table = 'usuarios';
 
@@ -24,10 +27,31 @@ class Usuario extends Authenticatable
         return ['password' => 'hashed', 'anio_ingreso' => 'integer', 'fecha_baja' => 'datetime'];
     }
 
+    /**
+     * El email se guarda siempre en minúsculas. SQLite distingue mayúsculas y MySQL no: sin esto,
+     * la unicidad y el inicio de sesión se comportarían distinto en las pruebas y en producción.
+     * Los FormRequest que reciben un email lo pasan también a minúsculas antes de validarlo.
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (string $email) => Str::lower($email));
+    }
+
     /** Activo si no tiene fecha de baja. */
     public function estaActivo(): bool
     {
         return $this->fecha_baja === null;
+    }
+
+    public function esAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
+
+    /** Años desde el ingreso, calculados a partir del año actual (RF02.3). */
+    public function antiguedad(): int
+    {
+        return max(0, now()->year - $this->anio_ingreso);
     }
 
     public function categoria(): BelongsTo

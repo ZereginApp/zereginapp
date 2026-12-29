@@ -16,7 +16,8 @@ info:
     ## Convenciones
     - Rutas bajo `/api`; las de administración, bajo `/api/admin` (403 si el usuario no es administrador).
     - Nombres de campo en castellano y `snake_case`, como las columnas de la base de datos.
-    - Las respuestas de un recurso van dentro de `data`. Las listas paginadas añaden `links` y `meta`.
+    - Las respuestas de un recurso van dentro de `data`. Las listas paginadas añaden `links` y `meta`,
+      con 20 elementos por página.
     - Fechas en ISO 8601 con el desfase de Madrid: `2027-08-05T10:00:00+02:00`.
       Fechas sin hora: `2027-08-05`.
     - Errores de validación: formato estándar de Laravel (422 con `message` y `errors`).
@@ -88,7 +89,7 @@ paths:
               type: object
               required: [email, contrasena]
               properties:
-                email: { type: string, format: email }
+                email: { type: string, format: email, description: No distingue mayúsculas. }
                 contrasena: { type: string, format: password }
       responses:
         '200':
@@ -203,7 +204,11 @@ paths:
       operationId: modificarMiPerfil
       tags: [Perfil]
       summary: Modificar mis datos de contacto (RF02.8)
-      description: Solo nombre, apellidos y email. Categoría, año de ingreso y rol los cambia un administrador (RF02.4).
+      description: |
+        Solo nombre, apellidos y email. Categoría, año de ingreso y rol los cambia un administrador (RF02.4).
+        Los campos que no se envían no cambian, y cualquier otro campo (`rol`, `categoria_id`,
+        `anio_ingreso`, `fecha_baja`) se ignora. El email no puede ser el de otro usuario; reenviar
+        el propio no es un error.
       requestBody:
         required: true
         content:
@@ -213,7 +218,11 @@ paths:
               properties:
                 nombre: { type: string, maxLength: 100 }
                 apellidos: { type: string, maxLength: 150 }
-                email: { type: string, format: email, maxLength: 190 }
+                email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                  description: Se guarda en minúsculas; único sin distinguir mayúsculas.
       responses:
         '200':
           description: Datos actualizados.
@@ -231,6 +240,12 @@ paths:
       operationId: cambiarMiContrasena
       tags: [Perfil]
       summary: Cambiar mi contraseña (RF01.7)
+      description: |
+        La contraseña nueva tiene al menos 8 caracteres, coincide con `contrasena_confirmation` y es
+        distinta de la actual. Si la contraseña actual es incorrecta, el error va en `errors.contrasena_actual`.
+        La sesión con la que se hace el cambio sigue abierta, con un id nuevo; las demás sesiones del
+        usuario se cierran.
+        Se admiten 8 intentos fallidos (cualquier respuesta 422) por minuto para cada usuario; después, 429.
       requestBody:
         required: true
         content:
@@ -246,6 +261,7 @@ paths:
         '204': { description: Contraseña cambiada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
 
   /api/yo/inscripciones:
     get:
@@ -297,6 +313,7 @@ paths:
       operationId: listarCategorias
       tags: [Catálogo]
       summary: Listar categorías
+      description: Ordenadas por nombre. Sin paginación, porque son listas cortas.
       responses:
         '200':
           description: Categorías.
@@ -315,6 +332,7 @@ paths:
       operationId: listarTiposTarea
       tags: [Catálogo]
       summary: Listar tipos de tarea
+      description: Ordenados por nombre. Sin paginación, porque son listas cortas.
       responses:
         '200':
           description: Tipos de tarea.
@@ -457,13 +475,19 @@ paths:
       operationId: listarUsuarios
       tags: [Admin · Miembros]
       summary: Listar miembros (RF02.6)
+      description: |
+        Ordenados por apellidos y nombre. Incluye a los administradores. Por defecto, solo los activos.
+        Los enlaces de `links` conservan `buscar` e `incluir_bajas`.
       parameters:
         - name: buscar
           in: query
-          description: Busca en nombre, apellidos y email.
-          schema: { type: string }
+          description: |
+            Busca en nombre, apellidos y email, sin distinguir mayúsculas. Se separa en palabras, y cada
+            una debe aparecer en alguno de los tres campos: «marta gom» encuentra a Marta Gómez.
+          schema: { type: string, maxLength: 100 }
         - name: incluir_bajas
           in: query
+          description: Con `true`, también los dados de baja. Se admiten también `1` y `0`; otro valor da 422.
           schema: { type: boolean, default: false }
         - $ref: '#/components/parameters/Pagina'
       responses:
@@ -481,10 +505,17 @@ paths:
                         items: { $ref: '#/components/schemas/Usuario' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
     post:
       operationId: crearUsuario
       tags: [Admin · Miembros]
       summary: Dar de alta un miembro (RF02.1)
+      description: |
+        Todos los campos son obligatorios. El email no puede estar registrado, tampoco por un miembro
+        de baja ni con otras mayúsculas.
+        La contraseña provisional la comunica el administrador en persona, fuera de la aplicación, y
+        el miembro puede cambiarla después (`PUT /api/yo/contrasena`). Se guarda cifrada y no aparece
+        en la respuesta.
       requestBody:
         required: true
         content:
@@ -516,6 +547,7 @@ paths:
       operationId: obtenerUsuario
       tags: [Admin · Miembros]
       summary: Ver un miembro
+      description: También si está dado de baja.
       responses:
         '200':
           description: Miembro.
@@ -532,6 +564,19 @@ paths:
       operationId: modificarUsuario
       tags: [Admin · Miembros]
       summary: Modificar un miembro (RF02.7)
+      description: |
+        Todos los campos son opcionales: los que no se envían no cambian. `fecha_baja` y cualquier
+        otro campo se ignoran: la baja y la reactivación tienen sus propias operaciones. También se
+        puede modificar a un miembro dado de baja. El email no puede ser el de otro usuario; reenviar
+        el propio no es un error.
+
+        Cambiar la categoría o el año de ingreso no modifica las inscripciones que ya tenía, aunque
+        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que solo
+        recoge acciones sobre inscripciones.
+
+        Un administrador no puede quitarse su propio rol de administrador (`accion_sobre_uno_mismo`):
+        la petición entera se rechaza, sin cambiar ningún campo. Los errores de validación se
+        comprueban antes.
       requestBody:
         required: true
         content:
@@ -549,7 +594,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/baja:
     parameters:
@@ -559,8 +604,16 @@ paths:
       tags: [Admin · Miembros]
       summary: Dar de baja a un miembro (RF02.5)
       description: |
-        Impide su acceso y cancela sus inscripciones en tareas futuras. Las cancelaciones quedan
-        en el historial con el motivo. No se borra el usuario: se rellena `fecha_baja`.
+        No se borra el usuario: se rellena `fecha_baja`. Se cierran todas sus sesiones, así que su
+        siguiente petición recibe 401.
+
+        Cancela sus inscripciones confirmadas y en espera en las tareas que aún no han empezado; las
+        de tareas empezadas o pasadas se quedan como estaban. En el historial quedan una entrada
+        `baja_miembro` con el motivo y, por cada tarea afectada, una entrada `baja` con el mismo motivo.
+        Todo ocurre a la vez: si algo falla, el miembro sigue activo y sus inscripciones, intactas.
+
+        Responde 422 con `codigo: usuario_ya_de_baja` si ya estaba de baja, y con
+        `codigo: accion_sobre_uno_mismo` si el administrador intenta darse de baja a sí mismo.
       requestBody:
         required: true
         content:
@@ -578,7 +631,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorOperacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/reactivar:
     parameters:
@@ -685,7 +738,9 @@ paths:
       operationId: eliminarCategoria
       tags: [Admin · Catálogos]
       summary: Eliminar una categoría (RF11.2)
-      description: "Solo si ningún miembro ni ninguna tarea la usa; si no, 422 con `codigo: categoria_en_uso`."
+      description: |
+        Solo si ningún miembro (tampoco uno de baja) ni ninguna tarea (tampoco una eliminada) la usa;
+        si no, 422 con `codigo: categoria_en_uso`.
       responses:
         '204': { description: Categoría eliminada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -748,7 +803,9 @@ paths:
       operationId: eliminarTipoTarea
       tags: [Admin · Catálogos]
       summary: Eliminar un tipo de tarea (RF11.2)
-      description: "Solo si ninguna tarea lo usa, incluidas las eliminadas; si no, 422 con `codigo: tipo_tarea_en_uso`."
+      description: |
+        Solo si ninguna tarea (tampoco una eliminada) lo usa;
+        si no, 422 con `codigo: tipo_tarea_en_uso`.
       responses:
         '204': { description: Tipo de tarea eliminado. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -1317,6 +1374,8 @@ components:
         - `cupo_inferior_a_confirmados`: el nuevo `plazas_maximas` es menor que los confirmados actuales.
         - `categoria_en_uso`: la categoría la usa algún miembro o alguna tarea.
         - `tipo_tarea_en_uso`: el tipo lo usa alguna tarea.
+        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador
+          ni darse de baja a sí mismo.
       enum:
         - tarea_publicada
         - tarea_cancelada
@@ -1329,6 +1388,7 @@ components:
         - cupo_inferior_a_confirmados
         - categoria_en_uso
         - tipo_tarea_en_uso
+        - accion_sobre_uno_mismo
 
     # ------------------------------------------------ Catálogos
     Categoria:
@@ -1346,7 +1406,12 @@ components:
       type: object
       required: [nombre]
       properties:
-        nombre: { type: string, maxLength: 100, description: Único en su catálogo. }
+        nombre:
+          type: string
+          maxLength: 100
+          description: |
+            Único en su catálogo, sin distinguir mayúsculas ni los espacios del principio y del final.
+            Al renombrar, se puede repetir el propio.
 
     # ------------------------------------------------ Usuarios
     UsuarioResumen:
@@ -1384,10 +1449,19 @@ components:
       properties:
         nombre: { type: string, maxLength: 100 }
         apellidos: { type: string, maxLength: 150 }
-        email: { type: string, format: email, maxLength: 190 }
+        email:
+          type: string
+          format: email
+          maxLength: 190
+          description: |
+            Se guarda en minúsculas. Único sin distinguir mayúsculas, también frente a los miembros
+            de baja; al modificar, se puede reenviar el propio.
         rol: { $ref: '#/components/schemas/Rol' }
-        categoria_id: { type: integer }
-        anio_ingreso: { type: integer, minimum: 1901 }
+        categoria_id: { type: integer, description: Debe existir en el catálogo de categorías. }
+        anio_ingreso:
+          type: integer
+          minimum: 1901
+          description: Entre 1901 y el año actual.
 
     # ------------------------------------------------ Tareas
     Ocupacion:
@@ -1577,6 +1651,7 @@ components:
         motivo:
           type: string
           minLength: 1
+          maxLength: 1000
           description: Obligatorio. Queda en el historial; no debe incluir datos personales ni de salud.
     ConConfirmacion:
       type: object
@@ -1602,7 +1677,7 @@ components:
           properties:
             current_page: { type: integer }
             last_page: { type: integer }
-            per_page: { type: integer }
+            per_page: { type: integer, examples: [20] }
             total: { type: integer }
     Error:
       type: object
@@ -1667,6 +1742,7 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example: { message: "No se ha encontrado el recurso." }
     DemasiadosIntentos:
       description: Demasiados intentos en poco tiempo.
       headers:
