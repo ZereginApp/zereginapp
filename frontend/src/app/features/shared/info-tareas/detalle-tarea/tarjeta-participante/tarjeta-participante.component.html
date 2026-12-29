@@ -170,7 +170,7 @@
          BOTONES DE PARTICIPANTE INSCRITO                    
      ================================================== -->
     <div 
-        class="celda-contenido-centrado"
+        class="flex justify-center"
         *ngIf="tipo === 'inscrito' && modo === 'admin'"
     >
 
@@ -198,7 +198,7 @@
     </div>
 
     <div 
-        class="acciones-centradas"
+        class="flex flex-col justify-center items-center gap-2"
         *ngIf="tipo === 'inscrito' && modo === 'admin'"
     >  
         <!-- Botón para mover al participante a otra tarea -->
@@ -252,7 +252,7 @@
      ================================================== -->
 
     <div 
-        class="celda-contenido-centrado"
+        class="flex justify-center"
         *ngIf="tipo === 'espera' && modo === 'admin'"
     >
 
@@ -276,7 +276,7 @@
     </div>
     
     <div 
-        class="acciones-centradas"
+        class="flex flex-col justify-center items-center gap-2"
         *ngIf="tipo === 'espera' && modo === 'admin'"
     >
 

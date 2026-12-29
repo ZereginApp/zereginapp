@@ -1,0 +1,70 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+    .conjunto-barra-grafico {
+
+        @apply  flex flex-col 
+                gap-2
+        ;
+
+        .cabecera-barra-grafico {
+
+            @apply  flex flex-col sm:flex-row 
+                    sm:justify-between sm:items-center 
+                    gap-2
+            ;
+
+            .titulo-barra-grafico {
+
+                @apply  flex flex-row 
+                        gap-2 
+                        items-center 
+                        min-w-0
+                ;
+
+                strong {
+
+                    color: var(--color-gris-oscuro)
+
+                }
+
+                span{
+
+                    color: var(--color-gris-fuerte)                       
+
+                }
+
+            }
+        }
+
+        .barra-grafico-fondo {
+
+            background-color: var(--color-gris-suave-hover);
+
+            @apply  flex flex-row 
+                    w-full 
+                    rounded-md 
+                    h-6 
+                    overflow-hidden
+            ;
+
+            .segmento-barra-grafico {
+
+                color: white;
+
+                @apply  flex 
+                        items-center justify-center 
+                        h-6 
+                        font-bold 
+                        px-1 
+                        min-w-0 
+                        overflow-hidden
+                ;
+
+            }
+
+        }
+
+    }
+
+}

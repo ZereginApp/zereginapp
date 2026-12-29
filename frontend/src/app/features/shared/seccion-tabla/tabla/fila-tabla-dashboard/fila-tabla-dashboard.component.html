@@ -136,7 +136,7 @@
     <div class ="flex flex-col gap-2 justify-center items-center">
 
         <!-- ESTADO DE LA TAREA -->
-        <div class="celda-contenido-centrado">
+        <div class="flex justify-center">
 
             <span
                 class="etiqueta"
@@ -156,7 +156,7 @@
 
         @if (tarea.responsable == "") {
 
-            <div class="celda-contenido-centrado">
+            <div class="flex justify-center">
 
                 <span
                     [ngClass]="{
@@ -182,7 +182,7 @@
 
 <td class="xl:w-[14%]">
 
-    <div class="celda-contenido-centrado">
+    <div class="flex justify-center">
 
         <span
             [ngClass]="{
@@ -206,7 +206,7 @@
  
 <td class="xl:w-[10%] whitespace-nowrap">
 
-    <div class="acciones-verticales-centradas">
+    <div class="flex flex-col justify-center">
 
         <button
             (click)="gestionarTarea()"

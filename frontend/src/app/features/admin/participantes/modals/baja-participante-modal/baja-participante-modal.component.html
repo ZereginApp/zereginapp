@@ -61,10 +61,10 @@
              CONFIRMACIÓN Y DATOS DEL PARTICIPANTE
         ================================================ -->
 
-        <section class="bloque-datos-modal">
+        <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
             <!-- Pregunta de confirmación -->
-            <strong class="nombre-tarea-asignable">
+            <strong class="text-stone-800 text-sm sm:text-base xl:text-lg 2xl:text-xl">
                 ¿Seguro que quieres dar de baja a esta persona?
             </strong>
 
@@ -72,7 +72,7 @@
                 DATOS DEL PARTICIPANTE
             ================================================ -->
 
-            <section class="bloque-datos-modal">
+            <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
                 <app-cabecera-seccion-componente
                     titulo="DATOS DE LA PERSONA PARTICIPANTE"
@@ -97,21 +97,21 @@
                 <!-- Cabecera del aviso -->
                 <div class="cabecera-confirmacion-baja">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icono-accion-modal" viewBox="0 0 1024 1024">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 xl:size-6 shrink-0" viewBox="0 0 1024 1024">
                         
                         <path d="M0 0h1024v1024H0z" fill="none" />
                         <path fill="currentColor" d="M464 720a48 48 0 1 0 96 0a48 48 0 1 0-96 0m16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8m475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48m-783.5-27.9L512 239.9l339.8 588.2z" />
                     
                     </svg>
 
-                    <strong class="texto-modal-adaptable">
+                    <strong class="text-xs sm:text-sm xl:text-base 2xl:text-lg">
                         CONSECUENCIAS INMEDIATAS
                     </strong>
 
                 </div>
 
                 <!-- Explicación de las consecuencias -->
-                <span class="descripcion-datos-modal">
+                <span class="text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed">
                     Esta persona quedará desasignada de todas sus tareas. Tendrás que revisarlas para asignar a otra persona en su lugar
                 </span>
 
@@ -147,7 +147,7 @@
                     } @else {
 
                         <!-- Mensaje cuando no hay tareas confirmadas -->
-                        <p class="aviso-tarea-indisponible">
+                        <p class="text-stone-700 text-center p-3">
                             Esta persona no tiene ninguna tarea confirmada asignada.
                         </p>
 
@@ -159,7 +159,7 @@
                     MOTIVO DE LA BAJA
                 ================================================ -->
 
-                <div class="bloque-texto-modal">
+                <div class="flex flex-col gap-2 text-xs sm:text-sm xl:text-base 2xl:text-lg">
 
                     <label for="motivoEliminacion" class="font-semibold">
                         Motivo de la baja:
@@ -191,7 +191,7 @@
                     class="boton-grande-sin-icono font-bold"
                 >
                     @if (bajaConfirmada) {
-                        <span class="acciones-confirmacion-baja">
+                        <span class="flex items-center justify-center gap-2">
                             <span>✓</span>
                             Baja confirmada
                         </span>

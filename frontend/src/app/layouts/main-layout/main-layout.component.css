@@ -1,0 +1,12 @@
+@reference "../../../styles.css";
+
+@layer base {
+    .contenedor-principal{    
+
+        @apply  flex flex-col lg:flex-row 
+                h-dvh min-h-0 overflow-hidden 
+                text-base xl:text-lg 2xl:text-xl
+        ;
+    }
+
+}

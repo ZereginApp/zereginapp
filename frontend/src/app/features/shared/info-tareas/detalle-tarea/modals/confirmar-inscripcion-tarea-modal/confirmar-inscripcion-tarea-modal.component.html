@@ -147,7 +147,7 @@
                 }"
             >
 
-                <img [src]="'/events/' + tarea.imagen +'.jpg'" class="inscripcion-tarjeta">
+                <img [src]="'/events/' + tarea.imagen +'.jpg'" class="w-full md:max-w-1/2 rounded-xl self-center">
 
                 <app-cabecera-tarea
                     [tarea]="tarea"
@@ -420,7 +420,7 @@
                 @case ("CONFIRMADA") {
 
                 <!-- Explicación de las consecuencias -->
-                <span class="descripcion-datos-modal">
+                <span class="text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed">
                     Al desinscribirte comprendes que perderás tu plaza reservada y puede que no puedas recuperarla
                 </span>
 
@@ -429,7 +429,7 @@
                 @case ("ESPERA") {
 
                 <!-- Explicación de las consecuencias -->
-                <span class="descripcion-datos-modal">
+                <span class="text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed">
                     Al salir de la lista de espera comprendes que perderás tu posición y, si más adelante quieres volver a anotarte, aparecerás en último lugar
                 </span>
                     
@@ -438,7 +438,7 @@
                 @case ("DISPONIBLE") {
 
                 <!-- Explicación de las consecuencias -->
-                <span class="descripcion-datos-modal">
+                <span class="text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed">
                     Al inscribirte confirmas tu participación en esta tarea y te comprometes a acudir puntualmente
                 </span>
                     
@@ -447,7 +447,7 @@
                 @case ("COMPLETA") {
 
                 <!-- Explicación de las consecuencias -->
-                <span class="descripcion-datos-modal">
+                <span class="text-stone-700 text-xs sm:text-sm xl:text-base 2xl:text-lg leading-relaxed">
                     Al anotarte a la lista de espera te comprometes a estar disponible y revisar el estado de la misma por si finalmente se te asigna una plaza
                 </span>
                     

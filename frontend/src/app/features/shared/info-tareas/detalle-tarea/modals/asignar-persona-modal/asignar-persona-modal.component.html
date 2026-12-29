@@ -51,7 +51,7 @@
              DATOS DE LA TAREA
         ================================================= -->
 
-        <section class="bloque-datos-modal">
+        <section class="flex flex-col gap-3 xl:gap-4 min-w-0">
 
             <app-cabecera-seccion-componente
                 titulo="DATOS DE LA TAREA"
@@ -98,7 +98,7 @@
             </span>
 
             <!-- Número de participantes disponibles -->
-            <div class="cabecera-lista-seleccion">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-1">
 
                 <span class="etiqueta etiqueta-gris">
                     {{ participantesDisponibles.length }}
@@ -112,7 +112,7 @@
             </div>
 
             <!-- Lista de participantes con desplazamiento vertical -->
-            <div class="lista-opciones-desplazable">
+            <div class="flex flex-col gap-2 h-80 xl:h-96 overflow-y-auto overscroll-contain pr-1">
 
                 @if (participantesDisponibles.length > 0) {
 
@@ -132,7 +132,7 @@
                 } @else {
 
                     <!-- Mensaje cuando no hay participantes disponibles -->
-                    <p class="mensaje-lista-vacia">
+                    <p class="text-gris-fuerte text-center p-3">
                         No hay personas disponibles para asignar.
                     </p>
 
@@ -173,7 +173,7 @@
                  CONFIRMAR ASIGNACIÓN
             ================================================= -->
 
-            <div class="celda-contenido-centrado">
+            <div class="flex justify-center">
 
                 <button
                     type="button"

@@ -1,0 +1,12 @@
+@reference "../../../../../styles.css";
+
+@layer components {
+        .envio-notificacion-push {
+
+        @apply  flex flex-col 
+                items-center 
+                gap-4 mt-4
+
+    }
+
+}
