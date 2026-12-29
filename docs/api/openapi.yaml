@@ -951,10 +951,11 @@ paths:
         finales: cambiar solo `inicio` sigue exigiendo que sea anterior a `fin`. `inicio` solo tiene que
         ser posterior al momento actual si cambia, así que se puede corregir una tarea ya empezada.
 
-        Si el cambio de antigüedad o de categorías hace que algún inscrito, confirmado o en espera, deje
-        de cumplir los requisitos, responde 409 con un aviso `inscritos_sin_requisitos` por miembro y no
-        guarda nada. Repitiendo la petición con `confirmar: true`, se guarda y sus inscripciones se
-        mantienen. No avisa de quien ya incumplía el requisito antes del cambio.
+        Si el cambio de antigüedad, de categorías o del año de `inicio` hace que algún inscrito,
+        confirmado o en espera, deje de cumplir los requisitos, responde 409 con un aviso
+        `inscritos_sin_requisitos` por miembro y no guarda nada. Repitiendo la petición con
+        `confirmar: true`, se guarda y sus inscripciones se mantienen. No avisa de quien ya incumplía el
+        requisito antes del cambio.
         No pide motivo ni queda en el historial.
 
         `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de espera.
@@ -1412,12 +1413,14 @@ components:
         Motivo concreto por el que no se cumple una regla. El frontend traduce cada código a un texto.
         - `tarea_no_publicada`: la tarea no está publicada.
         - `fuera_de_plazo`: ha vencido el plazo de inscripción.
-        - `antiguedad_insuficiente`: el usuario no tiene la antigüedad mínima.
+        - `antiguedad_insuficiente`: el usuario no tiene la antigüedad mínima en el año en que empieza la tarea.
         - `categoria_no_permitida`: su categoría no está entre las permitidas.
         - `sin_plazas`: no quedan plazas y la tarea no admite lista de espera. Nunca aparece como aviso
           confirmable: en acciones del administrador es el error `cupo_completo`.
-        - `solapamiento`: tiene otra inscripción confirmada en un horario que se solapa.
-        - `ya_inscrito`: ya tiene una inscripción confirmada o en espera en esta tarea.
+        - `solapamiento`: tiene otra inscripción confirmada en un horario que se solapa. Dos tareas
+          seguidas, una hasta las 12:00 y otra desde las 12:00, no se solapan.
+        - `ya_inscrito`: ya tiene una inscripción confirmada o en espera en esta tarea. Si se cumple, es
+          el único motivo que se devuelve.
         - `fuera_de_plazo_cancelacion`: ha vencido el plazo de cancelación (RF06.2).
         - `no_inscrito`: no tiene una inscripción activa que cancelar.
         - `usuario_de_baja`: el miembro está dado de baja (en acciones del administrador; el login
@@ -1515,7 +1518,7 @@ components:
         anio_ingreso: { type: integer, examples: [2015] }
         antiguedad:
           type: integer
-          description: Años desde el ingreso, calculados (RF02.3).
+          description: Años desde el ingreso hasta el año actual, calculados (RF02.3).
           examples: [11]
     Usuario:
       allOf:
