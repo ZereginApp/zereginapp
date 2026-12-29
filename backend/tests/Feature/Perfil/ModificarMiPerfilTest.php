@@ -118,6 +118,28 @@ class ModificarMiPerfilTest extends TestCase
         $this->assertDatabaseHas('usuarios', ['id' => $usuario->id, 'email' => $usuario->email]);
     }
 
+    public function test_guarda_el_email_en_minusculas(): void
+    {
+        $usuario = Usuario::factory()->create();
+
+        $this->actingAs($usuario)
+            ->patchJson('/api/yo', ['email' => 'Ane@Cuadrilla.TEST'])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'ane@cuadrilla.test');
+        $this->assertDatabaseHas('usuarios', ['id' => $usuario->id, 'email' => 'ane@cuadrilla.test']);
+    }
+
+    public function test_rechaza_el_email_de_otro_usuario_aunque_cambien_las_mayusculas(): void
+    {
+        $usuario = Usuario::factory()->create();
+        Usuario::factory()->create(['email' => 'ane@cuadrilla.test']);
+
+        $this->actingAs($usuario)
+            ->patchJson('/api/yo', ['email' => 'Ane@Cuadrilla.test'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+    }
+
     /** @param array<string, mixed> $datos */
     #[DataProvider('datosNoValidos')]
     public function test_valida_los_datos(array $datos, string $campo): void

@@ -19,4 +19,5 @@ enum CodigoOperacion: string
     case CupoInferiorAConfirmados = 'cupo_inferior_a_confirmados';
     case CategoriaEnUso = 'categoria_en_uso';
     case TipoTareaEnUso = 'tipo_tarea_en_uso';
+    case AccionSobreUnoMismo = 'accion_sobre_uno_mismo';
 }
