@@ -64,6 +64,8 @@ Si no aparece ningún error, la aplicación ya estará accesible desde el navega
 
 El servidor cuenta con un script en Bash programado mediante **cron** que se encarga de descargar la última versión del código desde la rama `develop`, compilar el frontend y actualizar los archivos servidos por Nginx de forma automática.
 
+`*/10 * * * * /opt/git-deploy/git-deploy.sh`
+
 > **Nota:** Actualmente el script automatiza el despliegue del frontend (**Angular**). La automatización del backend (**Laravel**) está pendiente de integración.
 
 ### Flujo de ejecución del script
