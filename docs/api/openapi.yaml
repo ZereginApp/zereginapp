@@ -460,10 +460,15 @@ paths:
       description: |
         Aplica todas las reglas de RF05.2. Si no quedan plazas y la tarea admite lista de espera,
         la inscripción queda `en_espera` con su posición (RF05.4). Si había una inscripción
-        cancelada, se reactiva en lugar de crear otra.
+        cancelada, se reactiva en lugar de crear otra: conserva su `id` y, si queda en espera, pasa al
+        final de la lista.
+
+        Una tarea que el usuario no puede ver responde 404, igual que en `GET /api/tareas/{tarea}`.
+        Si incumple alguna regla, no se crea ni cambia nada. Un administrador se inscribe aquí con las
+        mismas reglas que cualquier miembro.
       responses:
         '201':
-          description: Inscripción confirmada o en espera.
+          description: Inscripción confirmada o en espera, también si se ha reactivado una cancelada.
           content:
             application/json:
               schema:
