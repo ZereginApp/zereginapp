@@ -270,15 +270,25 @@ paths:
       operationId: listarMisInscripciones
       tags: [Inscripciones]
       summary: Mis inscripciones (CU06, RF06.5)
-      description: En orden cronológico por inicio de la tarea. Incluye las de tareas canceladas.
+      description: |
+        Todas las del usuario, en cualquier estado, en orden cronológico por inicio de la tarea y, si
+        coinciden, por el `id` de la tarea. Sin paginación. Los filtros se pueden combinar, y uno vacío
+        no filtra.
+
+        Solo las de las tareas que ve en `GET /api/tareas`: las publicadas y las canceladas, también si
+        se cancelaron sin haberse publicado. No salen las de tareas eliminadas ni las de borradores: si
+        un administrador lo añade a un borrador, la inscripción no sale hasta que se publique.
       parameters:
         - name: estado
           in: query
+          description: Estado de la inscripción, no de la tarea. Otro valor da 422.
           schema: { $ref: '#/components/schemas/EstadoInscripcion' }
         - name: futuras
           in: query
-          description: Solo tareas que aún no han empezado.
-          schema: { type: boolean }
+          description: |
+            Con `true`, solo las de tareas que aún no han empezado. Con `false` no filtra. Se admiten
+            también `1` y `0`; otro valor da 422.
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Lista de inscripciones propias.
@@ -291,6 +301,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/InscripcionPropia' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   /api/yo/participacion:
     get:
