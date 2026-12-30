@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoInscripcion;
+use App\Enums\EstadoTarea;
 use App\Models\Concerns\ConvencionesApi;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,34 @@ class Inscripcion extends Model
     public function cancelar(): void
     {
         $this->update(['estado' => EstadoInscripcion::Cancelada, 'cancelada_at' => now(), 'en_espera_desde' => null]);
+    }
+
+    /**
+     * Pasa de la lista de espera a confirmada. Como en cancelar(), hay que cambiar las dos columnas a
+     * la vez.
+     */
+    public function confirmar(): void
+    {
+        $this->update(['estado' => EstadoInscripcion::Confirmada, 'en_espera_desde' => null]);
+    }
+
+    /**
+     * Las confirmadas en otra tarea cuyo horario se cruza con el de la indicada. Es la regla del
+     * solapamiento, que usan la inscripción y la promoción de la lista de espera; se combina
+     * con el filtro del miembro.
+     */
+    #[Scope]
+    protected function solapadasCon(Builder $consulta, Tarea $tarea): void
+    {
+        /* Con comparaciones estrictas, dos tareas seguidas no se solapan: una puede acabar a las 12:00
+        y la otra empezar a las 12:00. La relación deja fuera las eliminadas (SoftDeletes). */
+        $consulta
+            ->where('estado', EstadoInscripcion::Confirmada)
+            ->where('tarea_id', '!=', $tarea->getKey())
+            ->whereHas('tarea', fn (Builder $otra) => $otra
+                ->where('estado', '!=', EstadoTarea::Cancelada)
+                ->where('inicio', '<', $tarea->fin)
+                ->where('fin', '>', $tarea->inicio));
     }
 
     /**
