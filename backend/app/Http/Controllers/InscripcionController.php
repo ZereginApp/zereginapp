@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CodigoRegla;
 use App\Enums\EstadoInscripcion;
 use App\Exceptions\ReglasIncumplidas;
+use App\Http\Requests\ListarMisInscripcionesRequest;
 use App\Http\Resources\InscripcionPropiaResource;
 use App\Models\Inscripcion;
 use App\Models\Tarea;
@@ -12,17 +13,46 @@ use App\Models\Usuario;
 use App\Services\Inscripciones;
 use App\Services\ReglasInscripcion;
 use App\Support\Regla;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Las inscripciones del propio usuario (CU04, CU05). Un administrador se inscribe aquí con las
+ * Las inscripciones del propio usuario (CU04, CU05, CU06). Un administrador se inscribe aquí con las
  * mismas reglas que cualquier miembro.
  */
 class InscripcionController extends Controller
 {
+    /**
+     * GET /api/yo/inscripciones (listarMisInscripciones). Las del usuario en cualquier estado, por
+     * inicio de la tarea y sin paginar. Solo las de las tareas que puede ver en el catálogo: si un
+     * administrador lo ha añadido a un borrador, no sale hasta que se publique.
+     */
+    public function listar(ListarMisInscripcionesRequest $request): AnonymousResourceCollection
+    {
+        /** @var Usuario $usuario */
+        $usuario = $request->user();
+        $estado = $request->validated('estado');
+        /* futuras=false no filtra: no significa "solo las pasadas". */
+        $soloFuturas = $request->boolean('futuras');
+
+        $inscripciones = Inscripcion::query()
+            ->propiasDe($usuario)
+            ->whereHas('tarea', fn (Builder $tarea) => $tarea
+                ->visiblesPara($usuario)
+                ->when($soloFuturas, fn (Builder $futuras) => $futuras->where('inicio', '>', now())))
+            ->when($estado !== null, fn (Builder $consulta) => $consulta->where('estado', $estado))
+            ->orderBy(Tarea::query()->select('inicio')->whereColumn('tareas.id', 'inscripciones.tarea_id'))
+            /* El mismo desempate que en el catálogo. */
+            ->orderBy('tarea_id')
+            ->get();
+
+        return InscripcionPropiaResource::collection($inscripciones);
+    }
+
     /**
      * POST /api/tareas/{tarea}/inscripcion (inscribirseEnTarea). Confirmada o, si no quedan plazas,
      * en la lista de espera. Responde 201 también cuando reactiva una inscripción cancelada, y 422
