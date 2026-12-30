@@ -194,6 +194,15 @@ class Tarea extends Model
     }
 
     /**
+     * Si hay alguna plaza libre. Las cuenta siempre en la base de datos, a diferencia de
+     * plazasDisponibles(): un recuento cargado antes de bloquear la fila podría estar desfasado.
+     */
+    public function quedanPlazas(): bool
+    {
+        return $this->inscripciones()->where('estado', EstadoInscripcion::Confirmada)->count() < $this->plazas_maximas;
+    }
+
+    /**
      * Añade la ocupación (plazas_ocupadas y en_espera) a una tarea ya cargada, con una consulta
      * de recuento y sin cargar las inscripciones.
      */
