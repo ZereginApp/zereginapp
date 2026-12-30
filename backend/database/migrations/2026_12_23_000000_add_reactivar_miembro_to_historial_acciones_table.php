@@ -32,6 +32,10 @@ return new class extends Migration
             return;
         }
 
+        if (DB::table('historial_acciones')->where('tipo_accion', 'reactivar_miembro')->exists()) {
+            throw new RuntimeException('Hay entradas reactivar_miembro en el historial y la restricción anterior no las admite.');
+        }
+
         DB::statement('ALTER TABLE historial_acciones DROP CHECK chk_historial_tipo_accion');
         DB::statement("ALTER TABLE historial_acciones ADD CONSTRAINT chk_historial_tipo_accion CHECK (tipo_accion IN ('anadir', 'mover', 'baja', 'cancelar_tarea', 'baja_miembro'))");
     }
