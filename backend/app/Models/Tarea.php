@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\ConvencionesApi;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -56,5 +59,47 @@ class Tarea extends Model
     public function historialDestino(): HasMany
     {
         return $this->hasMany(HistorialAccion::class, 'tarea_destino_id');
+    }
+
+    /**
+     * Una fecha recibida, tal como quedará en la base de datos: hora de Madrid, sin milisegundos
+     * ni desfase. Sirve para comprobar antes de guardar lo mismo que comprobarán las restricciones
+     * CHECK. Los textos devueltos (Y-m-d H:i:s) se pueden comparar directamente.
+     */
+    public static function fechaComoSeGuarda(DateTimeInterface|string $fecha): string
+    {
+        return (new static)->fromDateTime($fecha);
+    }
+
+    /**
+     * Añade la ocupación (plazas_ocupadas y en_espera) a una tarea ya cargada, con una consulta
+     * de recuento y sin cargar las inscripciones.
+     */
+    public function cargarOcupacion(): static
+    {
+        return $this->loadCount(self::recuentosDeOcupacion());
+    }
+
+    /**
+     * Lo mismo que cargarOcupacion() para todas las tareas de una consulta (listados): una
+     * subconsulta de recuento por columna, no una consulta por tarea.
+     */
+    #[Scope]
+    protected function conOcupacion(Builder $consulta): void
+    {
+        $consulta->withCount(self::recuentosDeOcupacion());
+    }
+
+    /**
+     * Las dos formas de cargar la ocupación cuentan lo mismo.
+     *
+     * @return array<string, \Closure>
+     */
+    private static function recuentosDeOcupacion(): array
+    {
+        return [
+            'inscripciones as plazas_ocupadas' => fn (Builder $inscripciones) => $inscripciones->where('estado', 'confirmada'),
+            'inscripciones as en_espera' => fn (Builder $inscripciones) => $inscripciones->where('estado', 'en_espera'),
+        ];
     }
 }

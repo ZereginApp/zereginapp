@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
+use App\Http\Controllers\TareaController;
 use App\Http\Controllers\TipoTareaController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -44,5 +45,8 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/usuarios/{usuario}/baja', [UsuarioController::class, 'darDeBaja']);
         Route::post('/usuarios/{usuario}/reactivar', [UsuarioController::class, 'reactivar']);
         Route::put('/usuarios/{usuario}/contrasena-provisional', [UsuarioController::class, 'asignarContrasenaProvisional']);
+
+        Route::post('/tareas', [TareaController::class, 'crear']);
+        Route::get('/tareas/{tarea}', [TareaController::class, 'mostrar']);
     });
 });
