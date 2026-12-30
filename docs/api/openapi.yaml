@@ -483,8 +483,16 @@ paths:
       tags: [Inscripciones]
       summary: Cancelar mi inscripción (RF06.1, RF06.2)
       description: |
-        Confirmada o en espera, mientras no haya vencido el plazo de cancelación. Si libera una
-        plaza confirmada, se promociona al primero de la lista de espera (RF06.3).
+        Confirmada o en espera, mientras no haya vencido el plazo de cancelación. Una tarea que el
+        usuario no puede ver responde 404, igual que en `GET /api/tareas/{tarea}`.
+
+        Si libera una plaza confirmada, se promociona al primero de la lista de espera que no tenga
+        otra inscripción confirmada que se solape (RF06.3); a quien se salta sigue en espera. No se
+        vuelven a comprobar ni el plazo de inscripción ni los requisitos. No hay promoción si la tarea
+        ya ha empezado.
+
+        Responde 422 con un solo motivo: `no_inscrito` si no tiene una inscripción activa, y si no,
+        `fuera_de_plazo_cancelacion` cuando `puede_cancelar` es false.
       responses:
         '200':
           description: Inscripción cancelada.
@@ -639,6 +647,7 @@ paths:
         Cancela sus inscripciones confirmadas y en espera en las tareas que aún no han empezado; las
         de tareas empezadas o pasadas se quedan como estaban. En el historial quedan una entrada
         `baja_miembro` con el motivo y, por cada tarea afectada, una entrada `baja` con el mismo motivo.
+        Cada plaza confirmada que libera pasa a la lista de espera de esa tarea.
         Todo ocurre a la vez: si algo falla, el miembro sigue activo y sus inscripciones, intactas.
 
         Responde 422 con `codigo: usuario_ya_de_baja` si ya estaba de baja, y con
@@ -971,7 +980,8 @@ paths:
         requisito antes del cambio.
         No pide motivo ni queda en el historial.
 
-        `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de espera.
+        `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de
+        espera hasta llenar las plazas, también si `admite_lista_espera` es false.
         No se puede reducir por debajo de los confirmados actuales (422, `codigo: cupo_inferior_a_confirmados`):
         antes hay que mover o dar de baja a alguien.
         No se puede modificar una tarea cancelada (422, `codigo: tarea_cancelada`).
