@@ -128,6 +128,57 @@ class DarDeBajaUsuarioTest extends TestCase
         }
     }
 
+    /** En las dos tareas espera la misma persona. Como no se solapan, se promociona en las dos. */
+    public function test_promociona_a_la_lista_de_espera_en_cada_plaza_que_libera(): void
+    {
+        $enEspera = Usuario::factory()->create();
+        $promocionadas = [];
+        foreach (['2027-08-06 18:00:00', '2027-08-07 18:00:00'] as $inicio) {
+            $tarea = $this->inscripcion($inicio)->tarea;
+            $tarea->update(['plazas_minimas' => 1, 'plazas_maximas' => 1]);
+            $promocionadas[] = Inscripcion::factory()->para($tarea, $enEspera)->enEspera()->create();
+        }
+
+        $this->darDeBaja($this->miembro)->assertOk();
+
+        foreach ($promocionadas as $inscripcion) {
+            $this->assertDatabaseHas('inscripciones', ['id' => $inscripcion->id, 'estado' => 'confirmada', 'en_espera_desde' => null]);
+        }
+        /* La promoción no deja entradas: baja_miembro y una baja por tarea. */
+        $this->assertDatabaseCount('historial_acciones', 3);
+    }
+
+    /** Al liberar la plaza de la primera, queda confirmado en ella; la segunda se solapa. */
+    public function test_no_promociona_a_la_misma_persona_en_dos_tareas_que_se_solapan(): void
+    {
+        $enEspera = Usuario::factory()->create();
+        $inscripciones = [];
+        foreach (['2027-08-06 18:00:00', '2027-08-06 19:00:00'] as $inicio) {
+            $tarea = $this->inscripcion($inicio)->tarea;
+            $tarea->update(['plazas_minimas' => 1, 'plazas_maximas' => 1]);
+            $inscripciones[] = Inscripcion::factory()->para($tarea, $enEspera)->enEspera()->create();
+        }
+
+        $this->darDeBaja($this->miembro)->assertOk();
+
+        $this->assertSame(['confirmada', 'en_espera'], array_map(fn (Inscripcion $inscripcion) => $inscripcion->fresh()->estado->value, $inscripciones));
+    }
+
+    /** Ni si estaba en espera ni en las tareas empezadas, donde conserva su plaza. */
+    public function test_no_promociona_si_no_libera_una_plaza_confirmada(): void
+    {
+        $esperando = [];
+        foreach ([$this->inscripcion('2027-08-06 18:00:00', enEspera: true), $this->inscripcion('2027-07-01 10:00:00')] as $propia) {
+            $esperando[] = Inscripcion::factory()->for($propia->tarea)->enEspera()->create();
+        }
+
+        $this->darDeBaja($this->miembro)->assertOk();
+
+        foreach ($esperando as $inscripcion) {
+            $this->assertDatabaseHas('inscripciones', ['id' => $inscripcion->id, 'estado' => 'en_espera']);
+        }
+    }
+
     public function test_sin_inscripciones_solo_registra_la_baja_del_miembro(): void
     {
         $this->darDeBaja($this->miembro)->assertOk();
