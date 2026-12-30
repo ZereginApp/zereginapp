@@ -34,6 +34,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     /* Solo números, para que no capture /tareas/ocupacion. */
     Route::get('/tareas/{tarea}', [CatalogoTareasController::class, 'mostrar'])->whereNumber('tarea');
     Route::post('/tareas/{tarea}/inscripcion', [InscripcionController::class, 'inscribirse'])->whereNumber('tarea');
+    Route::delete('/tareas/{tarea}/inscripcion', [InscripcionController::class, 'cancelar'])->whereNumber('tarea');
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */

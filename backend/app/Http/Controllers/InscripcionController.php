@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CodigoRegla;
+use App\Enums\EstadoInscripcion;
 use App\Exceptions\ReglasIncumplidas;
 use App\Http\Resources\InscripcionPropiaResource;
 use App\Models\Inscripcion;
@@ -9,6 +11,7 @@ use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\Inscripciones;
 use App\Services\ReglasInscripcion;
+use App\Support\Regla;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -53,5 +56,49 @@ class InscripcionController extends Controller
         return (new InscripcionPropiaResource(Inscripcion::query()->propiasDe($usuario)->findOrFail($inscripcion->getKey())))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    /**
+     * DELETE /api/tareas/{tarea}/inscripcion (cancelarMiInscripcion). Confirmada o en espera, hasta el
+     * límite de cancelación. Si libera una plaza, promociona a la lista de espera en la misma
+     * transacción.
+     */
+    public function cancelar(Request $request, string $tarea, Inscripciones $inscripciones): InscripcionPropiaResource
+    {
+        /** @var Usuario $usuario */
+        $usuario = $request->user();
+
+        /* Fuera de la transacción y con el mismo orden de bloqueos que al inscribirse. */
+        $visible = Tarea::query()->visiblesPara($usuario)->findOrFail($tarea);
+
+        $cancelada = DB::transaction(function () use ($visible, $usuario, $inscripciones) {
+            $miembro = Usuario::query()->lockForUpdate()->findOrFail($usuario->getKey());
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($visible->getKey());
+
+            $inscripcion = $miembro->inscripciones()
+                ->whereBelongsTo($tarea)
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
+                ->first();
+
+            if ($inscripcion === null) {
+                throw $this->noPuedeCancelar(CodigoRegla::NoInscrito, 'No hay una inscripción activa en la tarea.');
+            }
+
+            /* La misma regla que puede_cancelar en la respuesta, con la tarea ya bloqueada. */
+            if (! $inscripcion->setRelation('tarea', $tarea)->puedeCancelarse()) {
+                throw $this->noPuedeCancelar(CodigoRegla::FueraDePlazoCancelacion, 'Ha vencido el plazo de cancelación. Contacta con la junta.');
+            }
+
+            $inscripciones->cancelar($inscripcion, $tarea);
+
+            return $inscripcion;
+        }, attempts: 3);
+
+        return new InscripcionPropiaResource(Inscripcion::query()->propiasDe($usuario)->findOrFail($cancelada->getKey()));
+    }
+
+    private function noPuedeCancelar(CodigoRegla $codigo, string $mensaje): ReglasIncumplidas
+    {
+        return new ReglasIncumplidas([new Regla($codigo, $mensaje)], 'No puedes cancelar la inscripción en esta tarea.');
     }
 }
