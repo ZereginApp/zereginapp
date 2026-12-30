@@ -56,6 +56,31 @@ class Inscripcion extends Model
         ]);
     }
 
+    /**
+     * Las inscripciones de un usuario con todo lo que necesita InscripcionPropiaResource, en un
+     * número fijo de consultas: no depende de cuántas sean.
+     */
+    #[Scope]
+    protected function propiasDe(Builder $consulta, Usuario $usuario): void
+    {
+        $consulta->whereBelongsTo($usuario)->conPosicionEspera()->with([
+            'tarea' => fn ($tarea) => $tarea
+                ->with(Tarea::relacionesDeResumen())
+                ->conOcupacion()
+                ->conInscripcionDe($usuario),
+        ]);
+    }
+
+    /**
+     * Si su titular puede cancelarla: está confirmada o en espera y no ha vencido el plazo de
+     * cancelación. El instante exacto del límite todavía vale, como en el de inscripción.
+     */
+    public function puedeCancelarse(): bool
+    {
+        return $this->estado !== EstadoInscripcion::Cancelada
+            && now()->lessThanOrEqualTo($this->tarea->limite_cancelacion);
+    }
+
     public function tarea(): BelongsTo
     {
         return $this->belongsTo(Tarea::class);
