@@ -101,6 +101,15 @@ class VerTareaAdminTest extends TestCase
         ];
     }
 
+    /** El listado sí la devuelve, siempre null; el detalle, no hasta que existan las inscripciones. */
+    public function test_no_incluye_mi_inscripcion_aunque_el_administrador_este_inscrito(): void
+    {
+        $tarea = Tarea::factory()->create(['estado' => 'publicada']);
+        Inscripcion::factory()->para($tarea, $this->administrador)->create();
+
+        $this->assertArrayNotHasKey('mi_inscripcion', $this->ver($tarea)->assertOk()->json('data'));
+    }
+
     public function test_sin_categorias_la_lista_esta_vacia(): void
     {
         $this->ver(Tarea::factory()->create())->assertOk()->assertJsonPath('data.categorias_permitidas', []);
