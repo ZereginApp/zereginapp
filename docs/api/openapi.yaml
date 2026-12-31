@@ -931,12 +931,21 @@ paths:
       tags: [Admin · Tareas]
       summary: Modificar una tarea (RF04.6)
       description: |
-        Si el cambio deja a inscritos sin cumplir los nuevos requisitos, responde 409 con los avisos;
-        repitiendo la petición con `confirmar: true`, se guarda.
+        Los campos que no se envían no cambian. Las fechas y las plazas se comprueban con los valores
+        finales: cambiar solo `inicio` sigue exigiendo que sea anterior a `fin`. `inicio` solo tiene que
+        ser posterior al momento actual si cambia, así que se puede corregir una tarea ya empezada.
+
+        Si el cambio de antigüedad o de categorías hace que algún inscrito, confirmado o en espera, deje
+        de cumplir los requisitos, responde 409 con un aviso `inscritos_sin_requisitos` por miembro y no
+        guarda nada. Repitiendo la petición con `confirmar: true`, se guarda y sus inscripciones se
+        mantienen. No avisa de quien ya incumplía el requisito antes del cambio.
+        No pide motivo ni queda en el historial.
+
         `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de espera.
         No se puede reducir por debajo de los confirmados actuales (422, `codigo: cupo_inferior_a_confirmados`):
         antes hay que mover o dar de baja a alguien.
-        No se puede modificar una tarea cancelada.
+        No se puede modificar una tarea cancelada (422, `codigo: tarea_cancelada`).
+        Estos dos errores se devuelven antes que los avisos, aunque se envíe `confirmar`.
       requestBody:
         required: true
         content:

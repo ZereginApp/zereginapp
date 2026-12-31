@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CodigoOperacion;
+use App\Enums\CodigoRegla;
+use App\Exceptions\AvisosPendientes;
+use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\CrearTareaRequest;
 use App\Http\Requests\ListarTareasAdminRequest;
+use App\Http\Requests\ModificarTareaRequest;
 use App\Http\Resources\TareaDetalleResource;
 use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
+use App\Models\Usuario;
+use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
@@ -85,6 +92,106 @@ class TareaController extends Controller
     public function mostrar(Tarea $tarea): TareaDetalleResource
     {
         return new TareaDetalleResource($this->cargarDetalle($tarea));
+    }
+
+    /**
+     * PATCH /api/admin/tareas/{tarea} (modificarTarea). Si algún inscrito deja de cumplir los
+     * requisitos, responde 409 con los avisos y no guarda nada hasta que llega confirmar: true.
+     * Las inscripciones no cambian. No pide motivo ni queda en el historial.
+     */
+    public function modificar(ModificarTareaRequest $request, Tarea $tarea): TareaDetalleResource
+    {
+        $datos = $request->safe()->except(['categoria_ids', 'confirmar']);
+        /* Si no se envía, las categorías no cambian; null equivale a la lista vacía, como al crear. */
+        $cambiaCategorias = $request->has('categoria_ids');
+        $nuevasCategorias = $request->validated('categoria_ids') ?? [];
+        $confirmar = $request->boolean('confirmar');
+
+        $modificada = DB::transaction(function () use ($tarea, $datos, $cambiaCategorias, $nuevasCategorias, $confirmar) {
+            /* Con la fila bloqueada, nadie se inscribe ni cancela la tarea entre las comprobaciones y
+            el guardado. */
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
+
+            if ($tarea->estado === 'cancelada') {
+                throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no se puede modificar.');
+            }
+
+            $tarea->fill($datos);
+
+            /* Antes que los avisos: el cupo no se puede saltar, tampoco con confirmar. */
+            if ($tarea->isDirty('plazas_maximas')) {
+                $confirmados = $tarea->inscripciones()->where('estado', 'confirmada')->count();
+
+                if ($tarea->plazas_maximas < $confirmados) {
+                    throw new OperacionNoPermitida(
+                        CodigoOperacion::CupoInferiorAConfirmados,
+                        "Las plazas máximas no pueden ser menos que los inscritos confirmados ({$confirmados}).",
+                    );
+                }
+            }
+
+            $categorias = $tarea->categoriasPermitidas()->pluck('categorias.id')->all();
+            $avisos = $this->avisosDeRequisitos($tarea, $categorias, $cambiaCategorias ? $nuevasCategorias : $categorias);
+
+            if ($avisos !== [] && ! $confirmar) {
+                throw new AvisosPendientes($avisos, 'El cambio deja a inscritos sin cumplir los requisitos de la tarea. Confírmalo para continuar.');
+            }
+
+            $tarea->save();
+
+            if ($cambiaCategorias) {
+                $tarea->categoriasPermitidas()->sync($nuevasCategorias);
+            }
+
+            /* Aquí se promoverá a la lista de espera si han aumentado las plazas máximas. */
+
+            return $tarea;
+        });
+
+        return new TareaDetalleResource($this->cargarDetalle($modificada));
+    }
+
+    /**
+     * Un aviso por cada inscrito, confirmado o en espera, que cumplía un requisito y deja de
+     * cumplirlo con el cambio. No avisa de lo que ya incumplía antes: si no, tras confirmarlo una
+     * vez, el 409 volvería en cada modificación posterior.
+     *
+     * @param  Tarea  $tarea  Con los valores nuevos ya asignados, pero sin guardar.
+     * @param  list<int>  $categoriasAntes
+     * @param  list<int>  $categoriasDespues
+     * @return list<Regla>
+     */
+    private function avisosDeRequisitos(Tarea $tarea, array $categoriasAntes, array $categoriasDespues): array
+    {
+        $antiguedadAntes = $tarea->getOriginal('antiguedad_minima') ?? 0;
+        $antiguedadDespues = $tarea->antiguedad_minima ?? 0;
+        /* Sin categorías, la tarea está abierta a todas. */
+        $permitida = fn (Usuario $usuario, array $categorias) => $categorias === [] || in_array($usuario->categoria_id, $categorias);
+
+        $inscripciones = $tarea->inscripciones()
+            ->whereIn('estado', ['confirmada', 'en_espera'])
+            ->with('usuario')
+            ->orderBy('id')
+            ->get();
+
+        $avisos = [];
+        foreach ($inscripciones as $inscripcion) {
+            $usuario = $inscripcion->usuario;
+            $pierde = array_keys(array_filter([
+                'la antigüedad mínima' => $usuario->antiguedad() >= $antiguedadAntes && $usuario->antiguedad() < $antiguedadDespues,
+                'la categoría' => $permitida($usuario, $categoriasAntes) && ! $permitida($usuario, $categoriasDespues),
+            ]));
+
+            if ($pierde !== []) {
+                $avisos[] = new Regla(
+                    CodigoRegla::InscritosSinRequisitos,
+                    "{$usuario->nombre} {$usuario->apellidos} deja de cumplir ".implode(' y ', $pierde).'.',
+                    $usuario->id,
+                );
+            }
+        }
+
+        return $avisos;
     }
 
     /**

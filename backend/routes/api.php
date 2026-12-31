@@ -49,5 +49,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::get('/tareas', [TareaController::class, 'listar']);
         Route::post('/tareas', [TareaController::class, 'crear']);
         Route::get('/tareas/{tarea}', [TareaController::class, 'mostrar']);
+        Route::patch('/tareas/{tarea}', [TareaController::class, 'modificar']);
     });
 });
