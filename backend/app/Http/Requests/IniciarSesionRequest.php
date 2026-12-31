@@ -29,6 +29,7 @@ class IniciarSesionRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'contrasena' => ['required', 'string'],
+            'recordar' => ['sometimes', 'boolean'],
         ];
     }
 

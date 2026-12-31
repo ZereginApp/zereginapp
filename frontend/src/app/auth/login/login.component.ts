@@ -41,6 +41,7 @@ export class Login {
 
     email = '';
     contrasena = '';
+    mantenerSesion = false;
     cargando = false;
     mensajeError = '';
 
@@ -56,13 +57,17 @@ export class Login {
       this.mensajeError = '';
       this.cargando = true;
 
-      this.auth.iniciarSesion({email: this.email.trim(), contrasena: this.contrasena}).subscribe({
+      this.auth.iniciarSesion({
+        email: this.email.trim(),
+        contrasena: this.contrasena,
+        recordar: this.mantenerSesion,
+      }).subscribe({
         next: () => {
           this.cargando = false;
           this.router.navigate([this.auth.rutaInicioPorRol()])
         },
         error: (err: HttpErrorResponse) => {
-          this.cargando === false;
+          this.cargando = false;
           if(err.status === 422) {
             this.mensajeError = 'La dirección de correo electrónico o la contraseña no son correctos.'
           } else if (err.status === 403) {

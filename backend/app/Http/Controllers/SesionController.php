@@ -54,8 +54,10 @@ class SesionController extends Controller
             ], Response::HTTP_FORBIDDEN);
         }
 
-        /* Se abre la sesión con un id nuevo, para evitar la fijación de sesión. */
-        $guard->login($usuario);
+        /* Se abre la sesión con un id nuevo, para evitar la fijación de sesión. Si "recordar"
+        es true, Laravel añade además la cookie persistente remember_web_* para mantener la
+        sesión abierta tras cerrar el navegador. */
+        $guard->login($usuario, $request->boolean('recordar'));
         $request->session()->regenerate();
 
         /* La categoría se carga porque el Resource la incluye en la respuesta. */

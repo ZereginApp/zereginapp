@@ -39,6 +39,9 @@ class Sesiones
      */
     public function cerrarTodas(Usuario $usuario): void
     {
+        /* Se invalida también el remember_token para que una cookie persistente antigua
+        no vuelva a abrir sesión (por ejemplo, si el miembro es reactivado después). */
+        $usuario->forceFill(['remember_token' => null])->save();
         $this->cerrar($usuario, null);
     }
 

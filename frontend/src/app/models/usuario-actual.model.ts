@@ -19,6 +19,7 @@ export interface UsuarioActual {
 export interface CredencialesLogin {
     email: string;
     contrasena: string;
+    recordar?: boolean;
 }
 
 export interface RespuestaUsuarioActual {
