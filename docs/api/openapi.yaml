@@ -974,7 +974,11 @@ paths:
       summary: Eliminar una tarea (RF04.8)
       description: |
         Solo tareas en `borrador` o `cancelada`; una publicada devuelve 422 con `codigo: tarea_publicada`
-        y debe cancelarse antes. La eliminación es lógica: se conservan inscripciones e historial.
+        y debe cancelarse antes. También un borrador con inscripciones confirmadas o en espera
+        (422, `codigo: tarea_con_participantes`), para que los participantes vean la cancelación y quede
+        en el historial.
+        La eliminación es lógica: se conservan inscripciones e historial. Después, la tarea no aparece en
+        ningún listado y da 404 en todas las rutas. No pide motivo ni queda en el historial.
       responses:
         '204': { description: Tarea eliminada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -989,6 +993,12 @@ paths:
       operationId: publicarTarea
       tags: [Admin · Tareas]
       summary: Publicar un borrador (RF04.5)
+      description: |
+        Se puede publicar con el plazo de inscripción vencido, pero no si la tarea ya ha empezado.
+        Responde 422 con `codigo`:
+        - `tarea_cancelada`: la cancelación es definitiva.
+        - `tarea_no_borrador`: la tarea ya está publicada.
+        - `tarea_pasada`: `inicio` no es posterior al momento actual; hay que cambiarlo antes.
       responses:
         '200':
           description: Tarea publicada.
@@ -1408,7 +1418,10 @@ components:
         Operaciones no permitidas por el estado actual.
         - `tarea_publicada`: una tarea publicada no se puede eliminar; hay que cancelarla antes.
         - `tarea_cancelada`: una tarea cancelada no se puede publicar, modificar ni recibir participantes.
-        - `tarea_no_borrador`: solo se publican tareas en borrador.
+        - `tarea_no_borrador`: solo se publican tareas en borrador, y esta ya está publicada.
+        - `tarea_pasada`: el inicio del borrador ya ha pasado; hay que cambiarlo antes de publicarlo.
+        - `tarea_con_participantes`: un borrador con inscripciones confirmadas o en espera no se puede
+          eliminar; hay que cancelarlo antes.
         - `no_es_participante`: el usuario no está inscrito en la tarea.
         - `responsable_no_confirmado`: el responsable debe ser un participante confirmado (mejora).
         - `usuario_ya_de_baja`: el miembro ya estaba dado de baja.
@@ -1424,6 +1437,8 @@ components:
         - tarea_publicada
         - tarea_cancelada
         - tarea_no_borrador
+        - tarea_pasada
+        - tarea_con_participantes
         - no_es_participante
         - responsable_no_confirmado
         - usuario_ya_de_baja
