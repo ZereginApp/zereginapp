@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Registro de las acciones de los administradores sobre las inscripciones: una entrada
- * por acción, con los miembros afectados en historial_accion_usuario.
+ * Registro de las acciones de los administradores sobre las inscripciones y de las bajas y
+ * reactivaciones de miembros: una entrada por acción, con los miembros afectados en
+ * historial_accion_usuario.
  */
 class Historial
 {

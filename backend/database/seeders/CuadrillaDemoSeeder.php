@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EstadoTarea;
 use App\Models\Categoria;
 use App\Models\HistorialAccion;
 use App\Models\Inscripcion;
@@ -153,7 +154,7 @@ class CuadrillaDemoSeeder extends Seeder
                     'instrucciones' => 'Llegar diez minutos antes y avisar al responsable al llegar.',
                     'plazas_minimas' => 2,
                     'plazas_maximas' => $plazas,
-                    'estado' => 'publicada',
+                    'estado' => EstadoTarea::Publicada,
                     'antiguedad_minima' => $indice % 4 === 0 ? 2 : null,
                     'limite_inscripcion' => $inicio->copy()->subDay(),
                     'limite_cancelacion' => $inicio->copy()->subHours(3),

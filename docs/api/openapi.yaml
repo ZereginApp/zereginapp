@@ -571,8 +571,8 @@ paths:
         el propio no es un error.
 
         Cambiar la categoría o el año de ingreso no modifica las inscripciones que ya tenía, aunque
-        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que solo
-        recoge acciones sobre inscripciones.
+        deje de cumplir los requisitos de esas tareas. No queda registro en el historial, que recoge
+        las acciones sobre inscripciones y las bajas y reactivaciones de miembros.
 
         Un administrador no puede quitarse su propio rol de administrador (`accion_sobre_uno_mismo`):
         la petición entera se rechaza, sin cambiar ningún campo. Los errores de validación se
@@ -641,9 +641,16 @@ paths:
       tags: [Admin · Miembros]
       summary: Reactivar a un miembro dado de baja (RF02.10)
       description: |
-        Vacía `fecha_baja` y le devuelve el acceso. Sus inscripciones canceladas por la baja no se recuperan.
-        Si sus datos se anonimizaron, hay que corregirlos después con `PATCH /api/admin/usuarios/{usuario}`.
+        Vacía `fecha_baja` y le devuelve el acceso: puede volver a iniciar sesión. Las sesiones que
+        tenía abiertas antes de la baja no vuelven a servir, porque la baja las cerró. Sus inscripciones
+        canceladas por la baja no se recuperan.
+        Queda en el historial una entrada `reactivar_miembro` con el motivo y el miembro como afectado.
         Responde 422 con `codigo: usuario_activo` si el miembro no estaba dado de baja.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConMotivo' }
       responses:
         '200':
           description: Miembro reactivado.
@@ -656,7 +663,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorOperacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   /api/admin/usuarios/{usuario}/contrasena-provisional:
     parameters:
@@ -665,7 +672,14 @@ paths:
       operationId: asignarContrasenaProvisional
       tags: [Admin · Miembros]
       summary: Asignar una contraseña provisional nueva (RF02.9)
-      description: Alternativa a la recuperación por email. El miembro puede cambiarla después (RF01.7).
+      description: |
+        Alternativa a la recuperación por email. El miembro puede cambiarla después (RF01.7). La anterior
+        deja de servir y se cierran todas sus sesiones abiertas, así que su siguiente petición recibe 401.
+        No queda en el historial.
+
+        También se admite un miembro de baja: el inicio de sesión le sigue respondiendo 403 hasta que se
+        le reactive. Un administrador no puede asignársela a sí mismo (`accion_sobre_uno_mismo`): para su
+        propia contraseña está `PUT /api/yo/contrasena`, que exige la actual.
       requestBody:
         required: true
         content:
@@ -680,7 +694,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/ErrorValidacion' }
+        '422': { $ref: '#/components/responses/ErrorValidacionUOperacion' }
 
   # ---------------------------------------------------------------- Admin · Catálogos (CU15)
   /api/admin/categorias:
@@ -819,16 +833,24 @@ paths:
       operationId: listarTareasAdmin
       tags: [Admin · Tareas]
       summary: Listar tareas, incluidos los borradores
-      description: En este listado `mi_inscripcion` siempre es null.
+      description: |
+        Las tareas no eliminadas de cualquier estado, ordenadas por `inicio` y sin paginar. Los filtros
+        se pueden combinar. En este listado `mi_inscripcion` siempre es null.
       parameters:
         - name: estado
           in: query
           schema: { $ref: '#/components/schemas/EstadoTarea' }
         - name: dia
           in: query
-          schema: { type: string, format: date }
+          description: |
+            Tareas que empiezan ese día, en hora de Madrid. Una que cruza la medianoche solo aparece en
+            el día en que empieza.
+          schema: { type: string, format: date, examples: ['2027-08-05'] }
         - name: tipo_tarea_id
           in: query
+          description: |
+            Un tipo que no existe da 200 con la lista vacía, no un error: un tipo solo se puede eliminar
+            si ninguna tarea lo usa.
           schema: { type: integer }
       responses:
         '200':
@@ -843,10 +865,19 @@ paths:
                     items: { $ref: '#/components/schemas/TareaResumen' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
     post:
       operationId: crearTarea
       tags: [Admin · Tareas]
       summary: Crear una tarea en borrador (RF04.1–RF04.5)
+      description: |
+        La tarea se crea en estado `borrador`, con el administrador de la sesión como creador.
+        Las fechas se envían en ISO 8601 con desfase (`Z` o `+02:00`, con milisegundos o sin ellos)
+        y se guardan en hora de Madrid; sin desfase, 422.
+        `inicio` debe ser posterior al momento actual. `fin` puede caer al día siguiente
+        (una tarea de 22:30 a 01:30). Las fechas se comparan también como se guardan: en hora de
+        Madrid y sin milisegundos. Sin `categoria_ids`, o con la lista vacía, la tarea queda
+        abierta a todas las categorías. Sin `admite_lista_espera`, no la admite.
       requestBody:
         required: true
         content:
@@ -856,6 +887,8 @@ paths:
                 - $ref: '#/components/schemas/TareaEntrada'
                 - type: object
                   required: [tipo_tarea_id, titulo, descripcion, inicio, fin, punto_encuentro, instrucciones, plazas_minimas, plazas_maximas, limite_inscripcion, limite_cancelacion]
+                  properties:
+                    admite_lista_espera: { type: boolean, default: false }
       responses:
         '201':
           description: Tarea creada en estado `borrador`.
@@ -880,6 +913,7 @@ paths:
         Lo usa el panel de administración para abrir y editar una tarea. A diferencia de
         `GET /api/tareas/{tarea}`, devuelve también los borradores (RF03.7 solo los oculta a los miembros).
         `puede_inscribirse` y `motivos` se calculan para el administrador que hace la petición.
+        Una tarea eliminada da 404.
       responses:
         '200':
           description: Detalle de la tarea.
@@ -897,12 +931,21 @@ paths:
       tags: [Admin · Tareas]
       summary: Modificar una tarea (RF04.6)
       description: |
-        Si el cambio deja a inscritos sin cumplir los nuevos requisitos, responde 409 con los avisos;
-        repitiendo la petición con `confirmar: true`, se guarda.
+        Los campos que no se envían no cambian. Las fechas y las plazas se comprueban con los valores
+        finales: cambiar solo `inicio` sigue exigiendo que sea anterior a `fin`. `inicio` solo tiene que
+        ser posterior al momento actual si cambia, así que se puede corregir una tarea ya empezada.
+
+        Si el cambio de antigüedad o de categorías hace que algún inscrito, confirmado o en espera, deje
+        de cumplir los requisitos, responde 409 con un aviso `inscritos_sin_requisitos` por miembro y no
+        guarda nada. Repitiendo la petición con `confirmar: true`, se guarda y sus inscripciones se
+        mantienen. No avisa de quien ya incumplía el requisito antes del cambio.
+        No pide motivo ni queda en el historial.
+
         `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de espera.
         No se puede reducir por debajo de los confirmados actuales (422, `codigo: cupo_inferior_a_confirmados`):
         antes hay que mover o dar de baja a alguien.
-        No se puede modificar una tarea cancelada.
+        No se puede modificar una tarea cancelada (422, `codigo: tarea_cancelada`).
+        Estos dos errores se devuelven antes que los avisos, aunque se envíe `confirmar`.
       requestBody:
         required: true
         content:
@@ -931,7 +974,11 @@ paths:
       summary: Eliminar una tarea (RF04.8)
       description: |
         Solo tareas en `borrador` o `cancelada`; una publicada devuelve 422 con `codigo: tarea_publicada`
-        y debe cancelarse antes. La eliminación es lógica: se conservan inscripciones e historial.
+        y debe cancelarse antes. También un borrador con inscripciones confirmadas o en espera
+        (422, `codigo: tarea_con_participantes`), para que los participantes vean la cancelación y quede
+        en el historial.
+        La eliminación es lógica: se conservan inscripciones e historial. Después, la tarea no aparece en
+        ningún listado y da 404 en todas las rutas. No pide motivo ni queda en el historial.
       responses:
         '204': { description: Tarea eliminada. }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -946,6 +993,12 @@ paths:
       operationId: publicarTarea
       tags: [Admin · Tareas]
       summary: Publicar un borrador (RF04.5)
+      description: |
+        Se puede publicar con el plazo de inscripción vencido, pero no si la tarea ya ha empezado.
+        Responde 422 con `codigo`:
+        - `tarea_cancelada`: la cancelación es definitiva.
+        - `tarea_no_borrador`: la tarea ya está publicada.
+        - `tarea_pasada`: `inicio` no es posterior al momento actual; hay que cambiarlo antes.
       responses:
         '200':
           description: Tarea publicada.
@@ -968,8 +1021,15 @@ paths:
       tags: [Admin · Tareas]
       summary: Cancelar una tarea (RF04.7)
       description: |
-        Definitivo: no se puede volver a publicar. Cancela todas las inscripciones confirmadas y en
-        espera, y crea una entrada en el historial (`cancelar_tarea`) con todos los afectados.
+        Se puede cancelar un borrador o una tarea publicada, también si ya ha empezado o terminado.
+        Es irreversible: una tarea cancelada no se puede volver a publicar ni modificar, y sus
+        inscripciones no se recuperan.
+
+        Cancela todas las inscripciones confirmadas y en espera, y crea una sola entrada en el
+        historial (`cancelar_tarea`) con el motivo y todos los afectados; si no había inscritos, la
+        entrada queda sin afectados. Todo ocurre a la vez: si algo falla, no cambia nada.
+
+        Responde 422 con `codigo: tarea_cancelada` si ya estaba cancelada.
       requestBody:
         required: true
         content:
@@ -1329,7 +1389,7 @@ components:
       enum: [usuario, admin]
     TipoAccion:
       type: string
-      enum: [anadir, mover, baja, cancelar_tarea, baja_miembro]
+      enum: [anadir, mover, baja, cancelar_tarea, baja_miembro, reactivar_miembro]
     CodigoRegla:
       type: string
       description: |
@@ -1364,8 +1424,12 @@ components:
       description: |
         Operaciones no permitidas por el estado actual.
         - `tarea_publicada`: una tarea publicada no se puede eliminar; hay que cancelarla antes.
-        - `tarea_cancelada`: una tarea cancelada no se puede publicar, modificar ni recibir participantes.
-        - `tarea_no_borrador`: solo se publican tareas en borrador.
+        - `tarea_cancelada`: una tarea cancelada no se puede publicar, modificar, volver a cancelar ni
+          recibir participantes.
+        - `tarea_no_borrador`: solo se publican tareas en borrador, y esta ya está publicada.
+        - `tarea_pasada`: el inicio del borrador ya ha pasado; hay que cambiarlo antes de publicarlo.
+        - `tarea_con_participantes`: un borrador con inscripciones confirmadas o en espera no se puede
+          eliminar; hay que cancelarlo antes.
         - `no_es_participante`: el usuario no está inscrito en la tarea.
         - `responsable_no_confirmado`: el responsable debe ser un participante confirmado (mejora).
         - `usuario_ya_de_baja`: el miembro ya estaba dado de baja.
@@ -1374,12 +1438,15 @@ components:
         - `cupo_inferior_a_confirmados`: el nuevo `plazas_maximas` es menor que los confirmados actuales.
         - `categoria_en_uso`: la categoría la usa algún miembro o alguna tarea.
         - `tipo_tarea_en_uso`: el tipo lo usa alguna tarea.
-        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador
-          ni darse de baja a sí mismo.
+        - `accion_sobre_uno_mismo`: un administrador no puede quitarse su propio rol de administrador,
+          darse de baja a sí mismo ni asignarse una contraseña provisional (para la suya está
+          `PUT /api/yo/contrasena`, que exige la actual).
       enum:
         - tarea_publicada
         - tarea_cancelada
         - tarea_no_borrador
+        - tarea_pasada
+        - tarea_con_participantes
         - no_es_participante
         - responsable_no_confirmado
         - usuario_ya_de_baja
@@ -1522,21 +1589,23 @@ components:
                 - type: 'null'
     TareaEntrada:
       type: object
+      description: Las fechas, en ISO 8601 con desfase; se guardan en hora de Madrid.
       properties:
-        tipo_tarea_id: { type: integer }
+        tipo_tarea_id: { type: integer, description: Debe existir en el catálogo de tipos de tarea. }
         titulo: { type: string, maxLength: 180 }
-        descripcion: { type: string }
-        inicio: { type: string, format: date-time }
+        descripcion: { type: string, maxLength: 5000 }
+        inicio: { type: string, format: date-time, examples: ['2027-08-05T22:30:00+02:00'] }
         fin: { type: string, format: date-time, description: Posterior a `inicio`. }
         punto_encuentro: { type: string, maxLength: 255 }
-        instrucciones: { type: string }
-        plazas_minimas: { type: integer, minimum: 0 }
-        plazas_maximas: { type: integer, minimum: 1, description: Mayor o igual que `plazas_minimas`. }
-        antiguedad_minima: { type: [integer, 'null'], minimum: 0 }
+        instrucciones: { type: string, maxLength: 5000 }
+        plazas_minimas: { type: integer, minimum: 0, maximum: 1000 }
+        plazas_maximas: { type: integer, minimum: 1, maximum: 1000, description: Mayor o igual que `plazas_minimas`. }
+        antiguedad_minima: { type: [integer, 'null'], minimum: 0, maximum: 100 }
         categoria_ids:
           type: array
+          uniqueItems: true
           description: |
-            Categorías permitidas. Vacía = abierta a todas.
+            Categorías permitidas, sin repetir y existentes en el catálogo. Vacía = abierta a todas.
             Al modificar una tarea, si se envía sustituye la lista completa; si no se envía, no cambia.
           items: { type: integer }
         limite_inscripcion: { type: string, format: date-time, description: No posterior a `inicio`. }
@@ -1606,7 +1675,9 @@ components:
           type: array
           items: { $ref: '#/components/schemas/UsuarioResumen' }
         tarea:
-          description: Tarea de origen. Se muestra aunque esté eliminada.
+          description: |
+            Tarea de origen. Se muestra aunque esté eliminada. Null en `baja_miembro` y
+            `reactivar_miembro`, que no son sobre una tarea.
           oneOf:
             - $ref: '#/components/schemas/TareaReferencia'
             - type: 'null'
