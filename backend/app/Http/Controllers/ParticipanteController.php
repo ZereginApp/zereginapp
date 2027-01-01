@@ -10,6 +10,7 @@ use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\AnadirParticipanteRequest;
+use App\Http\Requests\DarDeBajaParticipanteRequest;
 use App\Http\Requests\MoverParticipanteRequest;
 use App\Http\Resources\ParticipanteResource;
 use App\Models\Inscripcion;
@@ -106,14 +107,7 @@ class ParticipanteController extends Controller
             $origen = $tareas[$tarea->getKey()];
             $destino = $tareas[$destinoId];
 
-            $inscripcion = $miembro->inscripciones()
-                ->whereBelongsTo($origen)
-                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
-                ->first();
-
-            if ($inscripcion === null) {
-                throw new OperacionNoPermitida(CodigoOperacion::NoEsParticipante, 'El miembro no está inscrito en la tarea de origen.');
-            }
+            $inscripcion = $this->inscripcionActiva($origen, $miembro);
 
             /* Antes de comprobar el destino, para que la inscripción de origen ya no cuente como
             solapamiento. Si el destino se rechaza o hay avisos, la transacción deshace también la
@@ -129,6 +123,44 @@ class ParticipanteController extends Controller
         }, attempts: 3);
 
         return new ParticipanteResource(Inscripcion::query()->comoParticipante()->findOrFail($movida->getKey()));
+    }
+
+    /**
+     * POST /api/admin/tareas/{tarea}/participantes/{usuario}/baja (darDeBajaParticipante). Cancela su
+     * inscripción, confirmada o en espera, aunque haya vencido el plazo de cancelación o la tarea ya
+     * haya empezado. Si libera una plaza, promociona a la lista de espera en la misma transacción.
+     */
+    public function darDeBaja(DarDeBajaParticipanteRequest $request, Tarea $tarea, Usuario $usuario, Inscripciones $inscripciones, Historial $historial): ParticipanteResource
+    {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+        $motivo = $request->validated('motivo');
+
+        $cancelada = DB::transaction(function () use ($tarea, $usuario, $administrador, $motivo, $inscripciones, $historial) {
+            /* Con las filas bloqueadas y en el orden de siempre, dos bajas a la vez no dejan dos
+            entradas en el historial. */
+            $miembro = Usuario::query()->lockForUpdate()->findOrFail($usuario->getKey());
+            $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
+
+            $inscripcion = $this->inscripcionActiva($tarea, $miembro);
+
+            $inscripciones->cancelar($inscripcion, $tarea);
+            $historial->registrar($administrador, TipoAccion::Baja, $motivo, [$miembro], $tarea);
+
+            return $inscripcion;
+        }, attempts: 3);
+
+        return new ParticipanteResource(Inscripcion::query()->comoParticipante()->findOrFail($cancelada->getKey()));
+    }
+
+    /** La inscripción del miembro en la tarea, confirmada o en espera. Sin ella, no es participante. */
+    private function inscripcionActiva(Tarea $tarea, Usuario $miembro): Inscripcion
+    {
+        return $miembro->inscripciones()
+            ->whereBelongsTo($tarea)
+            ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
+            ->first()
+            ?? throw new OperacionNoPermitida(CodigoOperacion::NoEsParticipante, 'El miembro no está inscrito en la tarea.');
     }
 
     /**
