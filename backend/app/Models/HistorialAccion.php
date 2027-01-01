@@ -22,7 +22,7 @@ class HistorialAccion extends Model
 
     protected function casts(): array
     {
-        /* Con el cast, un tipo que no es uno de los cinco lanza un ValueError al asignarlo. */
+        /* Con el cast, un tipo que no está en TipoAccion lanza un ValueError al asignarlo. */
         return ['created_at' => 'datetime', 'tipo_accion' => TipoAccion::class];
     }
 
