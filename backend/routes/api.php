@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogoTareasController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\InscripcionController;
+use App\Http\Controllers\ParticipanteController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\TareaController;
@@ -64,5 +65,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::delete('/tareas/{tarea}', [TareaController::class, 'eliminar']);
         Route::post('/tareas/{tarea}/publicar', [TareaController::class, 'publicar']);
         Route::post('/tareas/{tarea}/cancelar', [TareaController::class, 'cancelar']);
+
+        Route::get('/tareas/{tarea}/participantes', [ParticipanteController::class, 'listar']);
     });
 });

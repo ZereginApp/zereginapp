@@ -101,6 +101,16 @@ class Inscripcion extends Model
     }
 
     /**
+     * Las inscripciones con todo lo que necesita ParticipanteResource, en un número fijo de
+     * consultas. No filtra por estado ni por tarea.
+     */
+    #[Scope]
+    protected function comoParticipante(Builder $consulta): void
+    {
+        $consulta->conPosicionEspera()->with(['usuario.categoria', 'tarea']);
+    }
+
+    /**
      * Si su titular puede cancelarla: está confirmada o en espera y no ha vencido el plazo de
      * cancelación. El instante exacto del límite todavía vale, como en el de inscripción.
      */
