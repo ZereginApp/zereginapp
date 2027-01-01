@@ -1238,11 +1238,28 @@ paths:
       tags: [Admin · Participantes]
       summary: Mover a un participante a otra tarea (RF07.3)
       description: |
+        Cancela su inscripción en la tarea de origen, confirmada o en espera, y lo inscribe en la de
+        destino. Es una sola operación: si algo lo impide, no cambia nada en ninguna de las dos.
+
         Las reglas se comprueban en la tarea de destino: 409 si se incumple alguna que el administrador
-        puede saltarse. No se pueden saltar las mismas que al añadir: el cupo de destino (`en_espera` o
-        422 `cupo_completo`), que ya esté inscrito en ella (422 `ya_es_participante`) y que esté de baja
-        (422 `miembro_de_baja`). Libera la plaza de origen y aplica la promoción de la lista de espera
-        (RF07.8).
+        puede saltarse. La inscripción de origen no cuenta para el solapamiento. No se pueden saltar las
+        mismas que al añadir: el cupo de destino (`en_espera` o 422 `cupo_completo`), que ya esté
+        inscrito en ella (422 `ya_es_participante`) y que esté de baja (422 `miembro_de_baja`).
+
+        Si estaba confirmado, libera la plaza de origen, que se ofrece a la lista de espera (RF07.8).
+
+        **Un confirmado puede acabar en espera.** Si el destino está lleno y admite lista de espera, el
+        miembro se mueve igualmente y queda `en_espera`, sin ningún aviso en el 409. Su plaza de origen
+        se ofrece a la lista de espera, así que puede no poder recuperarse. El frontend debe avisar
+        antes de enviar la petición si el destino tiene `plazas_disponibles` a 0.
+
+        Otros errores 422:
+        - `codigo: no_es_participante`, si no tiene una inscripción activa en la tarea de origen.
+        - `codigo: tarea_cancelada`, si la tarea de destino está cancelada.
+        - `errors`, si el destino es la misma tarea, no existe o está eliminado.
+
+        La inscripción de destino queda con `origen: admin` y se reactiva si tenía una cancelada, igual
+        que al añadir. En el historial queda una sola entrada `mover`, con las dos tareas.
       requestBody:
         required: true
         content:
@@ -1257,7 +1274,7 @@ paths:
                 - $ref: '#/components/schemas/ConConfirmacion'
       responses:
         '200':
-          description: Participante movido. Devuelve la inscripción en la tarea de destino.
+          description: Participante movido, confirmado o en espera. Devuelve la inscripción en la tarea de destino.
           content:
             application/json:
               schema:
