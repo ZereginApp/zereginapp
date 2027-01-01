@@ -1192,7 +1192,16 @@ paths:
         - Que el miembro ya esté inscrito, confirmado o en espera: 422 con `codigo: ya_es_participante`.
         - Que esté de baja: 422 con `codigo: miembro_de_baja`.
 
-        La inscripción queda con `origen: admin` y la acción, en el historial.
+        Estos errores van antes que los avisos. Una tarea cancelada tampoco admite participantes (422
+        con `codigo: tarea_cancelada`); un borrador sí, con el aviso `tarea_no_publicada`.
+
+        Si se confirma un `solapamiento` y no quedan plazas, el miembro queda `en_espera`, pero la
+        promoción automática se lo salta mientras dure el solapamiento: no tiene en cuenta que se
+        confirmó.
+
+        La inscripción queda con `origen: admin` y la acción, en el historial. Si el miembro tenía una
+        inscripción cancelada en la tarea, se reactiva en lugar de crear otra, igual que al inscribirse
+        él mismo. Un administrador puede añadirse a sí mismo, con las mismas condiciones.
       requestBody:
         required: true
         content:
@@ -1207,7 +1216,7 @@ paths:
                 - $ref: '#/components/schemas/ConConfirmacion'
       responses:
         '201':
-          description: Participante añadido.
+          description: Participante añadido, confirmado o en espera. También si se ha reactivado una inscripción cancelada.
           content:
             application/json:
               schema:
@@ -1866,7 +1875,7 @@ components:
         mensaje: { type: string, description: Texto orientativo; el frontend puede usar el suyo. }
         usuario_id:
           type: [integer, 'null']
-          description: Miembro al que se refiere el aviso, en los avisos de RF04.6.
+          description: Miembro al que se refiere, en los avisos del 409. Null en los `motivos` del propio usuario.
     ReglasIncumplidas:
       type: object
       properties:
