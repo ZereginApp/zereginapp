@@ -1331,14 +1331,22 @@ paths:
       tags: [Admin · Cobertura]
       summary: Panel de cobertura (RF08)
       description: |
-        Tareas publicadas. Primero las que no llegan a `plazas_minimas`, ordenadas por proximidad
-        de su inicio; después, el resto.
+        Las tareas publicadas que aún no han terminado, sin paginar. Una que está en curso sigue
+        saliendo hasta su `fin`. Primero las que no llegan a `plazas_minimas`, ordenadas por proximidad
+        de su inicio; después, las cubiertas, también por inicio.
+
+        Solo cuentan los confirmados: la lista de espera no cubre plazas. Los filtros se pueden combinar.
+        En este panel, `mi_inscripcion` siempre es null.
       parameters:
         - name: dia
           in: query
-          schema: { type: string, format: date }
+          description: |
+            Tareas que empiezan ese día, en hora de Madrid. Una que cruza la medianoche solo aparece en
+            el día en que empieza.
+          schema: { type: string, format: date, examples: ['2027-08-05'] }
         - name: tipo_tarea_id
           in: query
+          description: Un tipo que no existe da 200 con la lista vacía, no un error.
           schema: { type: integer }
       responses:
         '200':
@@ -1353,6 +1361,7 @@ paths:
                     items: { $ref: '#/components/schemas/Cobertura' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   # ---------------------------------------------------------------- Admin · Historial (CU13)
   /api/admin/historial:
@@ -1789,11 +1798,15 @@ components:
         plazas_faltantes:
           type: integer
           description: Lo que falta para llegar a `plazas_minimas`; 0 si ya se alcanza.
-        cubierta: { type: boolean }
+        cubierta:
+          type: boolean
+          description: Si los confirmados llegan a `plazas_minimas`. Con un mínimo de 0, siempre es true.
         sin_responsable:
           type: boolean
           x-mejora: true
-          description: '[Mejora] La tarea no tiene responsable designado (RF08.3).'
+          description: |
+            [Mejora] La tarea no tiene responsable designado (RF08.3). En el MVP no se devuelve: aparecerá
+            con la mejora del responsable de tarea.
     HistorialAccion:
       type: object
       properties:
