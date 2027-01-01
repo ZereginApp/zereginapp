@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -Eeuo pipefile
+set -Eeuo pipefail
 
 # Hay que hacer manualmente el clone en la carpeta
 
@@ -12,11 +12,46 @@ git fetch origin develop
 LOCAL_HASH=$(git rev-parse HEAD)
 REMOTE_HASH=$(git rev-parse "origin/develop")
 
-# if [ "$LOCAL_HASH" != "$REMOTE_HASH" ]; then
-if [ "$LOCAL_HASH" == "$REMOTE_HASH" ]; then
+if [ "$LOCAL_HASH" != "$REMOTE_HASH" ]; then
+# Por si hay que forzar la descarga
+# if [ "$LOCAL_HASH" == "$REMOTE_HASH" ]; then
     echo "Cambios detectados ($LOCAL_HASH -> $REMOTE_HASH). Actualizando..."
     # reset --hard evita conflictos si alguien tocó un archivo en el servidor
     git reset --hard "origin/develop"
+
+    # Configuracion nginx
+    OLD_FILE=/opt/docker/zereginapp/nginx/conf.d/default.conf
+    NEW_FILE=/opt/docker/zereginapp/src/develop/zereginapp/docker/nginx/conf.d/default.conf
+    if cmp -s "$OLD_FILE" "$NEW_FILE"; then
+        echo "Ficheros configuracion nginx sin cambios"
+    else
+        rsync --delete -avr $OLD_FILE $NEW_FILE
+        docker container restart nginx
+    
+    # Configuracion nginx-php
+    OLD_FILE=/opt/docker/zereginapp/nginx-php/conf.d/default.conf
+    NEW_FILE=/opt/docker/zereginapp/src/develop/zereginapp/docker/nginx-php/conf.d/default.conf
+    if cmp -s "$OLD_FILE" "$NEW_FILE"; then
+        echo "Ficheros configuracion nginx-php sin cambios"
+    else
+        rsync --delete -avr $OLD_FILE $NEW_FILE
+        docker container restart nginx-php
+    
+    # Configuracion traefik
+    OLD_FILE_CONFIG=/opt/docker/zereginapp/traefik/traefik.yml
+    NEW_FILE_CONFIG=/opt/docker/zereginapp/src/develop/zereginapp/docker/traefik/traefik.yml
+    if cmp -s "$OLD_FILE_CONFIG" "$NEW_FILE_CONFIG"; then
+        echo "Ficheros configuracion traefik config sin cambios"
+    else
+        rsync --delete -avr $OLD_FILE_CONFIG $NEW_FILE_CONFIG
+        docker container restart traefik
+
+    OLD_FILE_DYNAMIC=/opt/docker/zereginapp/traefik/config-dynamic.yml
+    NEW_FILE_DYNAMIC=/opt/docker/zereginapp/src/develop/zereginapp/docker/traefik/config-dynamic.yml
+    if cmp -s "$OLD_FILE_DYNAMIC" "$NEW_FILE_DYNAMIC"; then
+        echo "Ficheros configuracion traefik dynamic sin cambios"
+    else
+        rsync --delete -avr $OLD_FILE_DYNAMIC $NEW_FILE_DYNAMIC
 
     # Creamos un contenedor para compilar angular
     echo "Creando contenedor angular"
