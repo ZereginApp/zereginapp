@@ -27,8 +27,10 @@ info:
     - Acciones del administrador que se saltan reglas: patrón de confirmación en dos pasos.
       Sin `confirmar`, la API responde 409 con los `avisos`; el frontend los muestra y repite
       la petición con `confirmar: true`.
-    - El cupo es la única regla que el administrador no puede saltarse: nunca hay más confirmados
-      que `plazas_maximas` (RF05.5). Si necesita más plazas, amplía el cupo de la tarea.
+    - Hay tres reglas que el administrador no puede saltarse, tampoco con `confirmar: true`. Responden
+      422 con `codigo`: el cupo (`cupo_completo`), que el miembro ya esté inscrito en la tarea
+      (`ya_es_participante`) y que esté de baja (`miembro_de_baja`). Nunca hay más confirmados que
+      `plazas_maximas` (RF05.5): si necesita más plazas, amplía el cupo de la tarea.
 
     ## Mejoras
     Las operaciones y campos marcados como **Mejora** (etiqueta `Mejora` y `x-mejora: true`)
@@ -1181,10 +1183,15 @@ paths:
       tags: [Admin · Participantes]
       summary: Añadir un miembro a la tarea (RF07.2, RF07.5–RF07.7)
       description: |
-        Comprueba las reglas de inscripción. Si alguna se incumple, responde 409 con los avisos;
-        con `confirmar: true` se añade igualmente.
-        El cupo no se puede saltar: sin plazas libres, si la tarea admite lista de espera el miembro
-        queda `en_espera`; si no, responde 422 con `codigo: cupo_completo` y hay que ampliar el cupo antes.
+        Comprueba las reglas de inscripción. Si se incumple alguna que el administrador puede saltarse,
+        responde 409 con los avisos; con `confirmar: true` se añade igualmente.
+
+        Tres reglas no se pueden saltar, tampoco con `confirmar: true`:
+        - El cupo: sin plazas libres, si la tarea admite lista de espera el miembro queda `en_espera`;
+          si no, responde 422 con `codigo: cupo_completo` y hay que ampliar el cupo antes.
+        - Que el miembro ya esté inscrito, confirmado o en espera: 422 con `codigo: ya_es_participante`.
+        - Que esté de baja: 422 con `codigo: miembro_de_baja`.
+
         La inscripción queda con `origen: admin` y la acción, en el historial.
       requestBody:
         required: true
@@ -1222,9 +1229,11 @@ paths:
       tags: [Admin · Participantes]
       summary: Mover a un participante a otra tarea (RF07.3)
       description: |
-        Las reglas se comprueban en la tarea de destino (409 si se incumple alguna). El cupo de destino
-        no se puede saltar, igual que al añadir (`en_espera` o 422 `cupo_completo`). Libera la plaza
-        de origen y aplica la promoción de la lista de espera (RF07.8).
+        Las reglas se comprueban en la tarea de destino: 409 si se incumple alguna que el administrador
+        puede saltarse. No se pueden saltar las mismas que al añadir: el cupo de destino (`en_espera` o
+        422 `cupo_completo`), que ya esté inscrito en ella (422 `ya_es_participante`) y que esté de baja
+        (422 `miembro_de_baja`). Libera la plaza de origen y aplica la promoción de la lista de espera
+        (RF07.8).
       requestBody:
         required: true
         content:
@@ -1459,11 +1468,13 @@ components:
         - `solapamiento`: tiene otra inscripción confirmada en un horario que se solapa. Dos tareas
           seguidas, una hasta las 12:00 y otra desde las 12:00, no se solapan.
         - `ya_inscrito`: ya tiene una inscripción confirmada o en espera en esta tarea. Si se cumple, es
-          el único motivo que se devuelve.
+          el único motivo que se devuelve. Nunca aparece como aviso confirmable: en acciones del
+          administrador es el error `ya_es_participante`.
         - `fuera_de_plazo_cancelacion`: ha vencido el plazo de cancelación (RF06.2).
         - `no_inscrito`: no tiene una inscripción activa que cancelar.
-        - `usuario_de_baja`: el miembro está dado de baja (en acciones del administrador; el login
-          usa el mismo código en su respuesta 403).
+        - `usuario_de_baja`: el miembro está dado de baja. Nunca aparece como aviso confirmable: en
+          acciones del administrador es el error `miembro_de_baja`. El login usa este mismo código en
+          su respuesta 403.
         - `inscritos_sin_requisitos`: un cambio de la tarea deja a inscritos sin cumplir los requisitos (RF04.6).
       enum:
         - tarea_no_publicada
@@ -1489,6 +1500,9 @@ components:
         - `tarea_con_participantes`: un borrador con inscripciones confirmadas o en espera no se puede
           eliminar; hay que cancelarlo antes.
         - `no_es_participante`: el usuario no está inscrito en la tarea.
+        - `ya_es_participante`: el miembro ya está inscrito en la tarea, confirmado o en espera.
+        - `miembro_de_baja`: el miembro está dado de baja, así que no se le puede añadir ni mover a una
+          tarea; hay que reactivarlo antes.
         - `responsable_no_confirmado`: el responsable debe ser un participante confirmado (mejora).
         - `usuario_ya_de_baja`: el miembro ya estaba dado de baja.
         - `usuario_activo`: el miembro no está dado de baja, así que no se puede reactivar.
@@ -1506,6 +1520,8 @@ components:
         - tarea_pasada
         - tarea_con_participantes
         - no_es_participante
+        - ya_es_participante
+        - miembro_de_baja
         - responsable_no_confirmado
         - usuario_ya_de_baja
         - usuario_activo
