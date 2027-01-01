@@ -21,9 +21,7 @@ class ParticipanteResource extends JsonResource
         return [
             'inscripcion_id' => $this->id,
             'usuario' => [
-                'id' => $this->usuario->id,
-                'nombre' => $this->usuario->nombre,
-                'apellidos' => $this->usuario->apellidos,
+                ...(new UsuarioResumenResource($this->usuario))->toArray($request),
                 'categoria' => new CategoriaResource($this->usuario->categoria),
                 /* En el año de la tarea, como en la regla de inscripción, para poder compararla con
                 antiguedad_minima. Puede no coincidir con la del perfil, que usa el año actual. */
