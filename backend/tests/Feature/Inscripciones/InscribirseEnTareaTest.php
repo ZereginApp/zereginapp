@@ -145,6 +145,7 @@ class InscribirseEnTareaTest extends TestCase
             'creada_por_id' => null,
             'en_espera_desde' => $enEsperaDesde,
             'cancelada_at' => null,
+            'created_at' => '2027-07-02 12:00:00',
         ]);
     }
 

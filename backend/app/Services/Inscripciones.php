@@ -25,19 +25,25 @@ class Inscripciones
     public function inscribir(Tarea $tarea, Usuario $usuario): Inscripcion
     {
         $quedanPlazas = $tarea->quedanPlazas();
+        $ahora = now();
+
+        $inscripcion = Inscripcion::query()->firstOrNew(['tarea_id' => $tarea->getKey(), 'usuario_id' => $usuario->getKey()]);
 
         /* Se escriben todas las columnas, para que al reactivar no quede nada de la anterior: ni la
         fecha de cancelación, ni quien la creó, ni su antiguo puesto en la lista de espera. */
-        return Inscripcion::query()->updateOrCreate(
-            ['tarea_id' => $tarea->getKey(), 'usuario_id' => $usuario->getKey()],
-            [
-                'estado' => $quedanPlazas ? EstadoInscripcion::Confirmada : EstadoInscripcion::EnEspera,
-                'origen' => 'usuario',
-                'creada_por_id' => null,
-                'en_espera_desde' => $quedanPlazas ? null : now(),
-                'cancelada_at' => null,
-            ],
-        );
+        $inscripcion->fill([
+            'estado' => $quedanPlazas ? EstadoInscripcion::Confirmada : EstadoInscripcion::EnEspera,
+            'origen' => 'usuario',
+            'creada_por_id' => null,
+            'en_espera_desde' => $quedanPlazas ? null : $ahora,
+            'cancelada_at' => null,
+        ]);
+        /* Tampoco la fecha de inscripción, que ordena a los participantes. Va aparte porque no está en
+        $fillable, y Laravel solo la pone al crear la fila. */
+        $inscripcion->created_at = $ahora;
+        $inscripcion->save();
+
+        return $inscripcion;
     }
 
     /**
