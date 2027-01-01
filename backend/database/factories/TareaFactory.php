@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EstadoTarea;
 use App\Models\Tarea;
 use App\Models\TipoTarea;
 use App\Models\Usuario;
@@ -29,7 +30,7 @@ class TareaFactory extends Factory
             'instrucciones' => fake()->sentence(),
             'plazas_minimas' => 2,
             'plazas_maximas' => 8,
-            'estado' => 'borrador',
+            'estado' => EstadoTarea::Borrador,
             'antiguedad_minima' => null,
             'limite_inscripcion' => (clone $inicio)->modify('-1 day'),
             'limite_cancelacion' => (clone $inicio)->modify('-2 hours'),

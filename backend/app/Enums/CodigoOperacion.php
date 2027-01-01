@@ -11,6 +11,8 @@ enum CodigoOperacion: string
     case TareaPublicada = 'tarea_publicada';
     case TareaCancelada = 'tarea_cancelada';
     case TareaNoBorrador = 'tarea_no_borrador';
+    case TareaPasada = 'tarea_pasada';
+    case TareaConParticipantes = 'tarea_con_participantes';
     case NoEsParticipante = 'no_es_participante';
     case ResponsableNoConfirmado = 'responsable_no_confirmado';
     case UsuarioYaDeBaja = 'usuario_ya_de_baja';

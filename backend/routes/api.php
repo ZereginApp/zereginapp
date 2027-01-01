@@ -46,7 +46,12 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/usuarios/{usuario}/reactivar', [UsuarioController::class, 'reactivar']);
         Route::put('/usuarios/{usuario}/contrasena-provisional', [UsuarioController::class, 'asignarContrasenaProvisional']);
 
+        Route::get('/tareas', [TareaController::class, 'listar']);
         Route::post('/tareas', [TareaController::class, 'crear']);
         Route::get('/tareas/{tarea}', [TareaController::class, 'mostrar']);
+        Route::patch('/tareas/{tarea}', [TareaController::class, 'modificar']);
+        Route::delete('/tareas/{tarea}', [TareaController::class, 'eliminar']);
+        Route::post('/tareas/{tarea}/publicar', [TareaController::class, 'publicar']);
+        Route::post('/tareas/{tarea}/cancelar', [TareaController::class, 'cancelar']);
     });
 });
