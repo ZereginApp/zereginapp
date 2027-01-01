@@ -21,8 +21,10 @@ class Inscripciones
      * Inscribe al miembro: confirmada si quedan plazas y, si no, al final de la lista de espera. Si
      * tenía una inscripción cancelada en la tarea, la reactiva, porque solo puede haber una por
      * tarea y miembro.
+     *
+     * @param  Usuario|null  $administrador  Quien lo inscribe, si no se inscribe el propio miembro.
      */
-    public function inscribir(Tarea $tarea, Usuario $usuario): Inscripcion
+    public function inscribir(Tarea $tarea, Usuario $usuario, ?Usuario $administrador = null): Inscripcion
     {
         $quedanPlazas = $tarea->quedanPlazas();
         $ahora = now();
@@ -33,8 +35,8 @@ class Inscripciones
         fecha de cancelación, ni quien la creó, ni su antiguo puesto en la lista de espera. */
         $inscripcion->fill([
             'estado' => $quedanPlazas ? EstadoInscripcion::Confirmada : EstadoInscripcion::EnEspera,
-            'origen' => 'usuario',
-            'creada_por_id' => null,
+            'origen' => $administrador === null ? 'usuario' : 'admin',
+            'creada_por_id' => $administrador?->getKey(),
             'en_espera_desde' => $quedanPlazas ? null : $ahora,
             'cancelada_at' => null,
         ]);

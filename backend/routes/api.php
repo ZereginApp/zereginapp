@@ -67,5 +67,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/tareas/{tarea}/cancelar', [TareaController::class, 'cancelar']);
 
         Route::get('/tareas/{tarea}/participantes', [ParticipanteController::class, 'listar']);
+        Route::post('/tareas/{tarea}/participantes', [ParticipanteController::class, 'anadir']);
     });
 });

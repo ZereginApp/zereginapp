@@ -14,6 +14,8 @@ enum CodigoOperacion: string
     case TareaPasada = 'tarea_pasada';
     case TareaConParticipantes = 'tarea_con_participantes';
     case NoEsParticipante = 'no_es_participante';
+    case YaEsParticipante = 'ya_es_participante';
+    case MiembroDeBaja = 'miembro_de_baja';
     case ResponsableNoConfirmado = 'responsable_no_confirmado';
     case UsuarioYaDeBaja = 'usuario_ya_de_baja';
     case UsuarioActivo = 'usuario_activo';
