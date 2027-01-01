@@ -83,23 +83,42 @@ class InscripcionesSimultaneasTest extends TestCase
         $this->assertSame(1, $miembro->inscripciones()->count());
     }
 
+    /** Gane quien gane: las dos rutas bloquean la misma fila de la tarea. */
+    public function test_un_administrador_y_un_miembro_que_piden_la_ultima_plaza_no_quedan_los_dos_confirmados(): void
+    {
+        $tarea = Tarea::factory()->create([
+            'estado' => 'publicada',
+            'plazas_minimas' => 1,
+            'plazas_maximas' => 1,
+            'admite_lista_espera' => true,
+        ]);
+        [$miembro, $anadido] = Usuario::factory()->count(2)->create();
+        $administrador = Usuario::factory()->administrador()->create();
+
+        $resultados = $this->aLaVez([[$miembro, $tarea], [$administrador, $tarea, $anadido]]);
+
+        $this->assertEqualsCanonicalizing(['confirmada', 'en_espera'], $resultados);
+        $this->assertSame(1, $tarea->inscripciones()->where('estado', 'confirmada')->count());
+    }
+
     /**
-     * Envía cada petición desde un proceso distinto, todas a la vez.
+     * Envía cada petición desde un proceso distinto, todas a la vez. Con un tercer elemento, el
+     * primero es un administrador que añade a ese miembro; sin él, el usuario se inscribe.
      *
-     * @param  list<array{Usuario, Tarea}>  $peticiones
+     * @param  list<array{0: Usuario, 1: Tarea, 2?: Usuario}>  $peticiones
      * @return list<string> De cada una, el estado de la inscripción o los motivos del rechazo.
      */
     private function aLaVez(array $peticiones): array
     {
         return Concurrency::driver('process')->run(array_map(
-            fn (array $peticion) => self::peticion($peticion[0]->id, $peticion[1]->id),
+            fn (array $peticion) => self::peticion($peticion[0]->id, $peticion[1]->id, ($peticion[2] ?? null)?->id),
             $peticiones,
         ));
     }
 
-    private static function peticion(int $usuarioId, int $tareaId): \Closure
+    private static function peticion(int $usuarioId, int $tareaId, ?int $anadidoId): \Closure
     {
-        return static function () use ($usuarioId, $tareaId): string {
+        return static function () use ($usuarioId, $tareaId, $anadidoId): string {
             /* Una pausa entre comprobar las reglas y guardar: sin los bloqueos, da tiempo a que la
             otra petición cuente las mismas plazas, y la prueba falla siempre, no solo a veces. */
             Inscripcion::saving(static function (): void {
@@ -109,15 +128,16 @@ class InscripcionesSimultaneasTest extends TestCase
             Auth::guard('web')->setUser(Usuario::findOrFail($usuarioId));
 
             $respuesta = app(Kernel::class)->handle(Request::create(
-                "/api/tareas/{$tareaId}/inscripcion",
+                $anadidoId === null ? "/api/tareas/{$tareaId}/inscripcion" : "/api/admin/tareas/{$tareaId}/participantes",
                 'POST',
+                $anadidoId === null ? [] : ['usuario_id' => $anadidoId, 'motivo' => 'Falta gente.'],
                 server: ['HTTP_ACCEPT' => 'application/json'],
             ));
             $datos = json_decode($respuesta->getContent(), true);
 
             return match ($respuesta->getStatusCode()) {
                 201 => $datos['data']['estado'],
-                422 => implode(', ', array_column($datos['motivos'], 'codigo')),
+                422 => $datos['codigo'] ?? implode(', ', array_column($datos['motivos'] ?? [], 'codigo')),
                 default => $respuesta->getStatusCode().': '.$respuesta->getContent(),
             };
         };
