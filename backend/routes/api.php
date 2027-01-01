@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogoTareasController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\CoberturaController;
 use App\Http\Controllers\InscripcionController;
 use App\Http\Controllers\ParticipanteController;
 use App\Http\Controllers\PerfilController;
@@ -70,5 +71,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::post('/tareas/{tarea}/participantes', [ParticipanteController::class, 'anadir']);
         Route::post('/tareas/{tarea}/participantes/{usuario}/mover', [ParticipanteController::class, 'mover']);
         Route::post('/tareas/{tarea}/participantes/{usuario}/baja', [ParticipanteController::class, 'darDeBaja']);
+
+        Route::get('/cobertura', [CoberturaController::class, 'obtener']);
     });
 });

@@ -194,6 +194,21 @@ class Tarea extends Model
     }
 
     /**
+     * Confirmados que faltan para llegar al mínimo, según la ocupación, que debe estar cargada. La
+     * lista de espera no cuenta.
+     */
+    public function plazasFaltantes(): int
+    {
+        return max(0, $this->plazas_minimas - $this->plazas_ocupadas);
+    }
+
+    /** Si llega al mínimo de confirmados. Con un mínimo de 0, siempre. */
+    public function estaCubierta(): bool
+    {
+        return $this->plazasFaltantes() === 0;
+    }
+
+    /**
      * Si hay alguna plaza libre. Las cuenta siempre en la base de datos, a diferencia de
      * plazasDisponibles(): un recuento cargado antes de bloquear la fila podría estar desfasado.
      */
