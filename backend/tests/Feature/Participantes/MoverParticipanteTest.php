@@ -34,7 +34,7 @@ class MoverParticipanteTest extends TestCase
 
     private Tarea $destino;
 
-    /** El origen está lleno: el miembro, otro confirmado y uno en espera. El destino, vacío. */
+    /** El origen tiene otro confirmado: con el miembro, se llena. El destino está vacío. */
     protected function setUp(): void
     {
         parent::setUp();
