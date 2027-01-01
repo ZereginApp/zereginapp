@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
+use App\Enums\EstadoInscripcion;
 use App\Enums\TipoAccion;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\AsignarContrasenaProvisionalRequest;
@@ -12,8 +13,10 @@ use App\Http\Requests\ListarUsuariosRequest;
 use App\Http\Requests\ModificarUsuarioRequest;
 use App\Http\Requests\ReactivarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
+use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\Historial;
+use App\Services\Inscripciones;
 use App\Services\Sesiones;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -109,10 +112,11 @@ class UsuarioController extends Controller
 
     /**
      * POST /api/admin/usuarios/{usuario}/baja (darDeBajaUsuario). No borra el usuario: rellena
-     * fecha_baja, cancela sus inscripciones en tareas que aún no han empezado, cierra sus
-     * sesiones y lo registra en el historial, todo en una transacción.
+     * fecha_baja, cancela sus inscripciones en tareas que aún no han empezado, promociona a la lista
+     * de espera en las plazas que libera, cierra sus sesiones y lo registra en el historial, todo en
+     * una transacción.
      */
-    public function darDeBaja(DarDeBajaUsuarioRequest $request, Usuario $usuario, Historial $historial, Sesiones $sesiones): UsuarioResource
+    public function darDeBaja(DarDeBajaUsuarioRequest $request, Usuario $usuario, Historial $historial, Sesiones $sesiones, Inscripciones $inscripciones): UsuarioResource
     {
         /** @var Usuario $administrador */
         $administrador = $request->user();
@@ -127,7 +131,7 @@ class UsuarioController extends Controller
             );
         }
 
-        $miembro = DB::transaction(function () use ($usuario, $administrador, $motivo, $historial, $sesiones) {
+        $miembro = DB::transaction(function () use ($usuario, $administrador, $motivo, $historial, $sesiones, $inscripciones) {
             /* Se bloquea la fila y se vuelve a leer: si llegan dos bajas a la vez, la segunda espera
             a la primera, ve la fecha_baja y responde usuario_ya_de_baja, en vez de dejar dos
             entradas en el historial. SQLite no bloquea filas, pero tampoco atiende peticiones
@@ -143,19 +147,27 @@ class UsuarioController extends Controller
             /* Solo las tareas que aún no han empezado: las empezadas y las pasadas conservan su
             historia. whereHas() deja fuera las tareas eliminadas. Una tarea cancelada no tiene
             inscripciones activas, porque cancelarla las cancela todas. */
-            $inscripciones = $miembro->inscripciones()
-                ->whereIn('estado', ['confirmada', 'en_espera'])
+            $tareaIds = $miembro->inscripciones()
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->whereHas('tarea', fn (Builder $tarea) => $tarea->where('inicio', '>', now()))
-                ->with('tarea')
+                ->pluck('tarea_id');
+
+            /* Después del miembro y siempre por id, para que dos bajas a la vez no se esperen la una
+            a la otra. */
+            $tareas = Tarea::query()->whereKey($tareaIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+            /* Se leen con las tareas ya bloqueadas: mientras tanto, otro administrador puede haber
+            cancelado alguna, y esa inscripción ya no se cancela ni va al historial dos veces. */
+            $canceladas = $miembro->inscripciones()
+                ->whereIn('tarea_id', $tareas->modelKeys())
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->orderBy('id')
+                ->lockForUpdate()
                 ->get();
 
-            foreach ($inscripciones as $inscripcion) {
-                $inscripcion->cancelar();
+            foreach ($canceladas as $inscripcion) {
+                $inscripciones->cancelar($inscripcion, $tareas[$inscripcion->tarea_id]);
             }
-
-            /* Aquí se promoverá al primero de la lista de espera de cada tarea en la que se
-            libera una plaza confirmada. */
 
             /* Antes del historial: si el historial falla, la transacción también deshace el cierre
             de las sesiones. Cerrarlas impide que una cookie antigua vuelva a servir si el miembro
@@ -163,12 +175,12 @@ class UsuarioController extends Controller
             $sesiones->cerrarTodas($miembro);
 
             $historial->registrar($administrador, TipoAccion::BajaMiembro, $motivo, [$miembro]);
-            foreach ($inscripciones as $inscripcion) {
-                $historial->registrar($administrador, TipoAccion::Baja, $motivo, [$miembro], $inscripcion->tarea);
+            foreach ($canceladas as $inscripcion) {
+                $historial->registrar($administrador, TipoAccion::Baja, $motivo, [$miembro], $tareas[$inscripcion->tarea_id]);
             }
 
             return $miembro;
-        });
+        }, attempts: 3);
 
         return new UsuarioResource($miembro->load('categoria'));
     }

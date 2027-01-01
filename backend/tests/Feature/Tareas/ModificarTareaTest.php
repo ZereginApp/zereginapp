@@ -313,6 +313,34 @@ class ModificarTareaTest extends TestCase
         $this->assertSame($antes, $this->fila());
     }
 
+    /** La tarea es de 2027: quien ingresó en 2025 cumple los dos años aunque aún sea 2026. */
+    public function test_la_antiguedad_se_mide_en_el_anio_de_la_tarea(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+        $this->inscribir(['anio_ingreso' => 2025]);
+
+        $this->modificar(['antiguedad_minima' => 2])->assertOk();
+        $this->modificar(['antiguedad_minima' => 3])->assertConflict()->assertJsonCount(1, 'avisos');
+    }
+
+    public function test_avisa_si_adelantar_la_tarea_de_anio_deja_a_alguien_sin_antiguedad(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+        $this->tarea->update(['antiguedad_minima' => 2]);
+        $miembro = $this->inscribir(['anio_ingreso' => 2025]);
+        $this->inscribir(['anio_ingreso' => 2024]);
+
+        $this->modificar([
+            'inicio' => '2026-12-31T10:00:00+01:00',
+            'fin' => '2026-12-31T14:00:00+01:00',
+            'limite_inscripcion' => '2026-12-30T20:00:00+01:00',
+            'limite_cancelacion' => '2026-12-31T08:00:00+01:00',
+        ])
+            ->assertConflict()
+            ->assertJsonCount(1, 'avisos')
+            ->assertJsonPath('avisos.0.usuario_id', $miembro->id);
+    }
+
     /** @return array<string, array{string}> */
     public static function estadosActivos(): array
     {
@@ -472,6 +500,51 @@ class ModificarTareaTest extends TestCase
         $this->modificar(['titulo' => 'Otra barra', 'categoria_ids' => [$blusa->id]])->assertServerError();
 
         $this->assertSame('Barra de la txosna', $this->tarea->fresh()->titulo);
+    }
+
+    public function test_ampliar_las_plazas_promociona_a_la_lista_de_espera(): void
+    {
+        $this->tarea->update(['plazas_maximas' => 2]);
+        $this->inscribir([]);
+        $this->inscribir([]);
+        $enEspera = [$this->inscribir([], 'en_espera'), $this->inscribir([], 'en_espera'), $this->inscribir([], 'en_espera')];
+
+        $this->modificar(['plazas_maximas' => 4])
+            ->assertOk()
+            ->assertJsonPath('data.plazas_ocupadas', 4)
+            ->assertJsonPath('data.en_espera', 1);
+
+        $this->assertSame(['confirmada', 'confirmada', 'en_espera'], array_map(
+            fn (Usuario $miembro) => $miembro->inscripciones()->sole()->estado->value,
+            $enEspera,
+        ));
+        $this->assertDatabaseCount('historial_acciones', 0);
+    }
+
+    /** El solapamiento se comprueba con el horario que se guarda, no con el anterior. */
+    public function test_al_ampliar_y_cambiar_el_horario_cuenta_el_nuevo(): void
+    {
+        $this->tarea->update(['plazas_maximas' => 2]);
+        $miembro = $this->inscribir([], 'en_espera');
+        $otra = Tarea::factory()->create([
+            'estado' => 'publicada',
+            'inicio' => '2027-08-05 14:00:00',
+            'fin' => '2027-08-05 16:00:00',
+            'limite_inscripcion' => '2027-08-04 20:00:00',
+            'limite_cancelacion' => '2027-08-05 08:00:00',
+        ]);
+        Inscripcion::factory()->para($otra, $miembro)->create();
+
+        $this->modificar(['fin' => '2027-08-05T15:00:00+02:00', 'plazas_maximas' => 4])->assertOk()->assertJsonPath('data.en_espera', 1);
+    }
+
+    /** Puede haber una plaza libre y alguien en espera, si se le saltó por un solapamiento. */
+    public function test_sin_ampliar_las_plazas_no_promociona(): void
+    {
+        $this->inscribir([], 'en_espera');
+
+        $this->modificar(['titulo' => 'Otra barra'])->assertOk()->assertJsonPath('data.en_espera', 1);
+        $this->modificar(['plazas_maximas' => 5])->assertOk()->assertJsonPath('data.en_espera', 1);
     }
 
     public function test_una_tarea_eliminada_o_que_no_existe_responde_404(): void

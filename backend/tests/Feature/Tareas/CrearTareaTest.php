@@ -63,6 +63,9 @@ class CrearTareaTest extends TestCase
             'limite_inscripcion' => '2027-08-04T20:00:00+02:00',
             'limite_cancelacion' => '2027-08-05T08:00:00+02:00',
             'en_espera' => 0,
+            'mi_inscripcion' => null,
+            'puede_inscribirse' => false,
+            'motivos' => ['tarea_no_publicada'],
             'responsable' => null,
         ]]);
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
 use App\Enums\CodigoRegla;
+use App\Enums\EstadoInscripcion;
 use App\Enums\EstadoTarea;
 use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
@@ -17,11 +18,13 @@ use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\Historial;
+use App\Services\Inscripciones;
+use App\Services\ReglasInscripcion;
 use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,18 +44,11 @@ class TareaController extends Controller
         $tipoTareaId = $request->validated('tipo_tarea_id');
 
         $tareas = Tarea::query()
-            ->with($this->relacionesDeTarea())
+            ->with(Tarea::relacionesDeResumen())
             ->conOcupacion()
             ->when($estado !== null, fn (Builder $consulta) => $consulta->where('estado', $estado))
             ->when($tipoTareaId !== null, fn (Builder $consulta) => $consulta->where('tipo_tarea_id', $tipoTareaId))
-            ->when($dia !== null, function (Builder $consulta) use ($dia) {
-                /* El día entero en hora de Madrid, que es como se guardan las fechas. Un rango usa el
-                índice de inicio; whereDate(), no. El "!" pone la hora a 00:00, y addDay() suma un día
-                del calendario, no 24 horas: también vale para los cambios de hora. */
-                $desde = Carbon::createFromFormat('!Y-m-d', $dia, config('app.timezone'));
-
-                $consulta->where('inicio', '>=', $desde)->where('inicio', '<', $desde->copy()->addDay());
-            })
+            ->when($dia !== null, fn (Builder $consulta) => $consulta->queEmpiezanEl($dia))
             ->orderBy('inicio')
             /* Desempata las que empiezan a la vez, para que el orden no cambie entre peticiones. */
             ->orderBy('id')
@@ -66,18 +62,21 @@ class TareaController extends Controller
      * sesión como creador. Responde 201: JsonResource lo pone solo cuando el modelo se acaba de
      * crear.
      */
-    public function crear(CrearTareaRequest $request): TareaDetalleResource
+    public function crear(CrearTareaRequest $request, ReglasInscripcion $reglas): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
         /* La tarea y sus categorías, juntas o ninguna: sin la transacción, un fallo al guardar las
         categorías dejaría una tarea abierta a todas. */
-        $tarea = DB::transaction(function () use ($request) {
+        $tarea = DB::transaction(function () use ($request, $administrador) {
             $tarea = Tarea::create([
                 ...$request->safe()->except('categoria_ids'),
                 /* Si no llega, el valor por defecto de la columna (false) estaría en la fila pero no
                 en el modelo, y la respuesta lo devolvería como null. */
                 'admite_lista_espera' => $request->validated('admite_lista_espera', false),
                 'estado' => EstadoTarea::Borrador,
-                'creador_id' => $request->user()->id,
+                'creador_id' => $administrador->id,
                 /* El responsable de tarea es una mejora. */
                 'responsable_id' => null,
             ]);
@@ -87,32 +86,38 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($tarea));
+        return $this->detalle($tarea, $administrador, $reglas);
     }
 
     /**
      * GET /api/admin/tareas/{tarea} (obtenerTareaAdmin). Cualquier estado, también los
      * borradores. Route model binding excluye las tareas eliminadas (SoftDeletes), que dan 404.
      */
-    public function mostrar(Tarea $tarea): TareaDetalleResource
+    public function mostrar(Request $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
     {
-        return new TareaDetalleResource($this->cargarDetalle($tarea));
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
+        return $this->detalle($tarea, $administrador, $reglas);
     }
 
     /**
      * PATCH /api/admin/tareas/{tarea} (modificarTarea). Si algún inscrito deja de cumplir los
      * requisitos, responde 409 con los avisos y no guarda nada hasta que llega confirmar: true.
-     * Las inscripciones no cambian. No pide motivo ni queda en el historial.
+     * Las inscripciones no cambian, salvo que aumenten las plazas: entonces se promociona a la lista
+     * de espera. No pide motivo ni queda en el historial.
      */
-    public function modificar(ModificarTareaRequest $request, Tarea $tarea): TareaDetalleResource
+    public function modificar(ModificarTareaRequest $request, Tarea $tarea, ReglasInscripcion $reglas, Inscripciones $inscripciones): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
         $datos = $request->safe()->except(['categoria_ids', 'confirmar']);
         /* Si no se envía, las categorías no cambian; null equivale a la lista vacía, como al crear. */
         $cambiaCategorias = $request->has('categoria_ids');
         $nuevasCategorias = $request->validated('categoria_ids') ?? [];
         $confirmar = $request->boolean('confirmar');
 
-        $modificada = DB::transaction(function () use ($tarea, $datos, $cambiaCategorias, $nuevasCategorias, $confirmar) {
+        $modificada = DB::transaction(function () use ($tarea, $datos, $cambiaCategorias, $nuevasCategorias, $confirmar, $inscripciones) {
             /* Con la fila bloqueada, nadie se inscribe ni cancela la tarea entre las comprobaciones y
             el guardado. */
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
@@ -125,7 +130,7 @@ class TareaController extends Controller
 
             /* Antes que los avisos: el cupo no se puede saltar, tampoco con confirmar. */
             if ($tarea->isDirty('plazas_maximas')) {
-                $confirmados = $tarea->inscripciones()->where('estado', 'confirmada')->count();
+                $confirmados = $tarea->inscripciones()->where('estado', EstadoInscripcion::Confirmada)->count();
 
                 if ($tarea->plazas_maximas < $confirmados) {
                     throw new OperacionNoPermitida(
@@ -142,18 +147,22 @@ class TareaController extends Controller
                 throw new AvisosPendientes($avisos, 'El cambio deja a inscritos sin cumplir los requisitos de la tarea. Confírmalo para continuar.');
             }
 
+            $aumentanPlazas = $tarea->plazas_maximas > $tarea->getOriginal('plazas_maximas');
             $tarea->save();
 
             if ($cambiaCategorias) {
                 $tarea->categoriasPermitidas()->sync($nuevasCategorias);
             }
 
-            /* Aquí se promoverá a la lista de espera si han aumentado las plazas máximas. */
+            /* Después de guardar: el solapamiento se comprueba con el horario nuevo. */
+            if ($aumentanPlazas) {
+                $inscripciones->promocionar($tarea);
+            }
 
             return $tarea;
-        });
+        }, attempts: 3);
 
-        return new TareaDetalleResource($this->cargarDetalle($modificada));
+        return $this->detalle($modificada, $administrador, $reglas);
     }
 
     /**
@@ -161,8 +170,11 @@ class TareaController extends Controller
      * empezado. Se puede publicar con el plazo de inscripción vencido: los miembros la ven, y el
      * administrador todavía puede añadir participantes.
      */
-    public function publicar(Tarea $tarea): TareaDetalleResource
+    public function publicar(Request $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+
         $publicada = DB::transaction(function () use ($tarea) {
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
@@ -187,7 +199,7 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($publicada));
+        return $this->detalle($publicada, $administrador, $reglas);
     }
 
     /**
@@ -195,7 +207,7 @@ class TareaController extends Controller
      * también si ya ha empezado o terminado. Es definitivo: cancela sus inscripciones y lo
      * registra en el historial, todo en una transacción.
      */
-    public function cancelar(CancelarTareaRequest $request, Tarea $tarea, Historial $historial): TareaDetalleResource
+    public function cancelar(CancelarTareaRequest $request, Tarea $tarea, Historial $historial, ReglasInscripcion $reglas): TareaDetalleResource
     {
         /** @var Usuario $administrador */
         $administrador = $request->user();
@@ -214,7 +226,7 @@ class TareaController extends Controller
 
             /* También se cancela la lista de espera, así que no hay nadie a quien promocionar. */
             $inscripciones = $tarea->inscripciones()
-                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->with('usuario')
                 ->orderBy('id')
                 ->get();
@@ -229,7 +241,7 @@ class TareaController extends Controller
             return $tarea;
         });
 
-        return new TareaDetalleResource($this->cargarDetalle($cancelada));
+        return $this->detalle($cancelada, $administrador, $reglas);
     }
 
     /**
@@ -253,7 +265,7 @@ class TareaController extends Controller
             /* El administrador puede haber añadido participantes a un borrador. Cancelarlo antes hace
             que lo vean y que quede en el historial. Una tarea cancelada no tiene inscripciones
             activas, porque cancelarla las cancela todas. */
-            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
+            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])->exists()) {
                 throw new OperacionNoPermitida(
                     CodigoOperacion::TareaConParticipantes,
                     'El borrador tiene participantes, así que no se puede eliminar. Cancélalo antes.',
@@ -280,11 +292,14 @@ class TareaController extends Controller
     {
         $antiguedadAntes = $tarea->getOriginal('antiguedad_minima') ?? 0;
         $antiguedadDespues = $tarea->antiguedad_minima ?? 0;
+        /* La antigüedad se mide en el año de la tarea, que también puede cambiar. */
+        $anioAntes = $tarea->getOriginal('inicio')->year;
+        $anioDespues = $tarea->inicio->year;
         /* Sin categorías, la tarea está abierta a todas. */
         $permitida = fn (Usuario $usuario, array $categorias) => $categorias === [] || in_array($usuario->categoria_id, $categorias);
 
         $inscripciones = $tarea->inscripciones()
-            ->whereIn('estado', ['confirmada', 'en_espera'])
+            ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
             ->with('usuario')
             ->orderBy('id')
             ->get();
@@ -293,7 +308,7 @@ class TareaController extends Controller
         foreach ($inscripciones as $inscripcion) {
             $usuario = $inscripcion->usuario;
             $pierde = array_keys(array_filter([
-                'la antigüedad mínima' => $usuario->antiguedad() >= $antiguedadAntes && $usuario->antiguedad() < $antiguedadDespues,
+                'la antigüedad mínima' => $usuario->antiguedad($anioAntes) >= $antiguedadAntes && $usuario->antiguedad($anioDespues) < $antiguedadDespues,
                 'la categoría' => $permitida($usuario, $categoriasAntes) && ! $permitida($usuario, $categoriasDespues),
             ]));
 
@@ -310,26 +325,11 @@ class TareaController extends Controller
     }
 
     /**
-     * Las relaciones y la ocupación que necesita TareaDetalleResource, en consultas fijas: no
-     * depende de cuántas inscripciones o categorías tenga la tarea.
+     * El detalle que devuelven todas las operaciones, con mi_inscripcion, puede_inscribirse y motivos
+     * calculados para el administrador de la sesión, que también es miembro de la cuadrilla.
      */
-    private function cargarDetalle(Tarea $tarea): Tarea
+    private function detalle(Tarea $tarea, Usuario $administrador, ReglasInscripcion $reglas): TareaDetalleResource
     {
-        return $tarea->load($this->relacionesDeTarea())->cargarOcupacion();
-    }
-
-    /**
-     * Las relaciones que usan los resources de tarea, las mismas en el listado y en el detalle.
-     *
-     * @return array<int|string, mixed>
-     */
-    private function relacionesDeTarea(): array
-    {
-        return [
-            'tipoTarea',
-            /* El mismo orden que GET /api/categorias. Los nombres son únicos: no hace falta
-            desempatar. */
-            'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
-        ];
+        return new TareaDetalleResource($tarea->cargarDetallePara($administrador), $reglas->incumplidas($tarea, $administrador));
     }
 }

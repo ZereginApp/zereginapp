@@ -13,8 +13,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * scope conOcupacion()). Si falta algo, se consulta aquí, para que ningún campo desaparezca de
  * la respuesta, pero en un listado serían varias consultas por tarea.
  *
- * mi_inscripcion no se devuelve todavía: llegará con las inscripciones. La excepción es
- * TareaListadoAdminResource, que la devuelve siempre null: habrá que revisarla entonces.
+ * mi_inscripcion solo se devuelve si se ha cargado con Tarea::conInscripcionDe() o
+ * cargarInscripcionDe(). A diferencia de lo anterior, no se consulta aquí si falta: podría salir la
+ * inscripción de otra persona.
  *
  * @mixin Tarea
  */
@@ -37,13 +38,13 @@ class TareaResumenResource extends JsonResource
             'plazas_minimas' => $this->plazas_minimas,
             'plazas_maximas' => $this->plazas_maximas,
             'plazas_ocupadas' => $this->plazas_ocupadas,
-            /* Las reglas nunca dejan más confirmados que plazas; max() es una salvaguarda, porque el
-            contrato promete que nunca es negativo. */
-            'plazas_disponibles' => max(0, $this->plazas_maximas - $this->plazas_ocupadas),
+            'plazas_disponibles' => $this->plazasDisponibles(),
             'admite_lista_espera' => $this->admite_lista_espera,
             'antiguedad_minima' => $this->antiguedad_minima,
             /* Vacía significa abierta a todas las categorías. */
             'categorias_permitidas' => CategoriaResource::collection($this->categoriasPermitidas),
+            /* Null si nunca se ha inscrito. */
+            'mi_inscripcion' => $this->whenLoaded('inscripcionPropia', fn ($inscripcion) => new EstadoMiInscripcionResource($inscripcion)),
         ];
     }
 }

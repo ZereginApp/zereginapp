@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\CatalogoTareasController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\InscripcionController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\TareaController;
@@ -21,10 +23,19 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
     /* Limitador 'cambiar-contrasena' definido en AppServiceProvider: solo cuenta los fallos. */
     Route::put('/yo/contrasena', [PerfilController::class, 'cambiarContrasena'])->middleware('throttle:cambiar-contrasena');
+    Route::get('/yo/inscripciones', [InscripcionController::class, 'listar']);
 
     /* Catálogos de solo lectura, para filtros y formularios. */
     Route::get('/categorias', [CategoriaController::class, 'listar']);
     Route::get('/tipos-tarea', [TipoTareaController::class, 'listar']);
+
+    /* Tareas que ven los miembros, sin borradores. */
+    Route::get('/tareas', [CatalogoTareasController::class, 'listar']);
+    Route::get('/tareas/ocupacion', [CatalogoTareasController::class, 'ocupacion']);
+    /* Solo números, para que no capture /tareas/ocupacion. */
+    Route::get('/tareas/{tarea}', [CatalogoTareasController::class, 'mostrar'])->whereNumber('tarea');
+    Route::post('/tareas/{tarea}/inscripcion', [InscripcionController::class, 'inscribirse'])->whereNumber('tarea');
+    Route::delete('/tareas/{tarea}/inscripcion', [InscripcionController::class, 'cancelar'])->whereNumber('tarea');
 
     Route::middleware('admin')->prefix('/admin')->group(function () {
         /* Rutas de administración /api/admin/... . */
