@@ -39,3 +39,5 @@ entryPoints:
       aliasHeadersStrategy: delete  # Default: keep
       tls:
         certresolver: letsencrypt
+      middlewares:
+        - auth@file
