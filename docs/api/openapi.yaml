@@ -1369,7 +1369,14 @@ paths:
       operationId: listarHistorial
       tags: [Admin · Historial]
       summary: Historial de acciones (RF09)
-      description: En orden cronológico inverso (RF09.3). Los registros son de solo lectura (RF09.2).
+      description: |
+        De la acción más reciente a la más antigua (RF09.3) y, si empatan, por `id` descendente. Los
+        registros son de solo lectura: no hay ninguna operación para modificarlos ni borrarlos (RF09.2).
+
+        Los filtros se pueden combinar, y los enlaces de `links` los conservan. Un id que no existe da
+        200 con la lista vacía, no un error.
+
+        Los nombres y los títulos son los actuales, no los del momento de la acción.
       parameters:
         - name: tarea_id
           in: query
@@ -1377,7 +1384,7 @@ paths:
           schema: { type: integer }
         - name: usuario_id
           in: query
-          description: Acciones que afectan a este miembro.
+          description: Acciones que afectan a este miembro. No incluye las que hizo como administrador sobre otros.
           schema: { type: integer }
         - $ref: '#/components/parameters/Pagina'
       responses:
@@ -1395,6 +1402,7 @@ paths:
                         items: { $ref: '#/components/schemas/HistorialAccion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   # ---------------------------------------------------------------- Admin · Participación (CU14, mejora)
   /api/admin/participacion:
@@ -1815,6 +1823,8 @@ components:
         administrador: { $ref: '#/components/schemas/UsuarioResumen' }
         usuarios_afectados:
           type: array
+          description: |
+            Por apellidos, nombre e `id`. Vacía si se canceló una tarea sin inscritos.
           items: { $ref: '#/components/schemas/UsuarioResumen' }
         tarea:
           description: |
@@ -1836,7 +1846,9 @@ components:
         id: { type: integer }
         titulo: { type: string }
         inicio: { type: string, format: date-time }
-        eliminada: { type: boolean }
+        eliminada:
+          type: boolean
+          description: Si es true, la tarea ya no se puede consultar (404).
 
     # ------------------------------------------------ Participación (mejora)
     Compromiso:
