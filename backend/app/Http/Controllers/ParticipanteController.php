@@ -10,6 +10,7 @@ use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\AnadirParticipanteRequest;
+use App\Http\Requests\MoverParticipanteRequest;
 use App\Http\Resources\ParticipanteResource;
 use App\Models\Inscripcion;
 use App\Models\Tarea;
@@ -70,13 +71,7 @@ class ParticipanteController extends Controller
             $miembro = Usuario::query()->lockForUpdate()->findOrFail($miembroId);
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
 
-            /* Antes que las reglas: para ellas es solo una tarea sin publicar, que sí se puede
-            saltar. */
-            if ($tarea->estado === EstadoTarea::Cancelada) {
-                throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no admite participantes.');
-            }
-
-            $this->comprobarReglas($reglas->incumplidas($tarea, $miembro), $miembro, $confirmar);
+            $this->comprobarReglas($tarea, $miembro, $confirmar, $reglas);
 
             $inscripcion = $inscripciones->inscribir($tarea, $miembro, $administrador);
             $historial->registrar($administrador, TipoAccion::Anadir, $motivo, [$miembro], $tarea);
@@ -90,13 +85,65 @@ class ParticipanteController extends Controller
     }
 
     /**
-     * Detiene la acción si el miembro incumple una regla que no se puede saltar, aunque llegue
-     * confirmar, o si incumple otras y no llega.
-     *
-     * @param  list<Regla>  $incumplidas
+     * POST /api/admin/tareas/{tarea}/participantes/{usuario}/mover (moverParticipante). Cancela su
+     * inscripción en la tarea, confirmada o en espera, y lo inscribe en la de destino con las mismas
+     * reglas que al añadirlo. Si el destino está lleno y admite lista de espera, queda en espera,
+     * aunque en el origen estuviera confirmado.
      */
-    private function comprobarReglas(array $incumplidas, Usuario $miembro, bool $confirmar): void
+    public function mover(MoverParticipanteRequest $request, Tarea $tarea, Usuario $usuario, ReglasInscripcion $reglas, Inscripciones $inscripciones, Historial $historial): ParticipanteResource
     {
+        /** @var Usuario $administrador */
+        $administrador = $request->user();
+        $destinoId = (int) $request->validated('tarea_destino_id');
+        $motivo = $request->validated('motivo');
+        $confirmar = $request->boolean('confirmar');
+
+        $movida = DB::transaction(function () use ($tarea, $usuario, $administrador, $destinoId, $motivo, $confirmar, $reglas, $inscripciones, $historial) {
+            $miembro = Usuario::query()->lockForUpdate()->findOrFail($usuario->getKey());
+            /* Después del miembro y siempre por id, para que dos movimientos cruzados no se esperen el
+            uno al otro. */
+            $tareas = Tarea::query()->orderBy('id')->lockForUpdate()->findOrFail([$tarea->getKey(), $destinoId])->keyBy('id');
+            $origen = $tareas[$tarea->getKey()];
+            $destino = $tareas[$destinoId];
+
+            $inscripcion = $miembro->inscripciones()
+                ->whereBelongsTo($origen)
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
+                ->first();
+
+            if ($inscripcion === null) {
+                throw new OperacionNoPermitida(CodigoOperacion::NoEsParticipante, 'El miembro no está inscrito en la tarea de origen.');
+            }
+
+            /* Antes de comprobar el destino, para que la inscripción de origen ya no cuente como
+            solapamiento. Si el destino se rechaza o hay avisos, la transacción deshace también la
+            cancelación y la promoción. */
+            $inscripciones->cancelar($inscripcion, $origen);
+
+            $this->comprobarReglas($destino, $miembro, $confirmar, $reglas);
+
+            $movida = $inscripciones->inscribir($destino, $miembro, $administrador);
+            $historial->registrar($administrador, TipoAccion::Mover, $motivo, [$miembro], $origen, $destino);
+
+            return $movida;
+        }, attempts: 3);
+
+        return new ParticipanteResource(Inscripcion::query()->comoParticipante()->findOrFail($movida->getKey()));
+    }
+
+    /**
+     * Detiene la acción si la tarea no admite al miembro: si está cancelada, si él incumple una regla
+     * que no se puede saltar, aunque llegue confirmar, o si incumple otras y no llega.
+     */
+    private function comprobarReglas(Tarea $tarea, Usuario $miembro, bool $confirmar, ReglasInscripcion $reglas): void
+    {
+        /* Antes que las reglas: para ellas es solo una tarea sin publicar, que sí se puede saltar. */
+        if ($tarea->estado === EstadoTarea::Cancelada) {
+            throw new OperacionNoPermitida(CodigoOperacion::TareaCancelada, 'Una tarea cancelada no admite participantes.');
+        }
+
+        $incumplidas = $reglas->incumplidas($tarea, $miembro);
+
         foreach ($incumplidas as $regla) {
             if ($regla->codigo->esConfirmable()) {
                 continue;

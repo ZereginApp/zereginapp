@@ -68,5 +68,6 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 
         Route::get('/tareas/{tarea}/participantes', [ParticipanteController::class, 'listar']);
         Route::post('/tareas/{tarea}/participantes', [ParticipanteController::class, 'anadir']);
+        Route::post('/tareas/{tarea}/participantes/{usuario}/mover', [ParticipanteController::class, 'mover']);
     });
 });
