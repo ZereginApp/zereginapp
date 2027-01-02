@@ -27,8 +27,8 @@ class CerrarOtrasSesionesTest extends TestCase
 
     public function test_cierra_las_sesiones_del_usuario_salvo_la_indicada(): void
     {
-        $usuario = Usuario::factory()->create();
-        $otro = Usuario::factory()->create();
+        $usuario = Usuario::factory()->create(['remember_token' => 'token-usuario']);
+        $otro = Usuario::factory()->create(['remember_token' => 'token-otro']);
         $this->crearSesion('actual', $usuario);
         $this->crearSesion('movil', $usuario);
         $this->crearSesion('portatil', $usuario);
@@ -40,6 +40,8 @@ class CerrarOtrasSesionesTest extends TestCase
         $this->assertDatabaseMissing('sessions', ['id' => 'movil']);
         $this->assertDatabaseMissing('sessions', ['id' => 'portatil']);
         $this->assertDatabaseHas('sessions', ['id' => 'ajena']);
+        $this->assertNull($usuario->fresh()->remember_token);
+        $this->assertSame('token-otro', $otro->fresh()->remember_token);
     }
 
     /**
@@ -48,8 +50,8 @@ class CerrarOtrasSesionesTest extends TestCase
      */
     public function test_cerrar_todas_no_deja_ninguna_del_usuario(): void
     {
-        $usuario = Usuario::factory()->create();
-        $otro = Usuario::factory()->create();
+        $usuario = Usuario::factory()->create(['remember_token' => 'token-usuario']);
+        $otro = Usuario::factory()->create(['remember_token' => 'token-otro']);
         $this->crearSesion('actual', $usuario);
         $this->crearSesion('movil', $usuario);
         $this->crearSesion('ajena', $otro);
@@ -58,6 +60,8 @@ class CerrarOtrasSesionesTest extends TestCase
 
         $this->assertDatabaseMissing('sessions', ['user_id' => $usuario->id]);
         $this->assertDatabaseHas('sessions', ['id' => 'ajena']);
+        $this->assertNull($usuario->fresh()->remember_token);
+        $this->assertSame('token-otro', $otro->fresh()->remember_token);
     }
 
     /**

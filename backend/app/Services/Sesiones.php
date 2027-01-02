@@ -44,6 +44,10 @@ class Sesiones
 
     private function cerrar(Usuario $usuario, ?string $excepto): void
     {
+        /* Se invalida también el remember_token para que una cookie persistente antigua
+        no vuelva a abrir sesión (por ejemplo, en otros dispositivos o si el miembro se reactiva). */
+        $usuario->forceFill(['remember_token' => null])->save();
+
         if (config('session.driver') !== 'database') {
             Log::warning('No se han cerrado las sesiones del usuario: el driver de sesión no es "database".', [
                 'usuario_id' => $usuario->id,

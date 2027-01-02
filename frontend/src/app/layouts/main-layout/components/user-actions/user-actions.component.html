@@ -14,7 +14,7 @@
         BOTÓN DE MODO USUARIO/ADMINISTRADOR
     ================================================ --> 
 
-    @if (modo === 'usuario') {
+    @if (modo === 'usuario' && auth.esAdmin()) {
 
         <!-- Acceso al modo administrador (Visible desde el modo usuario. Habrá que decirle por lógica también 
             que este sólo lo muestre a usuarios logueados con permisis de administrador)
@@ -40,7 +40,7 @@
         <!-- Acceso al modo usuario (Visible desde el modo usuario)-->
         <!-- LÓGICA ANGULAR: Tendrá que sustituirse "BST-P-0001" por el id del usuario logueado -->
         <a 
-            [routerLink]="['/usuario/inicio', 'BST-P-0001']" 
+            [routerLink]="['/usuario/tareas']" 
             class="boton-gris-intenso boton-base-icono"
         >
             

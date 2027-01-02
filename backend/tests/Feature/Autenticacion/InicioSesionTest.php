@@ -3,7 +3,9 @@
 namespace Tests\Feature\Autenticacion;
 
 use App\Models\Usuario;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -167,7 +169,45 @@ class InicioSesionTest extends TestCase
             /* El limitador lee el email antes de la validación: con un array respondía 500. */
             'email que no es texto' => [['email' => ['ane@example.com'], 'contrasena' => self::CONTRASENA], 'email'],
             'sin contraseña' => [['email' => 'ane@example.com'], 'contrasena'],
+            'recordar no booleano' => [['email' => 'ane@example.com', 'contrasena' => self::CONTRASENA, 'recordar' => 'si'], 'recordar'],
         ];
+    }
+
+    public function test_sin_recordar_la_cookie_de_sesion_expira_al_cerrar_y_no_crea_cookie_remember(): void
+    {
+        $usuario = Usuario::factory()->create();
+        /** @var SessionGuard $guard */
+        $guard = Auth::guard('web');
+
+        $respuesta = $this->postJson('/api/login', [
+            'email' => $usuario->email,
+            'contrasena' => self::CONTRASENA,
+            'recordar' => false,
+        ]);
+
+        $respuesta->assertOk()
+            ->assertCookieMissing($guard->getRecallerName());
+        $this->assertSame(0, $respuesta->getCookie(config('session.cookie'))->getExpiresTime());
+        $this->assertNull($usuario->fresh()->remember_token);
+    }
+
+    public function test_con_recordar_crea_cookie_persistente(): void
+    {
+        $usuario = Usuario::factory()->create();
+        /** @var SessionGuard $guard */
+        $guard = Auth::guard('web');
+
+        $respuesta = $this->postJson('/api/login', [
+            'email' => $usuario->email,
+            'contrasena' => self::CONTRASENA,
+            'recordar' => true,
+        ]);
+
+        $respuesta->assertOk();
+        $cookieRecaller = $respuesta->getCookie($guard->getRecallerName());
+        $this->assertNotNull($cookieRecaller);
+        $this->assertGreaterThan(0, $cookieRecaller->getExpiresTime());
+        $this->assertNotNull($usuario->fresh()->remember_token);
     }
 
     /**

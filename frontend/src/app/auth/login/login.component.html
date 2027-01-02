@@ -83,6 +83,7 @@
                         autocomplete="username"
                         required
                         placeholder="ejemplo@correo.com"
+                        [(ngModel)]="email"
                     >
 
                 </div>
@@ -110,6 +111,7 @@
                         autocomplete="current-password"
                         required
                         placeholder="Introduce tu contraseña"
+                        [(ngModel)]="contrasena"
                     >
 
                     <!-- Botón para mostrar/ocultar contraseña -->
@@ -146,6 +148,7 @@
                     id="mantener-sesion"
                     type="checkbox"
                     name="mantenerSesion"
+                    [(ngModel)]="mantenerSesion"
                 >
 
                 <label for="mantener-sesion">Mantener sesión activa</label>
@@ -157,16 +160,16 @@
             <button
                 type="submit"
                 class="boton-base-sin-icono boton-azul-intenso font-bold"
+                [disabled]="cargando"
             >
-                Iniciar sesión
+                {{ cargando ? 'Iniciando sesión...' : 'Iniciar sesión'}}
             </button>
 
         </form>
 
         <!-- ================================================
-             MENSAJE DE ERROR (Login incorrecto)
         ================================================ -->
-        <div class="aviso-sin-borde aviso-rojo hidden">
+        <div class="aviso-sin-borde aviso-rojo" *ngIf="mensajeError">
 
             <svg xmlns="http://www.w3.org/2000/svg" class="icono-pequeno" viewBox="0 0 16 16">
 
@@ -175,7 +178,7 @@
             
             </svg>
             
-            <span>La dirección de correo electrónico o la contraseña no son correctos</span>
+            <span>{{mensajeError}}</span>
         
         </div>
 

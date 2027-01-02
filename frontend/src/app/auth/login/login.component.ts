@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { Auth } from '../../services/auth/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -10,7 +12,7 @@ import { Router } from '@angular/router';
 
 export class Login {
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private auth: Auth) {}
 
   /*-------- INICIAR EL COMPONENTE CON SUS MODALES OCULTOS -------- */
 
@@ -37,24 +39,46 @@ export class Login {
 
   /*----------------- LÓGICA PARA INICIO DE SESIÓN ---------------- */  
 
+    email = '';
+    contrasena = '';
+    mantenerSesion = false;
+    cargando = false;
+    mensajeError = '';
+
     iniciarSesion(event: Event): void {
 
       // Evita que el formulario recargue la página
       event.preventDefault();
 
-      // TODO: AQUÍ SE INTRODUCIRÁ LA LÓGICA REAL DE AUTENTICACIÓN
-      // Comprobar correo electrónico y contraseña.
-      // Verificar si el usuario existe y tiene permisos de acceso.
-      /* Verificar si el usuario es un participante raso o un administrador y guardarlo
-         en el sessionStorage para que pueda visualizar o no el botón de modo administrador,
-         además de pasar información sobre la persona logueada a los componetnes del modo usuario
-         o admin.*/
-      /* Verificar si el usuario ha marcado el check de Mantener sesion activa. En caso de ser así,
-         guardar el usuario en el localStorage para que no le vuelva a pedir login en las siguientes 
-         ocasiones*/
+      if(this.cargando || !this.email.trim()|| !this.contrasena){
+        return
+      }
 
-      // Redirección provisional al inicio del usuario
-      this.router.navigate(['/usuario/inicio/BST-P-0001']);
+      this.mensajeError = '';
+      this.cargando = true;
+
+      this.auth.iniciarSesion({
+        email: this.email.trim(),
+        contrasena: this.contrasena,
+        recordar: this.mantenerSesion,
+      }).subscribe({
+        next: () => {
+          this.cargando = false;
+          this.router.navigate([this.auth.rutaInicioPorRol()])
+        },
+        error: (err: HttpErrorResponse) => {
+          this.cargando = false;
+          if(err.status === 422) {
+            this.mensajeError = 'La dirección de correo electrónico o la contraseña no son correctos.'
+          } else if (err.status === 403) {
+            this.mensajeError = 'Tu cuenta está dada de baja. Contacta con la junta.'
+          } else if (err.status === 429) {
+            this.mensajeError = 'Demasiados intentos. Espera un minuto.'
+          } else {
+            this.mensajeError = 'No se ha podido conectar con el servidor. Inténtalo de nuevo.'
+          }
+        }
+      })
 
     }
 

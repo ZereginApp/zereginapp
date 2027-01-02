@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { ActivarCuenta } from './activar-cuenta/activar-cuenta.component';
 import { Login } from './login/login.component';
+import { guestGuard } from '../guards/guest.guard';
 
 const routes: Routes = [
   {
@@ -11,7 +12,8 @@ const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login
+    component: Login,
+    canActivate: [guestGuard]
   }
 ];
 
