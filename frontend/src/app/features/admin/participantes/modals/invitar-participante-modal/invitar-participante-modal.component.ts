@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
-import { Output, EventEmitter } from '@angular/core';
-import { CalendarioService } from '../../../../../services/calendario/calendario.service';
-import { calcularAntiguedad } from '../../../../../models/participante.model';
+import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Categoria, Rol } from '../../../../../models/usuario-actual.model';
+import { Usuario } from '../../../../../models/usuario-admin.model';
+import { UsuariosService } from '../../../../../services/usuarios/usuarios.service';
+import { CatalogosService } from '../../../../../services/catalogos/catalogos.service';
 
 @Component({
   selector: 'app-invitar-participante-modal',
@@ -10,120 +12,126 @@ import { calcularAntiguedad } from '../../../../../models/participante.model';
   styleUrl: './invitar-participante-modal.component.css',
 })
 
-export class InvitarParticipanteModal {
+export class InvitarParticipanteModal implements OnInit {
 
-    /*--------------------------- COMUNICACIÓN --------------------------*/
+    @Output() cerrarInvitacion = new EventEmitter<void>();
+    @Output() usuarioCreado = new EventEmitter<Usuario>();
 
-        // Evento para cerrar el modal de invitación.
-        @Output() cerrarInvitacion = new EventEmitter<void>();
+    categorias: Categoria[] = [];
+    anioActual: number = new Date().getFullYear();
 
-    /*-------------------------------------------------------------------*/
+    nombre: string = '';
+    apellidos: string = '';
+    email: string = '';
+    categoriaId: number | null = null;
+    rol: Rol = 'miembro';
+    anioIngreso: number = this.anioActual;
+    contrasenaProvisional: string = '';
+    mostrarContrasena: boolean = false;
 
+    guardando: boolean = false;
+    mostrarResultado: boolean = false;
+    mensajeError: string = '';
+    erroresCampos: Record<string, string[]> = {};
+    miembroCreado: Usuario | null = null;
 
-    /*--------------------- FECHA MÁXIMA DE INGRESO ---------------------*/
+    constructor(
+        private usuariosService: UsuariosService,
+        private catalogosService: CatalogosService,
+        private cdr: ChangeDetectorRef
+    ) {}
 
-        // Fecha máxima permitida para el ingreso de un participante.
-        fechaMaximaIngreso: string = '';
+    ngOnInit(): void {
+        this.catalogosService.listarCategorias().subscribe({
+            next: (categorias) => {
+                this.categorias = categorias;
+                if (this.categoriaId === null && categorias.length > 0) {
+                    this.categoriaId = categorias[0].id;
+                }
+                this.cdr.markForCheck();
+            },
+            error: () => {
+                this.mensajeError = 'No se han podido cargar las categorías.';
+                this.cdr.markForCheck();
+            },
+        });
+    }
 
-        constructor(private calendarioService: CalendarioService) {
+    get formularioValido(): boolean {
+        return Boolean(
+            this.nombre.trim() &&
+            this.apellidos.trim() &&
+            this.email.trim() &&
+            this.categoriaId !== null &&
+            this.anioIngreso >= 1901 &&
+            this.anioIngreso <= this.anioActual &&
+            this.contrasenaProvisional.length >= 8
+        );
+    }
 
-            const fechaActual = this.calendarioService.fechaActual;
+    limpiarErrores(): void {
+        this.mensajeError = '';
+        this.erroresCampos = {};
+    }
 
-            // Formato YYYY-MM-DD para el input type="date".
-            this.fechaMaximaIngreso = [
-                fechaActual.getFullYear(),
-                String(fechaActual.getMonth() + 1).padStart(2, '0'),
-                String(fechaActual.getDate()).padStart(2, '0')
-            ].join('-');
+    alternarContrasena(): void {
+        this.mostrarContrasena = !this.mostrarContrasena;
+    }
 
+    private obtenerPrimerError(errores: Record<string, string[]>): string {
+        const primerCampo = Object.keys(errores)[0];
+        return primerCampo && errores[primerCampo]?.length ? errores[primerCampo][0] : '';
+    }
+
+    generarInvitacion(event: Event): void {
+        event.preventDefault();
+
+        if (this.guardando || !this.formularioValido || this.categoriaId === null) {
+            return;
         }
 
-    /*-------------------------------------------------------------------*/
+        this.limpiarErrores();
+        this.mostrarResultado = false;
+        this.guardando = true;
 
+        this.usuariosService
+            .crear({
+                nombre: this.nombre.trim(),
+                apellidos: this.apellidos.trim(),
+                email: this.email.trim(),
+                rol: this.rol,
+                categoria_id: Number(this.categoriaId),
+                anio_ingreso: Number(this.anioIngreso),
+                contrasena_provisional: this.contrasenaProvisional,
+            })
+            .subscribe({
+                next: (usuario) => {
+                    this.guardando = false;
+                    this.miembroCreado = usuario;
+                    this.mostrarResultado = true;
+                    this.usuarioCreado.emit(usuario);
 
-    /*--------------------- RESULTADO DE LA INVITACIÓN ------------------*/
+                    this.nombre = '';
+                    this.apellidos = '';
+                    this.email = '';
+                    this.contrasenaProvisional = '';
+                    this.anioIngreso = this.anioActual;
+                    this.cdr.markForCheck();
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.guardando = false;
 
-        // Datos del participante que se acaba de invitar.
-        nombreInvitado: string = '';
-        apellidosInvitado: string = '';
-        categoriaInvitado: string = '';
-        rolInvitado: string = '';
-        fechaAltaInvitado: string = '';
-        antiguedadInvitado: number = 0;
-
-        // Controla si se muestra el resultado de la invitación.
-        mostrarResultado: boolean = false;
-
-    /*-------------------------------------------------------------------*/
-
-
-    /*-------------------- VALIDACIÓN DEL FORMULARIO --------------------*/
-
-        // Indica si todos los campos obligatorios del formulario son válidos.
-        formularioCompleto: boolean = false;
-
-        // Comprueba si todos los campos del formulario están correctamente rellenados.
-        actualizarEstadoFormulario(formulario: HTMLFormElement): void {
-            this.formularioCompleto = formulario.checkValidity();
-        }
-
-    /*-------------------------------------------------------------------*/
-
-
-    /*--------------------- GENERACIÓN DE LA INVITACIÓN -----------------*/
-
-        async generarInvitacion(event: Event): Promise<void> {
-
-            event.preventDefault();
-
-            const formulario = event.currentTarget as HTMLFormElement;
-
-            // Comprobar que todos los campos obligatorios son válidos.
-            if (!formulario.checkValidity()) {
-                formulario.reportValidity();
-                return;
-            }
-
-            const datos = new FormData(formulario);
-
-            // Recoger la fecha de ingreso.
-            const fechaAlta = datos.get('fechaAlta') as string;
-
-            // Comprobar que la fecha no sea posterior a la fecha actual del calendario.
-            if (fechaAlta > this.fechaMaximaIngreso) {
-
-                const campoFecha = formulario.elements.namedItem('fechaAlta') as HTMLInputElement;
-
-                campoFecha.setCustomValidity(
-                    'La fecha de ingreso no puede ser posterior a la fecha actual.'
-                );
-
-                campoFecha.reportValidity();
-                campoFecha.setCustomValidity('');
-
-                return;
-            }
-
-            // Recoger los datos introducidos por el administrador.
-            this.nombreInvitado = datos.get('nombre') as string;
-            this.apellidosInvitado = datos.get('apellidos') as string;
-            this.categoriaInvitado = datos.get('categoria') as string;
-            this.rolInvitado = datos.get('rol') as string;
-            this.fechaAltaInvitado = fechaAlta;
-
-            // Calcular la antigüedad tomando como referencia la fecha actual del calendario.
-            this.antiguedadInvitado = calcularAntiguedad(
-                { fechaAlta: this.fechaAltaInvitado },
-                this.calendarioService.fechaActual
-            );
-
-            // TODO: Generar el código de invitación y crear al participante en la BBDD.
-
-            // Cuando todo haya terminado, mostramos la ventana con el token.
-            this.mostrarResultado = true;
-
-        }
-
-    /*-------------------------------------------------------------------*/
-
+                    if (err.status === 422) {
+                        this.erroresCampos = err.error?.errors ?? {};
+                        this.mensajeError =
+                            this.obtenerPrimerError(this.erroresCampos) ||
+                            err.error?.message ||
+                            'Revisa los datos introducidos.';
+                    } else {
+                        this.mensajeError = 'No se ha podido dar de alta al participante. Inténtalo de nuevo.';
+                    }
+                    this.cdr.markForCheck();
+                },
+            });
+    }
 }

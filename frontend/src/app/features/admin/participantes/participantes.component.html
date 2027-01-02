@@ -31,9 +31,9 @@
         <app-tarjeta-resumen
             titulo="CENSO TOTAL"
             color="azul"
-            dato1 ="28"
-            coletilla1 = "personas censadas"
-            comentario = "Miembros de Basatiak"
+            [dato1]="meta.total.toString()"
+            coletilla1="personas censadas"
+            comentario="Miembros de Basatiak"
         >
 
             <!-- ICONO -->
@@ -50,15 +50,13 @@
 
         <!-- TARJETA 2 -->
         <app-tarjeta-resumen
-            titulo="PLAZAS OCUPADAS"
+            titulo="POR CATEGORÍA"
             color="verde"
-            dato1 ="14"
-            coletilla1 = "(50%)"
-            etiqueta1 = "Blusas"
-            dato2 ="14"
-            coletilla2 = "(50%)"
-            etiqueta2 = "Neskas"
-            comentario = "Representación paritaria"
+            [dato1]="totalPrimeraCategoria.toString()"
+            [etiqueta1]="categorias[0]?.nombre || 'Blusa'"
+            [dato2]="totalSegundaCategoria.toString()"
+            [etiqueta2]="categorias[1]?.nombre || 'Neska'"
+            comentario="Distribución en página actual"
         >
 
             <!-- ICONO -->
@@ -73,11 +71,11 @@
 
         <!-- TARJETA 3 -->
         <app-tarjeta-resumen
-            titulo="SIN ASIGNACIÓN"
+            titulo="ADMINISTRADORES"
             color="naranja"
-            dato1 ="7"
-            coletilla1 = "(25% sin tareas)"
-            comentario = "A la espera de ser asignados"
+            [dato1]="totalAdministradores.toString()"
+            coletilla1="en esta página"
+            comentario="Miembros con rol de administración"
         >
 
             <!-- ICONO -->
@@ -92,11 +90,11 @@
 
         <!-- TARJETA 4 -->
         <app-tarjeta-resumen
-            titulo="PENDIENTE ACCESO"
+            titulo="ACTIVOS"
             color="gris"
-            dato1 ="3"
-            coletilla1 = "pendientes"
-            comentario = "Sin aceptar la invitación"
+            [dato1]="totalActivos.toString()"
+            coletilla1="activos"
+            [comentario]="incluirBajas ? totalDadosDeBaja + ' dados de baja en esta página' : 'Solo miembros activos'"
         >
 
             <!-- ICONO -->
@@ -118,16 +116,16 @@
     <!-- ====================================================== -->
 
     <app-seccion-tabla
-        titulo = "LISTA DE PARTICIPANTES"
+        titulo="LISTA DE PARTICIPANTES"
         filtroTexto="Filtrar por nombre, apellidos o e-mail"
-        [filtrosBoton] = "[
-            { nombre: 'Todas', cantidad: 28, color: 'text-gris-fuerte', tamano: 'Pequeño' },
-            { nombre: 'Blusas', cantidad: 14, color: 'text-gris-fuerte', tamano: 'Pequeño' },
-            { nombre: 'Neskas', cantidad: 14, color: 'text-gris-fuerte', tamano: 'Pequeño' },
-            { nombre: 'Sin tarea', cantidad: 7, color: 'text-rojo-fuerte', tamano: 'Pequeño' },
-            { nombre: 'Invitación', cantidad: 3, color: 'text-gris-fuerte', tamano: 'Pequeño' }
-        ]"
+        [filtrosBoton]="filtrosBoton"
+        (textoCambiado)="alCambiarBusqueda($event)"
+        (filtroSeleccionado)="alSeleccionarFiltro($event)"
     >
+        <div *ngIf="mensajeError" class="aviso-sin-borde aviso-rojo mb-3">
+            <span>{{ mensajeError }}</span>
+        </div>
+
         <app-tabla>
 
             <thead
@@ -146,15 +144,29 @@
 
             <tbody>
 
-                @for (participante of participantes; track participante.id) {
+                @if (cargando) {
+                    <tr>
+                        <td colspan="7" class="text-center py-6 text-gris-fuerte">
+                            Cargando participantes...
+                        </td>
+                    </tr>
+                } @else if (participantesFiltrados.length === 0) {
+                    <tr>
+                        <td colspan="7" class="text-center py-6 text-gris-fuerte">
+                            No se han encontrado participantes con los filtros aplicados.
+                        </td>
+                    </tr>
+                } @else {
+                    @for (participante of participantesFiltrados; track participante.id) {
 
-                    <tr
-                        appFilaTablaParticipantes
-                        [participante]="participante"
-                        [compromisoMin]="5"
-                        tipoCompromisoMin="horas"
-                    ></tr>
+                        <tr
+                            appFilaTablaParticipantes
+                            [participante]="participante"
+                            [compromisoMin]="5"
+                            tipoCompromisoMin="horas"
+                        ></tr>
 
+                    }
                 }
 
             </tbody>
@@ -166,10 +178,12 @@
             <div
                 appPieTabla
                 tipoElemento="participante"
-                [numeroElementos]="28"
-                [maxElementosPagina]="7"
-                informacionEstado="Coordinación sincronizada hace 2 min. - 19 voluntarios activos registrados"
-                textoBotonPrincipal="Invitar participante"
+                [numeroElementos]="meta.total"
+                [maxElementosPagina]="meta.per_page"
+                [paginaActual]="meta.current_page"
+                [informacionEstado]="informacionEstadoTabla"
+                textoBotonPrincipal="Dar de alta participante"
+                (paginaCambiada)="cambiarPagina($event)"
                 (accionPrincipal)="mostrarInvitacionModal = true"
                 (exportar)="exportarPDF()"
             >
@@ -193,9 +207,10 @@
         VENTANAS MODALES
     ================================================ -->
 
-    <!-- Ventana modal para invitar a una persona participante -->
+    <!-- Ventana modal para dar de alta a una persona participante -->
     <app-invitar-participante-modal
         *ngIf="mostrarInvitacionModal"
+        (usuarioCreado)="alCrearUsuario()"
         (cerrarInvitacion)="mostrarInvitacionModal = false">
     </app-invitar-participante-modal>
 

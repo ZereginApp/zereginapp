@@ -48,7 +48,7 @@ export class PieTabla {
     // VARIABLES DE PAGINACIÓN 
 
         // Página seleccionada actualmente.
-        paginaActual: number = 1;
+        @Input() paginaActual: number = 1;
 
         // Calcular automáticamente el número total de páginas.
         get totalPaginas(): number {

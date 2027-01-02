@@ -17,7 +17,8 @@
     @if (filtroTexto != "") {
         
         <app-filtro-texto
-            [filtroTexto] = "filtroTexto"
+            [filtroTexto]="filtroTexto"
+            (textoCambiado)="textoCambiado.emit($event)"
         >
         </app-filtro-texto>
     
@@ -26,7 +27,8 @@
     @if (filtrosBoton.length > 0) {
         
         <app-filtros-boton
-            [filtrosBoton] = filtrosBoton
+            [filtrosBoton]="filtrosBoton"
+            (filtroSeleccionado)="filtroSeleccionado.emit($event)"
         >
         </app-filtros-boton>
     
