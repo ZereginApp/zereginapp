@@ -21,7 +21,9 @@ info:
     - Fechas en ISO 8601 con el desfase de Madrid: `2027-08-05T10:00:00+02:00`.
       Fechas sin hora: `2027-08-05`.
     - Errores de validación: formato estándar de Laravel (422 con `message` y `errors`).
-    - Reglas de inscripción incumplidas: 422 con `motivos`, una lista de códigos (`CodigoRegla`).
+    - Reglas de inscripción o de cancelación incumplidas: 422 con `motivos`, una lista de objetos
+      `Regla` con `codigo` y `mensaje`, como los `avisos` del 409. El detalle de una tarea también
+      tiene `motivos`, pero allí son solo los códigos (`CodigoRegla`).
     - Acciones del administrador que se saltan reglas: patrón de confirmación en dos pasos.
       Sin `confirmar`, la API responde 409 con los `avisos`; el frontend los muestra y repite
       la petición con `confirmar: true`.
@@ -428,7 +430,13 @@ paths:
       operationId: obtenerTarea
       tags: [Catálogo]
       summary: Detalle de una tarea (RF03.4, RF03.5)
-      description: Incluye si el usuario puede inscribirse y, si no, los motivos.
+      description: |
+        Incluye si el usuario puede inscribirse y, si no, todos los motivos, no solo el primero.
+
+        Devuelve las mismas tareas que `GET /api/tareas`: las publicadas, y las canceladas en las que
+        tiene inscripción. Un borrador, una tarea eliminada o una cancelada en la que nunca se ha
+        inscrito responden 404, igual que un id que no existe. También para un administrador, que
+        ve los borradores en `GET /api/admin/tareas/{tarea}`.
       responses:
         '200':
           description: Detalle de la tarea.
@@ -928,8 +936,8 @@ paths:
       description: |
         Lo usa el panel de administración para abrir y editar una tarea. A diferencia de
         `GET /api/tareas/{tarea}`, devuelve también los borradores (RF03.7 solo los oculta a los miembros).
-        `puede_inscribirse` y `motivos` se calculan para el administrador que hace la petición.
-        Una tarea eliminada da 404.
+        `mi_inscripcion`, `puede_inscribirse` y `motivos` se calculan para el administrador que hace la
+        petición, en esta y en las demás operaciones que devuelven `TareaDetalle`. Una tarea eliminada da 404.
       responses:
         '200':
           description: Detalle de la tarea.
@@ -1597,10 +1605,16 @@ components:
             limite_inscripcion: { type: string, format: date-time }
             limite_cancelacion: { type: string, format: date-time }
             en_espera: { type: integer }
-            puede_inscribirse: { type: boolean }
+            puede_inscribirse:
+              type: boolean
+              description: |
+                Si el usuario de la sesión cumple todas las reglas. También es true si no quedan plazas y
+                la tarea admite lista de espera: en ese caso la inscripción quedaría `en_espera`.
             motivos:
               type: array
-              description: Vacía si `puede_inscribirse` es true (RF03.5).
+              description: |
+                Todas las reglas que incumple (RF03.5); vacía si `puede_inscribirse` es true. Si ya está
+                inscrito, solo contiene `ya_inscrito`.
               items: { $ref: '#/components/schemas/CodigoRegla' }
             responsable:
               x-mejora: true
@@ -1800,6 +1814,9 @@ components:
         message: { type: string, examples: ["No puedes inscribirte en esta tarea."] }
         motivos:
           type: array
+          description: |
+            Todas las reglas incumplidas. Al inscribirse, los mismos códigos y en el mismo orden que
+            `motivos` en el detalle de la tarea.
           items: { $ref: '#/components/schemas/Regla' }
     AvisosReglas:
       type: object

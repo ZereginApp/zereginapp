@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ListarTareasRequest;
 use App\Http\Requests\ObtenerOcupacionRequest;
 use App\Http\Resources\OcupacionResource;
+use App\Http\Resources\TareaDetalleResource;
 use App\Http\Resources\TareaResumenResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
+use App\Services\ReglasInscripcion;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -43,6 +46,21 @@ class CatalogoTareasController extends Controller
             ->get();
 
         return TareaResumenResource::collection($tareas);
+    }
+
+    /**
+     * GET /api/tareas/{tarea} (obtenerTarea). El detalle, con lo que impide al usuario inscribirse
+     * Una tarea que no puede ver responde el mismo 404 que un id que no existe, para no
+     * revelar que hay un borrador. Por eso no usa route model binding, que la buscaría sin ese filtro.
+     */
+    public function mostrar(Request $request, string $tarea, ReglasInscripcion $reglas): TareaDetalleResource
+    {
+        /** @var Usuario $usuario */
+        $usuario = $request->user();
+
+        $visible = Tarea::query()->visiblesPara($usuario)->findOrFail($tarea);
+
+        return new TareaDetalleResource($visible->cargarDetallePara($usuario), $reglas->incumplidas($visible, $usuario));
     }
 
     /**
