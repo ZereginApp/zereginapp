@@ -1,0 +1,123 @@
+---
+services:
+  traefik:
+    container_name: traefik
+    image: "traefik:v3"
+    environment:
+      - DUCKDNS_TOKEN=${DUCKDNS_TOKEN}
+      - TZ=Europe/Madrid
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro #Socket de docker: Lo usa traefik para conectarse con docker. Qué contenedores hay y cuales tiene que exponer :)
+      - /opt/docker/zereginapp/traefik/traefik.yml:/etc/traefik/traefik.yml #Config estática de traefik
+      - /opt/docker/zereginapp/traefik/config-dynamic.yml:/etc/traefik/config-dynamic.yml #Config dinámica
+      - /opt/docker/zereginapp/traefik/certs:/certs #Donde se guardan los certificados que se generan para los servicios que tenemos expuestos
+      - /opt/docker/zereginapp/traefik/usuarios.htpasswd:/etc/traefik/usuarios.htpasswd
+    ports:
+      - 80:80
+      - 443:443
+    networks:
+      - frontend-network
+
+  nginx:
+    container_name: nginx
+    image: "nginx:1"
+    environment:
+      - TZ=Europe/Madrid
+    restart: unless-stopped
+    networks:
+      - frontend-network
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.nginx.rule: "Host(`zereginapp.duckdns.org`)"
+      traefik.http.routers.nginx.entrypoints: https
+      traefik.http.routers.nginx.priority: 10
+      traefik.http.routers.nginx.tls.certresolver: letsencrypt
+      traefik.http.services.nginx.loadbalancer.server.port: 80
+    volumes:
+      - /opt/docker/zereginapp/nginx/conf.d:/etc/nginx/conf.d
+      - /opt/docker/zereginapp/nginx/html:/var/www/html
+
+  nginx-php:
+    container_name: nginx-php
+    image: "nginx:1"
+    environment:
+      - TZ=Europe/Madrid
+    restart: unless-stopped
+    networks:
+      - frontend-network
+      - backend-network
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.nginx-php.rule: "Host(`zereginapp.duckdns.org`) && (Path(`/api`) || Path(`/sanctum`) || PathPrefix(`/api/`) || PathPrefix(`/sanctum/`))"
+      traefik.http.routers.nginx-php.entrypoints: https
+      traefik.http.routers.nginx-php.priority: 100
+      traefik.http.routers.nginx-php.tls.certresolver: letsencrypt
+      traefik.http.services.nginx-php.loadbalancer.server.port: 80
+    volumes:
+      - /opt/docker/zereginapp/nginx-php/conf.d:/etc/nginx/conf.d
+      - /opt/docker/zereginapp/nginx-php/html:/var/www/html
+
+  php:
+    container_name: php
+    image: "php:8.5-fpm"
+    environment:
+      - TZ=Europe/Madrid
+      # Variables de entorno para la conexion a DB
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_USERNAME=${MYSQL_USER}
+      - DB_PASSWORD=${MYSQL_PASSWORD}
+      - DB_DATABASE=zereginapp
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if ! php -m | grep -qi '^pdo_mysql$$'; then
+          docker-php-ext-install pdo_mysql
+        fi
+        exec php-fpm
+    restart: unless-stopped
+    volumes:
+      - /opt/docker/zereginapp/nginx-php/html:/var/www/html
+    networks:
+      - backend-network
+      - database-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    container_name: mysql
+    image: "mysql:8.4"
+    environment:
+      - TZ=Europe/Madrid
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=zereginapp
+      - MYSQL_USER=${MYSQL_USER}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    volumes:
+      - db:/var/lib/mysql
+    networks:
+      - database-network
+
+volumes:
+  db:
+
+networks:
+  frontend-network:
+    name: frontend-network
+    driver: bridge
+  backend-network:
+    name: backend-network
+    driver: bridge
+  database-network:
+    name: database-network
+    driver: bridge
