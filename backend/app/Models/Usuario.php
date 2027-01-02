@@ -48,10 +48,13 @@ class Usuario extends Authenticatable
         return $this->rol === 'admin';
     }
 
-    /** Años desde el ingreso, calculados a partir del año actual (RF02.3). */
-    public function antiguedad(): int
+    /**
+     * Años desde el ingreso en el año indicado, por defecto, el actual. Para los requisitos
+     * de una tarea se indica el año en que empieza: en diciembre ya se puede publicar una de agosto.
+     */
+    public function antiguedad(?int $anio = null): int
     {
-        return max(0, now()->year - $this->anio_ingreso);
+        return max(0, ($anio ?? now()->year) - $this->anio_ingreso);
     }
 
     public function categoria(): BelongsTo

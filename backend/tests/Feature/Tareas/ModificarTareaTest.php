@@ -313,6 +313,34 @@ class ModificarTareaTest extends TestCase
         $this->assertSame($antes, $this->fila());
     }
 
+    /** La tarea es de 2027: quien ingresó en 2025 cumple los dos años aunque aún sea 2026. */
+    public function test_la_antiguedad_se_mide_en_el_anio_de_la_tarea(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+        $this->inscribir(['anio_ingreso' => 2025]);
+
+        $this->modificar(['antiguedad_minima' => 2])->assertOk();
+        $this->modificar(['antiguedad_minima' => 3])->assertConflict()->assertJsonCount(1, 'avisos');
+    }
+
+    public function test_avisa_si_adelantar_la_tarea_de_anio_deja_a_alguien_sin_antiguedad(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+        $this->tarea->update(['antiguedad_minima' => 2]);
+        $miembro = $this->inscribir(['anio_ingreso' => 2025]);
+        $this->inscribir(['anio_ingreso' => 2024]);
+
+        $this->modificar([
+            'inicio' => '2026-12-31T10:00:00+01:00',
+            'fin' => '2026-12-31T14:00:00+01:00',
+            'limite_inscripcion' => '2026-12-30T20:00:00+01:00',
+            'limite_cancelacion' => '2026-12-31T08:00:00+01:00',
+        ])
+            ->assertConflict()
+            ->assertJsonCount(1, 'avisos')
+            ->assertJsonPath('avisos.0.usuario_id', $miembro->id);
+    }
+
     /** @return array<string, array{string}> */
     public static function estadosActivos(): array
     {
