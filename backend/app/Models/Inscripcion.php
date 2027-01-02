@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoInscripcion;
 use App\Models\Concerns\ConvencionesApi;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +20,7 @@ class Inscripcion extends Model
 
     protected function casts(): array
     {
-        return ['en_espera_desde' => 'datetime', 'cancelada_at' => 'datetime'];
+        return ['estado' => EstadoInscripcion::class, 'en_espera_desde' => 'datetime', 'cancelada_at' => 'datetime'];
     }
 
     /**
@@ -28,7 +31,29 @@ class Inscripcion extends Model
      */
     public function cancelar(): void
     {
-        $this->update(['estado' => 'cancelada', 'cancelada_at' => now(), 'en_espera_desde' => null]);
+        $this->update(['estado' => EstadoInscripcion::Cancelada, 'cancelada_at' => now(), 'en_espera_desde' => null]);
+    }
+
+    /**
+     * Añade posicion_espera, la posición en la lista de espera de su tarea (1 = la siguiente): por
+     * orden de llegada y, si empatan, por id. Se calcula y no se guarda, así que no hay que
+     * actualizar al resto cuando alguien sale de la lista. Da 0 si no está en espera.
+     */
+    #[Scope]
+    protected function conPosicionEspera(Builder $consulta): void
+    {
+        /* Cuenta quienes van delante en la misma tarea, incluida la propia inscripción. */
+        $consulta->addSelect(['posicion_espera' => self::query()
+            ->from('inscripciones', 'delante')
+            ->selectRaw('count(*)')
+            ->whereColumn('delante.tarea_id', 'inscripciones.tarea_id')
+            ->where('delante.estado', EstadoInscripcion::EnEspera)
+            ->where(fn (Builder $orden) => $orden
+                ->whereColumn('delante.en_espera_desde', '<', 'inscripciones.en_espera_desde')
+                ->orWhere(fn (Builder $empate) => $empate
+                    ->whereColumn('delante.en_espera_desde', 'inscripciones.en_espera_desde')
+                    ->whereColumn('delante.id', '<=', 'inscripciones.id'))),
+        ]);
     }
 
     public function tarea(): BelongsTo

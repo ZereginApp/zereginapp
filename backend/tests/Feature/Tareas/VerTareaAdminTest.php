@@ -35,6 +35,8 @@ class VerTareaAdminTest extends TestCase
 
     public function test_devuelve_la_tarea_con_el_esquema_tarea_detalle(): void
     {
+        $this->travelTo(Carbon::parse('2027-07-01 12:00:00'));
+        $this->administrador->update(['anio_ingreso' => 2020]);
         $tipo = TipoTarea::factory()->create(['nombre' => 'Barra']);
         $neska = Categoria::factory()->create(['nombre' => 'neska']);
         $blusa = Categoria::factory()->create(['nombre' => 'blusa']);
@@ -79,6 +81,9 @@ class VerTareaAdminTest extends TestCase
             'limite_inscripcion' => '2027-08-04T20:00:00+02:00',
             'limite_cancelacion' => '2027-08-05T12:00:00+02:00',
             'en_espera' => 0,
+            'mi_inscripcion' => null,
+            'puede_inscribirse' => false,
+            'motivos' => ['tarea_no_publicada', 'categoria_no_permitida'],
             'responsable' => null,
         ]]);
     }
@@ -101,13 +106,25 @@ class VerTareaAdminTest extends TestCase
         ];
     }
 
-    /** El listado sí la devuelve, siempre null; el detalle, no hasta que existan las inscripciones. */
-    public function test_no_incluye_mi_inscripcion_aunque_el_administrador_este_inscrito(): void
+    /** Son los del administrador que hace la petición, no los de otro inscrito. */
+    public function test_calcula_mi_inscripcion_y_los_motivos_para_el_administrador(): void
     {
         $tarea = Tarea::factory()->create(['estado' => 'publicada']);
-        Inscripcion::factory()->para($tarea, $this->administrador)->create();
+        Inscripcion::factory()->for($tarea)->create();
 
-        $this->assertArrayNotHasKey('mi_inscripcion', $this->ver($tarea)->assertOk()->json('data'));
+        $this->ver($tarea)
+            ->assertOk()
+            ->assertJsonPath('data.mi_inscripcion', null)
+            ->assertJsonPath('data.puede_inscribirse', true)
+            ->assertJsonPath('data.motivos', []);
+
+        Inscripcion::factory()->para($tarea, $this->administrador)->enEspera()->create();
+
+        $this->ver($tarea)
+            ->assertOk()
+            ->assertJsonPath('data.mi_inscripcion', ['estado' => 'en_espera', 'posicion_espera' => 1])
+            ->assertJsonPath('data.puede_inscribirse', false)
+            ->assertJsonPath('data.motivos', ['ya_inscrito']);
     }
 
     public function test_sin_categorias_la_lista_esta_vacia(): void
@@ -156,8 +173,9 @@ class VerTareaAdminTest extends TestCase
 
         $this->assertCount(count($consultasVacia), $consultasLlena);
         foreach ($consultasLlena as $consulta) {
-            /* SQLite pone los nombres entre comillas dobles y MySQL, entre comillas invertidas. */
-            $this->assertDoesNotMatchRegularExpression('/select \* from [`"]inscripciones[`"]/', $consulta);
+            /* SQLite pone los nombres entre comillas dobles y MySQL, entre comillas invertidas. Con ^,
+            porque exists(select * …) no lee las filas. */
+            $this->assertDoesNotMatchRegularExpression('/^select \* from [`"]inscripciones[`"]/', $consulta);
         }
     }
 

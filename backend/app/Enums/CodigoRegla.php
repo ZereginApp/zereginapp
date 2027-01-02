@@ -19,4 +19,22 @@ enum CodigoRegla: string
     case NoInscrito = 'no_inscrito';
     case UsuarioDeBaja = 'usuario_de_baja';
     case InscritosSinRequisitos = 'inscritos_sin_requisitos';
+
+    /**
+     * Si un administrador puede saltarse la regla con confirmar: true. Se enumeran las que sí, para
+     * que un código nuevo no se pueda saltar por olvido. Nunca el cupo, que el miembro ya esté
+     * inscrito ni que esté de baja.
+     */
+    public function esConfirmable(): bool
+    {
+        return match ($this) {
+            self::TareaNoPublicada,
+            self::FueraDePlazo,
+            self::AntiguedadInsuficiente,
+            self::CategoriaNoPermitida,
+            self::Solapamiento,
+            self::InscritosSinRequisitos => true,
+            default => false,
+        };
+    }
 }

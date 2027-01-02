@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
+use App\Enums\EstadoInscripcion;
 use App\Enums\TipoAccion;
 use App\Exceptions\OperacionNoPermitida;
 use App\Http\Requests\AsignarContrasenaProvisionalRequest;
@@ -144,7 +145,7 @@ class UsuarioController extends Controller
             historia. whereHas() deja fuera las tareas eliminadas. Una tarea cancelada no tiene
             inscripciones activas, porque cancelarla las cancela todas. */
             $inscripciones = $miembro->inscripciones()
-                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->whereHas('tarea', fn (Builder $tarea) => $tarea->where('inicio', '>', now()))
                 ->with('tarea')
                 ->orderBy('id')

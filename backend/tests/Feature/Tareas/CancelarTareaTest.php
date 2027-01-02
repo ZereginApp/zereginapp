@@ -74,7 +74,7 @@ class CancelarTareaTest extends TestCase
 
         $this->cancelar($tarea)->assertOk()->assertJsonPath('data.estado', 'cancelada');
 
-        $this->assertSame('cancelada', $inscripcion->fresh()->estado);
+        $this->assertSame('cancelada', $inscripcion->fresh()->estado->value);
     }
 
     /** @return array<string, array{string}> */

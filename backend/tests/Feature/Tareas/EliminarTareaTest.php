@@ -79,7 +79,7 @@ class EliminarTareaTest extends TestCase
         ]);
 
         $this->assertNotSoftDeleted($tarea);
-        $this->assertSame($estado, Inscripcion::sole()->estado);
+        $this->assertSame($estado, Inscripcion::sole()->estado->value);
     }
 
     /** @return array<string, array{string}> */

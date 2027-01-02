@@ -21,7 +21,9 @@ info:
     - Fechas en ISO 8601 con el desfase de Madrid: `2027-08-05T10:00:00+02:00`.
       Fechas sin hora: `2027-08-05`.
     - Errores de validación: formato estándar de Laravel (422 con `message` y `errors`).
-    - Reglas de inscripción incumplidas: 422 con `motivos`, una lista de códigos (`CodigoRegla`).
+    - Reglas de inscripción o de cancelación incumplidas: 422 con `motivos`, una lista de objetos
+      `Regla` con `codigo` y `mensaje`, como los `avisos` del 409. El detalle de una tarea también
+      tiene `motivos`, pero allí son solo los códigos (`CodigoRegla`).
     - Acciones del administrador que se saltan reglas: patrón de confirmación en dos pasos.
       Sin `confirmar`, la API responde 409 con los `avisos`; el frontend los muestra y repite
       la petición con `confirmar: true`.
@@ -353,20 +355,28 @@ paths:
       tags: [Catálogo]
       summary: Catálogo de tareas publicadas (RF03.1–RF03.3)
       description: |
-        Solo tareas publicadas o canceladas en las que el usuario estaba inscrito; nunca borradores (RF03.7).
-        Ordenadas por `inicio`; el frontend las agrupa por día.
+        Las tareas publicadas, también las que ya han terminado, y las canceladas en las que el usuario
+        tiene inscripción, aunque la cancelara él antes. Nunca borradores ni eliminadas (RF03.7),
+        tampoco si el usuario es administrador.
+        Ordenadas por `inicio` y sin paginar; el frontend las agrupa por día. Los filtros se pueden
+        combinar.
       parameters:
         - name: dia
           in: query
-          description: Tareas que empiezan ese día.
+          description: |
+            Tareas que empiezan ese día, en hora de Madrid. Una que cruza la medianoche solo aparece en
+            el día en que empieza.
           schema: { type: string, format: date, examples: ['2027-08-05'] }
         - name: tipo_tarea_id
           in: query
+          description: Un tipo que no existe da 200 con la lista vacía, no un error.
           schema: { type: integer }
         - name: con_plazas
           in: query
-          description: Solo tareas con plazas libres.
-          schema: { type: boolean }
+          description: |
+            Con `true`, solo las publicadas con plazas libres, aunque haya vencido el plazo de
+            inscripción. Con `false` no filtra. Se admiten también `1` y `0`; otro valor da 422.
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Tareas del catálogo.
@@ -379,18 +389,25 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/TareaResumen' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   /api/tareas/ocupacion:
     get:
       operationId: obtenerOcupacion
       tags: [Catálogo]
       summary: Ocupación actual de varias tareas (RF03.6)
-      description: Petición ligera para refrescar periódicamente el catálogo sin recargarlo entero.
+      description: |
+        Petición ligera para refrescar periódicamente el catálogo sin recargarlo entero. Ordenada por
+        `id`. Los ids que no existen o que el usuario no puede ver en el catálogo se omiten sin error.
+        Admite 100 ids por petición, y el catálogo no se pagina: con más tareas, hay que repartirlas
+        en varias peticiones.
       parameters:
         - name: ids
           in: query
           required: true
-          description: IDs separados por comas.
+          description: |
+            De 1 a 100 ids separados por comas, sin espacios. Vacío, con más de 100 o con otro formato
+            da 422.
           schema: { type: string, examples: ['1,2,3'] }
       responses:
         '200':
@@ -404,6 +421,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Ocupacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   /api/tareas/{tarea}:
     parameters:
@@ -412,7 +430,13 @@ paths:
       operationId: obtenerTarea
       tags: [Catálogo]
       summary: Detalle de una tarea (RF03.4, RF03.5)
-      description: Incluye si el usuario puede inscribirse y, si no, los motivos.
+      description: |
+        Incluye si el usuario puede inscribirse y, si no, todos los motivos, no solo el primero.
+
+        Devuelve las mismas tareas que `GET /api/tareas`: las publicadas, y las canceladas en las que
+        tiene inscripción. Un borrador, una tarea eliminada o una cancelada en la que nunca se ha
+        inscrito responden 404, igual que un id que no existe. También para un administrador, que
+        ve los borradores en `GET /api/admin/tareas/{tarea}`.
       responses:
         '200':
           description: Detalle de la tarea.
@@ -912,8 +936,8 @@ paths:
       description: |
         Lo usa el panel de administración para abrir y editar una tarea. A diferencia de
         `GET /api/tareas/{tarea}`, devuelve también los borradores (RF03.7 solo los oculta a los miembros).
-        `puede_inscribirse` y `motivos` se calculan para el administrador que hace la petición.
-        Una tarea eliminada da 404.
+        `mi_inscripcion`, `puede_inscribirse` y `motivos` se calculan para el administrador que hace la
+        petición, en esta y en las demás operaciones que devuelven `TareaDetalle`. Una tarea eliminada da 404.
       responses:
         '200':
           description: Detalle de la tarea.
@@ -935,10 +959,11 @@ paths:
         finales: cambiar solo `inicio` sigue exigiendo que sea anterior a `fin`. `inicio` solo tiene que
         ser posterior al momento actual si cambia, así que se puede corregir una tarea ya empezada.
 
-        Si el cambio de antigüedad o de categorías hace que algún inscrito, confirmado o en espera, deje
-        de cumplir los requisitos, responde 409 con un aviso `inscritos_sin_requisitos` por miembro y no
-        guarda nada. Repitiendo la petición con `confirmar: true`, se guarda y sus inscripciones se
-        mantienen. No avisa de quien ya incumplía el requisito antes del cambio.
+        Si el cambio de antigüedad, de categorías o del año de `inicio` hace que algún inscrito,
+        confirmado o en espera, deje de cumplir los requisitos, responde 409 con un aviso
+        `inscritos_sin_requisitos` por miembro y no guarda nada. Repitiendo la petición con
+        `confirmar: true`, se guarda y sus inscripciones se mantienen. No avisa de quien ya incumplía el
+        requisito antes del cambio.
         No pide motivo ni queda en el historial.
 
         `plazas_maximas` se puede ampliar siempre. Al ampliarla, se promociona la lista de espera.
@@ -1396,12 +1421,14 @@ components:
         Motivo concreto por el que no se cumple una regla. El frontend traduce cada código a un texto.
         - `tarea_no_publicada`: la tarea no está publicada.
         - `fuera_de_plazo`: ha vencido el plazo de inscripción.
-        - `antiguedad_insuficiente`: el usuario no tiene la antigüedad mínima.
+        - `antiguedad_insuficiente`: el usuario no tiene la antigüedad mínima en el año en que empieza la tarea.
         - `categoria_no_permitida`: su categoría no está entre las permitidas.
         - `sin_plazas`: no quedan plazas y la tarea no admite lista de espera. Nunca aparece como aviso
           confirmable: en acciones del administrador es el error `cupo_completo`.
-        - `solapamiento`: tiene otra inscripción confirmada en un horario que se solapa.
-        - `ya_inscrito`: ya tiene una inscripción confirmada o en espera en esta tarea.
+        - `solapamiento`: tiene otra inscripción confirmada en un horario que se solapa. Dos tareas
+          seguidas, una hasta las 12:00 y otra desde las 12:00, no se solapan.
+        - `ya_inscrito`: ya tiene una inscripción confirmada o en espera en esta tarea. Si se cumple, es
+          el único motivo que se devuelve.
         - `fuera_de_plazo_cancelacion`: ha vencido el plazo de cancelación (RF06.2).
         - `no_inscrito`: no tiene una inscripción activa que cancelar.
         - `usuario_de_baja`: el miembro está dado de baja (en acciones del administrador; el login
@@ -1499,7 +1526,7 @@ components:
         anio_ingreso: { type: integer, examples: [2015] }
         antiguedad:
           type: integer
-          description: Años desde el ingreso, calculados (RF02.3).
+          description: Años desde el ingreso hasta el año actual, calculados (RF02.3).
           examples: [11]
     Usuario:
       allOf:
@@ -1561,7 +1588,9 @@ components:
           description: Vacía = abierta a todas las categorías.
           items: { $ref: '#/components/schemas/Categoria' }
         mi_inscripcion:
-          description: Inscripción del usuario de la sesión, si tiene una activa.
+          description: |
+            Inscripción del usuario de la sesión, si alguna vez se ha inscrito, en cualquier estado:
+            también `cancelada`. NULL si nunca se ha inscrito.
           oneOf:
             - $ref: '#/components/schemas/EstadoMiInscripcion'
             - type: 'null'
@@ -1576,10 +1605,16 @@ components:
             limite_inscripcion: { type: string, format: date-time }
             limite_cancelacion: { type: string, format: date-time }
             en_espera: { type: integer }
-            puede_inscribirse: { type: boolean }
+            puede_inscribirse:
+              type: boolean
+              description: |
+                Si el usuario de la sesión cumple todas las reglas. También es true si no quedan plazas y
+                la tarea admite lista de espera: en ese caso la inscripción quedaría `en_espera`.
             motivos:
               type: array
-              description: Vacía si `puede_inscribirse` es true (RF03.5).
+              description: |
+                Todas las reglas que incumple (RF03.5); vacía si `puede_inscribirse` es true. Si ya está
+                inscrito, solo contiene `ya_inscrito`.
               items: { $ref: '#/components/schemas/CodigoRegla' }
             responsable:
               x-mejora: true
@@ -1779,6 +1814,9 @@ components:
         message: { type: string, examples: ["No puedes inscribirte en esta tarea."] }
         motivos:
           type: array
+          description: |
+            Todas las reglas incumplidas. Al inscribirse, los mismos códigos y en el mismo orden que
+            `motivos` en el detalle de la tarea.
           items: { $ref: '#/components/schemas/Regla' }
     AvisosReglas:
       type: object

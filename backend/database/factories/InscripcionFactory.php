@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EstadoInscripcion;
 use App\Models\Inscripcion;
 use App\Models\Tarea;
 use App\Models\Usuario;
@@ -17,7 +18,7 @@ class InscripcionFactory extends Factory
         return [
             'tarea_id' => Tarea::factory(),
             'usuario_id' => Usuario::factory(),
-            'estado' => 'confirmada',
+            'estado' => EstadoInscripcion::Confirmada,
             'origen' => 'usuario',
             'creada_por_id' => null,
             'en_espera_desde' => null,
@@ -37,11 +38,11 @@ class InscripcionFactory extends Factory
 
     public function enEspera(): static
     {
-        return $this->state(fn () => ['estado' => 'en_espera', 'en_espera_desde' => now()]);
+        return $this->state(fn () => ['estado' => EstadoInscripcion::EnEspera, 'en_espera_desde' => now()]);
     }
 
     public function cancelada(): static
     {
-        return $this->state(fn () => ['estado' => 'cancelada', 'cancelada_at' => now()]);
+        return $this->state(fn () => ['estado' => EstadoInscripcion::Cancelada, 'cancelada_at' => now()]);
     }
 }
