@@ -5,7 +5,7 @@ export interface Participante {
     nombre: string;
     apellidos: string;
 
-    categoria: "" | "Blusa" | "Neska";
+    categoria: string;
 
     email: string;
 
@@ -24,6 +24,7 @@ export interface Participante {
     estadoCuenta:
         | ""
         | "Cuenta activa"
+        | "Dado de baja"
         | "Restablecer contraseña"
         | "Invitación pendiente";
 
