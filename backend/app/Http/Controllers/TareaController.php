@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CodigoOperacion;
 use App\Enums\CodigoRegla;
+use App\Enums\EstadoInscripcion;
 use App\Enums\EstadoTarea;
 use App\Enums\TipoAccion;
 use App\Exceptions\AvisosPendientes;
@@ -21,7 +22,6 @@ use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,18 +41,11 @@ class TareaController extends Controller
         $tipoTareaId = $request->validated('tipo_tarea_id');
 
         $tareas = Tarea::query()
-            ->with($this->relacionesDeTarea())
+            ->with(Tarea::relacionesDeResumen())
             ->conOcupacion()
             ->when($estado !== null, fn (Builder $consulta) => $consulta->where('estado', $estado))
             ->when($tipoTareaId !== null, fn (Builder $consulta) => $consulta->where('tipo_tarea_id', $tipoTareaId))
-            ->when($dia !== null, function (Builder $consulta) use ($dia) {
-                /* El día entero en hora de Madrid, que es como se guardan las fechas. Un rango usa el
-                índice de inicio; whereDate(), no. El "!" pone la hora a 00:00, y addDay() suma un día
-                del calendario, no 24 horas: también vale para los cambios de hora. */
-                $desde = Carbon::createFromFormat('!Y-m-d', $dia, config('app.timezone'));
-
-                $consulta->where('inicio', '>=', $desde)->where('inicio', '<', $desde->copy()->addDay());
-            })
+            ->when($dia !== null, fn (Builder $consulta) => $consulta->queEmpiezanEl($dia))
             ->orderBy('inicio')
             /* Desempata las que empiezan a la vez, para que el orden no cambie entre peticiones. */
             ->orderBy('id')
@@ -125,7 +118,7 @@ class TareaController extends Controller
 
             /* Antes que los avisos: el cupo no se puede saltar, tampoco con confirmar. */
             if ($tarea->isDirty('plazas_maximas')) {
-                $confirmados = $tarea->inscripciones()->where('estado', 'confirmada')->count();
+                $confirmados = $tarea->inscripciones()->where('estado', EstadoInscripcion::Confirmada)->count();
 
                 if ($tarea->plazas_maximas < $confirmados) {
                     throw new OperacionNoPermitida(
@@ -214,7 +207,7 @@ class TareaController extends Controller
 
             /* También se cancela la lista de espera, así que no hay nadie a quien promocionar. */
             $inscripciones = $tarea->inscripciones()
-                ->whereIn('estado', ['confirmada', 'en_espera'])
+                ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
                 ->with('usuario')
                 ->orderBy('id')
                 ->get();
@@ -253,7 +246,7 @@ class TareaController extends Controller
             /* El administrador puede haber añadido participantes a un borrador. Cancelarlo antes hace
             que lo vean y que quede en el historial. Una tarea cancelada no tiene inscripciones
             activas, porque cancelarla las cancela todas. */
-            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', ['confirmada', 'en_espera'])->exists()) {
+            if ($tarea->estado === EstadoTarea::Borrador && $tarea->inscripciones()->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])->exists()) {
                 throw new OperacionNoPermitida(
                     CodigoOperacion::TareaConParticipantes,
                     'El borrador tiene participantes, así que no se puede eliminar. Cancélalo antes.',
@@ -284,7 +277,7 @@ class TareaController extends Controller
         $permitida = fn (Usuario $usuario, array $categorias) => $categorias === [] || in_array($usuario->categoria_id, $categorias);
 
         $inscripciones = $tarea->inscripciones()
-            ->whereIn('estado', ['confirmada', 'en_espera'])
+            ->whereIn('estado', [EstadoInscripcion::Confirmada, EstadoInscripcion::EnEspera])
             ->with('usuario')
             ->orderBy('id')
             ->get();
@@ -315,21 +308,6 @@ class TareaController extends Controller
      */
     private function cargarDetalle(Tarea $tarea): Tarea
     {
-        return $tarea->load($this->relacionesDeTarea())->cargarOcupacion();
-    }
-
-    /**
-     * Las relaciones que usan los resources de tarea, las mismas en el listado y en el detalle.
-     *
-     * @return array<int|string, mixed>
-     */
-    private function relacionesDeTarea(): array
-    {
-        return [
-            'tipoTarea',
-            /* El mismo orden que GET /api/categorias. Los nombres son únicos: no hace falta
-            desempatar. */
-            'categoriasPermitidas' => fn ($categorias) => $categorias->orderBy('nombre'),
-        ];
+        return $tarea->load(Tarea::relacionesDeResumen())->cargarOcupacion();
     }
 }

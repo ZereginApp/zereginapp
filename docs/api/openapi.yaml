@@ -353,20 +353,28 @@ paths:
       tags: [Catálogo]
       summary: Catálogo de tareas publicadas (RF03.1–RF03.3)
       description: |
-        Solo tareas publicadas o canceladas en las que el usuario estaba inscrito; nunca borradores (RF03.7).
-        Ordenadas por `inicio`; el frontend las agrupa por día.
+        Las tareas publicadas, también las que ya han terminado, y las canceladas en las que el usuario
+        tiene inscripción, aunque la cancelara él antes. Nunca borradores ni eliminadas (RF03.7),
+        tampoco si el usuario es administrador.
+        Ordenadas por `inicio` y sin paginar; el frontend las agrupa por día. Los filtros se pueden
+        combinar.
       parameters:
         - name: dia
           in: query
-          description: Tareas que empiezan ese día.
+          description: |
+            Tareas que empiezan ese día, en hora de Madrid. Una que cruza la medianoche solo aparece en
+            el día en que empieza.
           schema: { type: string, format: date, examples: ['2027-08-05'] }
         - name: tipo_tarea_id
           in: query
+          description: Un tipo que no existe da 200 con la lista vacía, no un error.
           schema: { type: integer }
         - name: con_plazas
           in: query
-          description: Solo tareas con plazas libres.
-          schema: { type: boolean }
+          description: |
+            Con `true`, solo las publicadas con plazas libres, aunque haya vencido el plazo de
+            inscripción. Con `false` no filtra. Se admiten también `1` y `0`; otro valor da 422.
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Tareas del catálogo.
@@ -379,18 +387,25 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/TareaResumen' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   /api/tareas/ocupacion:
     get:
       operationId: obtenerOcupacion
       tags: [Catálogo]
       summary: Ocupación actual de varias tareas (RF03.6)
-      description: Petición ligera para refrescar periódicamente el catálogo sin recargarlo entero.
+      description: |
+        Petición ligera para refrescar periódicamente el catálogo sin recargarlo entero. Ordenada por
+        `id`. Los ids que no existen o que el usuario no puede ver en el catálogo se omiten sin error.
+        Admite 100 ids por petición, y el catálogo no se pagina: con más tareas, hay que repartirlas
+        en varias peticiones.
       parameters:
         - name: ids
           in: query
           required: true
-          description: IDs separados por comas.
+          description: |
+            De 1 a 100 ids separados por comas, sin espacios. Vacío, con más de 100 o con otro formato
+            da 422.
           schema: { type: string, examples: ['1,2,3'] }
       responses:
         '200':
@@ -404,6 +419,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Ocupacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ErrorValidacion' }
 
   /api/tareas/{tarea}:
     parameters:
@@ -1561,7 +1577,9 @@ components:
           description: Vacía = abierta a todas las categorías.
           items: { $ref: '#/components/schemas/Categoria' }
         mi_inscripcion:
-          description: Inscripción del usuario de la sesión, si tiene una activa.
+          description: |
+            Inscripción del usuario de la sesión, si alguna vez se ha inscrito, en cualquier estado:
+            también `cancelada`. NULL si nunca se ha inscrito.
           oneOf:
             - $ref: '#/components/schemas/EstadoMiInscripcion'
             - type: 'null'

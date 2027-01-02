@@ -3,52 +3,25 @@
 namespace App\Http\Requests;
 
 use App\Enums\EstadoTarea;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Valida los filtros de GET /api/admin/tareas (listarTareasAdmin). Todos son opcionales: uno
- * vacío llega como null (ConvertEmptyStringsToNull) y no filtra.
+ * Valida los filtros de GET /api/admin/tareas (listarTareasAdmin): los comunes y el estado.
  */
-class ListarTareasAdminRequest extends FormRequest
+class ListarTareasAdminRequest extends FiltrosTareasRequest
 {
-    /**
-     * La ruta va en el grupo admin, que ya rechaza a los miembros con 403.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'estado' => ['nullable', Rule::in(EstadoTarea::cases())],
-            /* Un día del calendario, sin hora ni desfase. */
-            'dia' => ['nullable', 'date_format:Y-m-d'],
-            /* Sin exists: es un filtro, y un tipo que no existe da una lista vacía. */
-            'tipo_tarea_id' => ['nullable', 'integer'],
         ];
     }
 
-    /**
-     * El mensaje por defecto mostraría el formato de PHP (Y-m-d).
-     *
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return ['dia.date_format' => 'El campo día debe ser una fecha sin hora, como 2027-08-05.'];
-    }
-
-    /**
-     * Nombres legibles para los mensajes de error
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['estado' => 'estado', 'dia' => 'día', 'tipo_tarea_id' => 'tipo de tarea'];
+        return [...parent::attributes(), 'estado' => 'estado'];
     }
 }
