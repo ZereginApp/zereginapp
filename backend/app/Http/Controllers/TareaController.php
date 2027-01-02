@@ -18,6 +18,7 @@ use App\Http\Resources\TareaListadoAdminResource;
 use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\Historial;
+use App\Services\Inscripciones;
 use App\Services\ReglasInscripcion;
 use App\Support\Regla;
 use Illuminate\Database\Eloquent\Builder;
@@ -103,9 +104,10 @@ class TareaController extends Controller
     /**
      * PATCH /api/admin/tareas/{tarea} (modificarTarea). Si algún inscrito deja de cumplir los
      * requisitos, responde 409 con los avisos y no guarda nada hasta que llega confirmar: true.
-     * Las inscripciones no cambian. No pide motivo ni queda en el historial.
+     * Las inscripciones no cambian, salvo que aumenten las plazas: entonces se promociona a la lista
+     * de espera. No pide motivo ni queda en el historial.
      */
-    public function modificar(ModificarTareaRequest $request, Tarea $tarea, ReglasInscripcion $reglas): TareaDetalleResource
+    public function modificar(ModificarTareaRequest $request, Tarea $tarea, ReglasInscripcion $reglas, Inscripciones $inscripciones): TareaDetalleResource
     {
         /** @var Usuario $administrador */
         $administrador = $request->user();
@@ -115,7 +117,7 @@ class TareaController extends Controller
         $nuevasCategorias = $request->validated('categoria_ids') ?? [];
         $confirmar = $request->boolean('confirmar');
 
-        $modificada = DB::transaction(function () use ($tarea, $datos, $cambiaCategorias, $nuevasCategorias, $confirmar) {
+        $modificada = DB::transaction(function () use ($tarea, $datos, $cambiaCategorias, $nuevasCategorias, $confirmar, $inscripciones) {
             /* Con la fila bloqueada, nadie se inscribe ni cancela la tarea entre las comprobaciones y
             el guardado. */
             $tarea = Tarea::query()->lockForUpdate()->findOrFail($tarea->getKey());
@@ -145,16 +147,20 @@ class TareaController extends Controller
                 throw new AvisosPendientes($avisos, 'El cambio deja a inscritos sin cumplir los requisitos de la tarea. Confírmalo para continuar.');
             }
 
+            $aumentanPlazas = $tarea->plazas_maximas > $tarea->getOriginal('plazas_maximas');
             $tarea->save();
 
             if ($cambiaCategorias) {
                 $tarea->categoriasPermitidas()->sync($nuevasCategorias);
             }
 
-            /* Aquí se promoverá a la lista de espera si han aumentado las plazas máximas. */
+            /* Después de guardar: el solapamiento se comprueba con el horario nuevo. */
+            if ($aumentanPlazas) {
+                $inscripciones->promocionar($tarea);
+            }
 
             return $tarea;
-        });
+        }, attempts: 3);
 
         return $this->detalle($modificada, $administrador, $reglas);
     }
